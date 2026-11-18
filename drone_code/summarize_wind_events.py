@@ -50,7 +50,7 @@ def analyze(folder, plot=False):
         # The CSV records the mean applied during the preceding physics step.
         physics_dt = 1 / manifest["contract"]["physics_rate_hz"]
         actual = np.array([[float(s[f"mean_wind_{a}_m_s"]) for a in "xyz"] for s in samples])
-        predicted = np.array([event.at(time - physics_dt / 2) for time in t])
+        predicted = np.array([event.at(time - physics_dt) for time in t])
         np.testing.assert_allclose(actual, predicted, atol=1e-8)
         recomputed = event_metrics(t, e, event_s, failed=row["failure_reason"] is not None)
         for name, value in recomputed.items():

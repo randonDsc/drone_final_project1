@@ -94,3 +94,18 @@ class SummaryTests(unittest.TestCase):
         self.save()
         with self.assertRaises(ValueError):
             analyze(self.folder)
+    def test_event_inside_last_physics_step_uses_step_start(self):
+        # Event at 1.994 lies after the last step starts (1.991667),
+        # but before its midpoint (1.995833). The CSV must still show old wind.
+        self.flight['event_s'] = 1.994
+        self.flight.update(event_metrics([1, 2, 3], [.2, .05, .02], 1.994))
+        self.samples[1]['mean_wind_x_m_s'] = 4
+        self.samples[1]['mean_wind_y_m_s'] = 0
+        self.save()
+        with contextlib.redirect_stdout(io.StringIO()):
+            analyze(self.folder)
+        self.samples[1]['mean_wind_x_m_s'] = 0
+        self.samples[1]['mean_wind_y_m_s'] = 4
+        self.save()
+        with self.assertRaises(AssertionError):
+            analyze(self.folder)
