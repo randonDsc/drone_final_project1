@@ -33,8 +33,8 @@ class CheckpointComparisonTests(unittest.TestCase):
                         flights.append(dict(scenario='control', seed=seed, controller=mode, wind_seed=seed, heading_rad=0, event_s=5, route=route, reference_speed_at_event_m_s=0, route_duration_s=20, position_rmse_m=rmse, post_event_peak_m=rmse, failed=False, recovered=True, recovery_time_s=1))
                         with (folder / f'control_{seed}_{mode}.csv').open('w', newline='') as handle:
                             writer = csv.writer(handle)
-                            writer.writerow(['time_s', 'target_x_m', 'target_y_m', 'target_z_m', 'mean_wind_x_m_s', 'mean_wind_y_m_s', 'mean_wind_z_m_s'])
-                            writer.writerow([.1, 0, 0, 1, 4, 0, 0])
+                            writer.writerow(['time_s', 'target_x_m', 'target_y_m', 'target_z_m', 'mean_wind_x_m_s', 'mean_wind_y_m_s', 'mean_wind_z_m_s', 'error_m'])
+                            writer.writerow([.1, 0, 0, 1, 4, 0, 0, rmse])
                 (folder / 'flights.json').write_text(json.dumps(flights))
 
     def run_comparison(self):
@@ -44,6 +44,7 @@ class CheckpointComparisonTests(unittest.TestCase):
     def test_known_improvement_counts_seeds_not_conditions(self):
         self.run_comparison()
         result = json.loads((self.root / 'checkpoint_comparison.json').read_text())['groups'][0]
+        self.assertTrue((self.root / 'checkpoint_error_over_time.png').is_file())
         self.assertEqual(result['pairs'], 6)
         self.assertEqual(result['seed_count'], 2)
         self.assertAlmostEqual(result['mean_delta_m'], -.1)
