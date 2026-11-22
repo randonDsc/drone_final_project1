@@ -68,13 +68,20 @@ class TraceView:
         self.markers = []
         self.last = None
 
-    def begin(self, path):
-        """Clear the previous flight and draw this one's planned route."""
+    def begin(self, path, clear=True):
+        """Draw this flight's planned route. clear=True first removes the earlier
+        flights' traces and markers; False keeps them, to compare flights."""
         path = np.asarray(path, dtype=float).reshape(-1, 3)
+
+        self.last = None
+
+        if not clear:
+            # The planned route and markers are already drawn by the first flight.
+            self._draw_markers(None)
+            return
 
         self.draw.clear_lines()
         self.draw.clear_points()
-        self.last = None
 
         if len(path) > MAX_PLANNED_SEGMENTS + 1:
             keep = np.linspace(0, len(path) - 1, MAX_PLANNED_SEGMENTS + 1)
@@ -99,8 +106,9 @@ class TraceView:
 
         self._draw_markers(None)
 
-    def record(self, position, reference_position):
-        """Extend the flown trace to position, coloured by the tracking error."""
+    def record(self, position, reference_position, color=None):
+        """Extend the flown trace to position, coloured by the tracking error, or
+        in color (RGBA) if given."""
         position = np.asarray(position, dtype=float).reshape(3)
         reference_position = np.asarray(reference_position, dtype=float).reshape(3)
 
@@ -114,19 +122,20 @@ class TraceView:
             self.draw.draw_lines(
                 _points([self.last]),
                 _points([position]),
-                [error_color(error)],
+                [error_color(error) if color is None else tuple(color)],
                 [FLOWN_WIDTH],
             )
             self.last = position
 
         self._draw_markers(reference_position)
 
-    def mark_failure(self, position):
-        """A red marker where the flight failed; it stays until the next begin."""
+    def mark_failure(self, position, color=FAILURE_COLOR):
+        """A marker where the flight failed, red unless color is given; it stays
+        until the next begin that clears."""
         position = np.asarray(position, dtype=float).reshape(3)
 
         if np.all(np.isfinite(position)):
-            self.markers.append((tuple(position), FAILURE_COLOR, MARKER_SIZE * 1.5))
+            self.markers.append((tuple(position), tuple(color), MARKER_SIZE * 1.5))
             self._draw_markers(None)
 
     def _draw_markers(self, reference_position):

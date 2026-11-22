@@ -196,14 +196,14 @@ def mix(allocation_matrix, max_rotor_thrust, wrench, com_offset):
     """The mixer: rotor thrusts for wrench [T, roll, pitch, yaw] about the COM.
 
     Returns (rotor thrusts [N], saturated, torque_fits). When the exact wrench
-    does not fit
-    between 0 and the rotor limit, torque is kept and total thrust gives way: all
-    rotors move together until every one fits, as PX4 and Betaflight mixers do.
-    The drone briefly loses some lift and keeps steering. Only if the torque alone
-    cannot fit does it fall back to clipping each rotor. saturated is True
-    whenever the delivered wrench differs from the request. torque_fits is False
-    only in that fallback: no total thrust delivers the requested torque, so the
-    drone is out of control authority, not just short of lift.
+    does not fit between 0 and the rotor limit, torque is kept and total thrust
+    gives way: all rotors move together until every one fits, as PX4 and
+    Betaflight mixers do. The drone briefly loses some lift and keeps steering.
+    Only if the torque alone cannot fit does it fall back to clipping each
+    rotor. saturated is True whenever the delivered wrench differs from the
+    request. torque_fits is False only in that fallback: no total thrust
+    delivers the requested torque, so the drone is out of control authority,
+    not just short of lift.
 
     allocation_matrix maps rotor thrusts to the wrench about the body origin.
     Thrust applied there also turns the vehicle about its COM, by

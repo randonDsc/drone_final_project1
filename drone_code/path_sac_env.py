@@ -24,7 +24,6 @@ import hover_task
 from path_sac_policy import (
     PathCore,
     PathTrace,
-    OBSERVATION_SIZE,
     decision_costs,
     failure_penalty,
     physics_terms,
@@ -43,12 +42,19 @@ COST_NAMES = (
 class PathSacEnv(gym.Env):
     metadata = {"render_modes": []}
 
-    def __init__(self, sim, render_sim=False, log=print):
+    def __init__(self, sim, render_sim=False, log=print, disturbance=None,
+                 residual_limits=None):
+        """disturbance and residual_limits: path_sac_config.disturbance_settings()
+        and residual_limits() of the run being trained or evaluated; None keeps
+        the observation without the estimate and RESIDUAL_LIMITS."""
         super().__init__()
 
         self.sim = sim
         self.render_sim = bool(render_sim)
-        self.core = PathCore(sim, log=log)
+        self.core = PathCore(
+            sim, log=log, disturbance=disturbance,
+            residual_limits=residual_limits,
+        )
         self.reward = path_sac_config.reward_settings()
         self.penalty = failure_penalty(
             self.reward, path_sac_config.SAC["gamma"]
@@ -60,7 +66,10 @@ class PathSacEnv(gym.Env):
             low=-1.0, high=1.0, shape=(4,), dtype=np.float32
         )
         self.observation_space = gym.spaces.Box(
-            low=-limit, high=limit, shape=(OBSERVATION_SIZE,), dtype=np.float32
+            low=-limit,
+            high=limit,
+            shape=(self.core.observation_size,),
+            dtype=np.float32,
         )
 
         self.training_step = 0
@@ -109,7 +118,19 @@ class PathSacEnv(gym.Env):
             stage["route"],
             path_sac_config.EPISODE,
             options.get("route_type"),
+            bank=path_sac_config.route_bank,
         )
+
+        # Planned routes fly the planner's accelerations, so in strong stages
+        # they get their own, gentler wind. Drawn after the route, so curricula
+        # without planned routes draw exactly what they always did.
+        if (
+            self.route_type == "planned"
+            and "planned_wind" in stage
+            and "wind_profile" not in options
+        ):
+            profile = stage["planned_wind"]
+            wind = hover_task.sample_stage_wind(self.np_random, profile)
 
         task = dict(path_sac_config.EPISODE)
         task["target_position"] = reference.path[0]
@@ -292,7 +313,8 @@ class PathSacEnv(gym.Env):
         self.sim.close()
 
 
-def make_path_sac_env(simulation_app, render_sim=False, log=print):
+def make_path_sac_env(simulation_app, render_sim=False, log=print,
+                      disturbance=None, residual_limits=None):
     """Load the open scene once and wrap it. Needs SimulationApp running.
 
     The real Isaac Sim drone, mixer, and wind drag; only the hover scene is shared.
@@ -300,4 +322,7 @@ def make_path_sac_env(simulation_app, render_sim=False, log=print):
     sim = make_hover_sim(simulation_app, path_sac_config.BASE_WIND, log=log)
     sim.world.play()
 
-    return PathSacEnv(sim, render_sim=render_sim, log=log)
+    return PathSacEnv(
+        sim, render_sim=render_sim, log=log, disturbance=disturbance,
+        residual_limits=residual_limits,
+    )

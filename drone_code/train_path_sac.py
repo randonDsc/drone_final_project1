@@ -8,8 +8,9 @@ that already has one. "resume" continues a model of the same run, and refuses a
 missing or incompatible one. "finetune" continues resume_model's weights, replay
 buffer, and step count in a new run folder under that run's curriculum; only the
 policy contract must match. When resuming or fine-tuning, total_timesteps is the
-total to reach. A run with continual_backprop trains with
-continual_backprop.ContinualBackpropSAC; every other run with plain SAC.
+total to reach. A run with continual_backprop or ent_coef_min trains with
+entropy_floor.EntropyFloorSAC (Continual Backprop and the floor on top of SAC);
+every other run with plain SAC.
 
 Saves under runs/flight_sac/<run_name>/: checkpoints/, final_* or interrupted_* or
 crashed_*, TensorBoard logs, logs/progress_<time>.csv, logs/log_<time>.txt,
@@ -98,16 +99,18 @@ def main():
 
     from path_sac_env import make_path_sac_env
     from hover_env import SimulationClosed
-    from continual_backprop import ContinualBackpropSAC
+    from entropy_floor import EntropyFloorSAC
 
     sac_settings = path_sac_config.sac_settings()
     cbp_settings = path_sac_config.continual_backprop_settings()
+    entropy_floor = path_sac_config.entropy_floor()
 
-    # Without CBP this is plain SAC, so runs without it train exactly as before.
-    if cbp_settings is None:
+    # Without CBP or a floor this is plain SAC, so those runs train exactly as
+    # before (and their saved models keep loading as SAC).
+    if cbp_settings is None and entropy_floor is None:
         from stable_baselines3 import SAC
     else:
-        SAC = ContinualBackpropSAC
+        SAC = EntropyFloorSAC
 
     def save_all(model, stem, buffer_stem):
         """Write complete files, then move them into place, so a crash during a
@@ -191,7 +194,12 @@ def main():
 
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
 
-    env = make_path_sac_env(simulation_app, render_sim=run["gui"])
+    env = make_path_sac_env(
+        simulation_app,
+        render_sim=run["gui"],
+        disturbance=path_sac_config.disturbance_settings(),
+        residual_limits=path_sac_config.residual_limits(),
+    )
 
     path_sac_config.write_contract(run_dir)
 
@@ -264,6 +272,10 @@ def main():
                 "hidden layers.",
                 flush=True,
             )
+
+        if entropy_floor is not None:
+            model.set_entropy_floor(entropy_floor)
+            print(f"Entropy coefficient floor {entropy_floor}.", flush=True)
 
         env.set_training_step(model.num_timesteps)
 

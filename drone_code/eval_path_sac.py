@@ -40,10 +40,16 @@ if not run["pid_only"]:
             "Set pid_only in PATH_EVAL for the baseline alone."
         )
 
-    problem = path_sac_config.incompatibility(model_path)
+    problem = path_sac_config.incompatibility(
+        model_path, run_name=run["run_name"]
+    )
 
     if problem:
         raise SystemExit(problem)
+
+# The evaluated run's observation and residual limits; PID-only ignores them.
+disturbance = path_sac_config.disturbance_settings(run["run_name"])
+residual_limits = path_sac_config.residual_limits(run["run_name"])
 
 seeds = path_sac_config.EVAL_SEEDS
 
@@ -142,7 +148,10 @@ def run_open_part(simulation_app):
 
     from path_sac_env import make_path_sac_env
 
-    env = make_path_sac_env(simulation_app, render_sim=run["gui"])
+    env = make_path_sac_env(
+        simulation_app, render_sim=run["gui"], disturbance=disturbance,
+        residual_limits=residual_limits,
+    )
 
     def fly(seed, scenario, route_type, profile, policy):
         observation, info = env.reset(seed=seed, options={
@@ -226,7 +235,9 @@ def run_dijkstra_part(simulation_app):
 
     try:
         route = plan_route(sim, simulation_app)
-        core = make_core(sim)
+        core = make_core(
+            sim, disturbance=disturbance, residual_limits=residual_limits
+        )
         policies = controllers()
         flights = []
 

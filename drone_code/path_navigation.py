@@ -178,10 +178,56 @@ class ObstacleMonitor:
             return True
 
 
-def fly_route(core, route, policy, wind, profile, render, log=print, view=None):
+STOPPED = "stopped"
+
+
+def hold_while_paused(sim):
+    """Idle while the timeline is paused. True if Stop was pressed, False once
+    it plays again or the window closes."""
+    while sim.is_running() and not sim.world.is_playing():
+        if sim.world.is_stopped():
+            return True
+
+        sim.simulation_app.update()
+
+    return False
+
+
+def wait_for_stop(sim):
+    """Idle until Stop is pressed (True) or the window closes (False)."""
+    while sim.is_running():
+        if sim.world.is_stopped():
+            return True
+
+        sim.simulation_app.update()
+
+    return False
+
+
+def restart_after_stop(sim):
+    """Back to a playing world after the GUI's Stop."""
+    sim.reset_after_stop()
+    sim.world.play()
+
+
+def fly_route(core, route, policy, wind, profile, render, log=print, view=None,
+              keep_flying=False, color=None, clear_view=True,
+              watch_timeline=False, airborne_start=False):
     """One flight; policy None flies PID only. Returns the metrics dictionary.
 
     view: a trace_view.TraceView to draw the planned and flown traces, or None.
+    keep_flying: True marks the first failure or collision and keeps flying to
+    the route's end, so the whole trace is drawn; the metrics still report that
+    first failure. Only a non-finite state stops it then. False (evaluation)
+    stops at the first failure.
+    color: RGBA for the flown trace instead of tracking-error colors.
+    clear_view: False keeps earlier flights' traces on screen.
+    watch_timeline: True holds through Pause and returns STOPPED when the GUI's
+    Stop is pressed; the caller then calls restart_after_stop.
+    airborne_start: True skips the takeoff. The flight begins at launch_end, on
+    the reference at that moment, hovering with the motors spinning, as every
+    training episode begins; the residual acts from the first step. False starts
+    on the pad with the motors off, PID only until launch_end.
     """
     sim = core.sim
     settings = path_sac_config.NAVIGATION
@@ -194,19 +240,33 @@ def fly_route(core, route, policy, wind, profile, render, log=print, view=None):
 
     monitor = ObstacleMonitor(route.geometry, route.occupancy)
 
-    sim.teleport(
-        route.start,
-        sim.initial_orientations[0],
-        np.zeros(3),
-        np.zeros(3),
-        np.zeros(4),
-    )
+    start_time = route.launch_end if airborne_start else 0.0
+
+    if airborne_start:
+        # The launch corner stays sharp, so the reference is nearly at rest here.
+        sample = route.reference.sample(start_time)
+        sim.teleport(
+            sample.position,
+            sim.initial_orientations[0],
+            sample.velocity,
+            np.zeros(3),
+            np.full(4, core.hover_motor_speed),
+        )
+    else:
+        sim.teleport(
+            route.start,
+            sim.initial_orientations[0],
+            np.zeros(3),
+            np.zeros(3),
+            np.zeros(4),
+        )
 
     core.begin(route.reference)
+    core.time = start_time
     core.apply_wind(wind, profile)
 
     if view is not None:
-        view.begin(route.reference.path)
+        view.begin(route.reference.path, clear=clear_view)
 
     trace = PathTrace()
 
@@ -214,11 +274,23 @@ def fly_route(core, route, policy, wind, profile, render, log=print, view=None):
     collided = False
     clearance_steps = 0
     step = 0
-    final_step = int(np.ceil(route.reference.duration / sim.dt))
+    final_step = int(np.ceil((route.reference.duration - start_time) / sim.dt))
 
     state = sim.read_drone_state()
 
     while step < final_step and sim.is_running():
+        if watch_timeline and not sim.world.is_playing():
+            if hold_while_paused(sim):
+                return STOPPED
+
+            if not sim.is_running():
+                break
+
+            state = sim.read_drone_state()
+
+        if keep_flying and not hover_task.state_is_valid(state):
+            break
+
         if step % core.decimation == 0:
             sample = core.sample()
 
@@ -248,11 +320,27 @@ def fly_route(core, route, policy, wind, profile, render, log=print, view=None):
         trace.physics_steps += 1
         step += 1
 
+        # A button clicked during that render: handle it before reading physics,
+        # whose views a Stop invalidates.
+        if watch_timeline and not sim.world.is_playing():
+            continue
+
         state = sim.read_drone_state()
         sample = core.sample()
 
         if view is not None:
-            view.record(state["position"], sample.position)
+            view.record(state["position"], sample.position, color)
+
+        if keep_flying and not hover_task.state_is_valid(state):
+            reason = reason or "invalid_state"
+            break
+
+        # After the first failure, keep_flying only keeps drawing.
+        if reason is not None:
+            core.completion.update(
+                state, sample, route.reference.final_position, sim.dt, core.time
+            )
+            continue
 
         reason = core.failure_reason(state, sample.position, limits)
 
@@ -262,7 +350,11 @@ def fly_route(core, route, policy, wind, profile, render, log=print, view=None):
             if view is not None:
                 view.mark_failure(state["position"])
 
-            break
+            if not keep_flying:
+                break
+
+            log("Still flying to the end of the route.")
+            continue
 
         core.completion.update(
             state,
@@ -284,7 +376,8 @@ def fly_route(core, route, policy, wind, profile, render, log=print, view=None):
                 if view is not None:
                     view.mark_failure(position)
 
-                break
+                if not keep_flying:
+                    break
 
     metrics = trace.metrics(
         route.reference.path, reason, collided, core.completion
@@ -296,9 +389,12 @@ def fly_route(core, route, policy, wind, profile, render, log=print, view=None):
     return metrics
 
 
-def make_core(sim, log=print):
-    """A PathCore in a playing simulator, ready for fly_route."""
-    core = PathCore(sim, log=log)
+def make_core(sim, log=print, disturbance=None, residual_limits=None):
+    """A PathCore in a playing simulator, ready for fly_route. disturbance:
+    path_sac_config.disturbance_settings() of the run whose model flies."""
+    core = PathCore(
+        sim, log=log, disturbance=disturbance, residual_limits=residual_limits
+    )
     sim.world.play()
 
     return core
