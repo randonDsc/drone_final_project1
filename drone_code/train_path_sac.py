@@ -42,6 +42,14 @@ if run["mode"] not in ("fresh", "resume", "finetune"):
 checkpoint = None
 buffer_path = None
 
+# Planned routes are first drawn hours in; refuse now rather than crash then.
+if path_sac_config.uses_planned_routes() and path_sac_config.route_bank_digest() is None:
+    raise SystemExit(
+        f"{run['run_name']} flies planned routes, but "
+        f"{path_sac_config.ROUTE_BANK['file']} is missing. Build it first:\n"
+        "    /c/isaacsim/python.bat drone_code/build_route_bank.py"
+    )
+
 # Report these now, not after Isaac Sim has started.
 if run["mode"] in ("resume", "finetune"):
     if not run["resume_model"]:

@@ -156,7 +156,7 @@ TRAIN_RUNS = {
     },
 }
 
-TRAIN_RUN = "flight1_entfloor_dist_rp"
+TRAIN_RUN = "flight1_entfloor_dist_rp_cbp_plan"
 
 # To continue TRAIN_RUN after a stop: "latest" picks the newest of its
 # interrupted_*, crashed_*, final_*, and checkpoints that still has a replay
