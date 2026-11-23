@@ -2,10 +2,14 @@
 
     /c/isaacsim/python.bat drone_code/train_path_sac.py
 
-By default reads path_sac_config.PATH_TRAIN; --wind-adaptation enables explicit continuation options. mode "fresh" starts a new
-randomly initialized model and refuses a folder that already has one. mode "resume"
-continues resume_model, and refuses a missing or incompatible one. When resuming,
-total_timesteps is the total to reach.
+Select --train-run, optionally --steps and --resume, or set TRAIN_RUN and RESUME
+first. mode "fresh" starts a new randomly initialized model and refuses a folder
+that already has one. "resume" continues a model of the same run, and refuses a
+missing or incompatible one. "finetune" continues resume_model's weights, replay
+buffer, and step count in a new run folder under that run's curriculum; only the
+policy contract must match. When resuming or fine-tuning, total_timesteps is the
+total to reach. A run with continual_backprop trains with
+continual_backprop.ContinualBackpropSAC; every other run with plain SAC.
 
 Saves under runs/flight_sac/<run_name>/: checkpoints/, final_* or interrupted_* or
 crashed_*, TensorBoard logs, logs/progress_<time>.csv, logs/log_<time>.txt,
@@ -13,7 +17,6 @@ flight_contract.json, and config_snapshot_<time>.json for each launch.
 """
 import argparse
 import json
-import zipfile
 import time
 from pathlib import Path
 
@@ -23,41 +26,42 @@ import path_sac_config
 
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--wind-adaptation", action="store_true")
-parser.add_argument("--additional-steps", type=int, default=1000)
-parser.add_argument("--run-name", default="flight3")
-parser.add_argument("--resume-model", type=Path)
+parser.add_argument('--train-run', choices=list(path_sac_config.TRAIN_RUNS))
+parser.add_argument('--steps', type=int, help='Lifetime step target, including resumed steps')
+parser.add_argument('--resume', action='store_true', help='Resume the selected run from its latest checkpoint and buffer')
 args = parser.parse_args()
-run = path_sac_config.train_settings()
-if args.wind_adaptation:
-    if args.additional_steps <= 0 or Path(args.run_name).name != args.run_name or args.run_name in (".", ".."):
-        parser.error("Use positive additional steps and a simple run name")
-    if args.resume_model is None:
-        parser.error("--wind-adaptation requires --resume-model")
-    source = args.resume_model.resolve()
-    if not source.is_file():
-        parser.error(f"Missing checkpoint: {source}")
-    with zipfile.ZipFile(source) as archive:
-        parent_steps = int(json.loads(archive.read("data"))["num_timesteps"])
-    run = {**run, "mode": "resume", "resume_model": str(source),
-           "run_name": args.run_name, "total_timesteps": parent_steps + args.additional_steps,
-           "seed": 730000, "checkpoint_interval": 500, "keep_replay_buffers": 2, "gui": False}
-
+if args.train_run:
+    path_sac_config.TRAIN_RUN = args.train_run
+    path_sac_config.RESUME = None
+if args.resume:
+    path_sac_config.RESUME = 'latest'
+if args.steps is not None:
+    if args.steps <= 0:
+        parser.error('--steps must be positive')
+    path_sac_config.TRAIN_RUNS[path_sac_config.TRAIN_RUN]['total_timesteps'] = args.steps
+try:
+    run = path_sac_config.train_settings()
+except ValueError as error:
+    raise SystemExit(str(error))
 
 project_dir = Path(__file__).resolve().parents[1]
 run_dir = project_dir / path_sac_config.RUN_DIR / run["run_name"]
 checkpoint_dir = run_dir / "checkpoints"
 
-if run["mode"] not in ("fresh", "resume"):
-    raise SystemExit('PATH_TRAIN mode must be "fresh" or "resume".')
+if run["mode"] not in ("fresh", "resume", "finetune"):
+    raise SystemExit(
+        f'{run["run_name"]}: mode must be "fresh", "resume", or "finetune".'
+    )
 
 checkpoint = None
 buffer_path = None
 
 # Report these now, not after Isaac Sim has started.
-if run["mode"] == "resume":
+if run["mode"] in ("resume", "finetune"):
     if not run["resume_model"]:
-        raise SystemExit('Mode "resume" needs resume_model in PATH_TRAIN.')
+        raise SystemExit(
+            f'{run["run_name"]}: mode "{run["mode"]}" needs a resume_model.'
+        )
 
     checkpoint = project_dir / run["resume_model"]
     buffer_path = path_sac_config.replay_buffer_path_for(checkpoint)
@@ -65,7 +69,11 @@ if run["mode"] == "resume":
     if not checkpoint.is_file():
         raise SystemExit(f"Checkpoint not found: {checkpoint}")
 
-    problem = path_sac_config.incompatibility(checkpoint, check_training=True)
+    # Fine-tuning changes the training settings on purpose, so only the policy
+    # (observations, residual limits, PID) has to match.
+    problem = path_sac_config.incompatibility(
+        checkpoint, check_training=run["mode"] == "resume"
+    )
 
     if problem:
         raise SystemExit(problem)
@@ -73,11 +81,11 @@ if run["mode"] == "resume":
     if not buffer_path.is_file() and not run["allow_empty_replay_buffer"]:
         raise SystemExit(
             f"Replay buffer not found: {buffer_path}\n"
-            "Set allow_empty_replay_buffer in PATH_TRAIN to continue with an "
+            "Set allow_empty_replay_buffer in TRAIN_COMMON to continue with an "
             "empty one."
         )
 
-else:
+if run["mode"] in ("fresh", "finetune"):
     existing = [
         *run_dir.glob("*_model.zip"),
         *checkpoint_dir.glob("flight_sac_*.zip"),
@@ -85,37 +93,12 @@ else:
 
     if existing:
         raise SystemExit(
-            f"{run_dir} already holds a model. Use a new run_name, or set mode "
-            '"resume" with resume_model in PATH_TRAIN.'
+            f"{run_dir} already holds a model. Set RESUME = \"latest\" to "
+            "continue it, or copy its TRAIN_RUNS entry under a new name."
         )
 
-if args.wind_adaptation:
-    from wind_events import ADAPTATION_SETTINGS
-    import model_contract
-    saved_contract = json.loads((model_contract.run_folder(checkpoint) / path_sac_config.CONTRACT_FILE).read_text())
-    previous = saved_contract.get("training", {}).get("wind_training")
-    if previous is not None and previous != ADAPTATION_SETTINGS:
-        raise SystemExit("The source model used a different wind-adaptation configuration")
-    existing_models = [*run_dir.glob("*_model.zip"), *checkpoint_dir.glob("flight_sac_*_steps.zip")]
-    same_run = model_contract.run_folder(checkpoint).resolve() == run_dir.resolve()
-    if same_run:
-        if previous != ADAPTATION_SETTINGS:
-            raise SystemExit("Cannot adapt in place over an original baseline run")
-        for existing_model in existing_models:
-            with zipfile.ZipFile(existing_model) as archive:
-                steps = int(json.loads(archive.read("data"))["num_timesteps"])
-            if steps > parent_steps:
-                raise SystemExit(f"A newer checkpoint exists: {existing_model}; resume from that instead")
-    elif existing_models:
-        raise SystemExit("Destination already contains trained checkpoints; choose a new run name")
-    if (run_dir / "STOP_TRAINING").exists():
-        raise SystemExit("STOP_TRAINING exists; remove it only when ready to resume")
-    path_sac_config.WIND_TRAINING = ADAPTATION_SETTINGS
-elif checkpoint is not None:
-    import model_contract
-    source_contract = json.loads((model_contract.run_folder(checkpoint) / path_sac_config.CONTRACT_FILE).read_text())
-    if source_contract.get("training", {}).get("wind_training") is not None:
-        raise SystemExit("This checkpoint requires --wind-adaptation to preserve its training curriculum")
+if (run_dir / "STOP_TRAINING").exists():
+    raise SystemExit("Remove STOP_TRAINING when ready to resume this run")
 
 # SimulationApp must exist before any omni, pxr, or isaacsim.core import.
 simulation_app = SimulationApp({"headless": not run["gui"], "create_new_stage": False})
@@ -126,7 +109,6 @@ def write_json(path, value):
 
 
 def main():
-    from stable_baselines3 import SAC
     from stable_baselines3.common.callbacks import BaseCallback
     from stable_baselines3.common.logger import Logger, make_output_format
     from stable_baselines3.common.monitor import Monitor
@@ -134,6 +116,16 @@ def main():
 
     from path_sac_env import make_path_sac_env
     from hover_env import SimulationClosed
+    from continual_backprop import ContinualBackpropSAC
+
+    sac_settings = path_sac_config.sac_settings()
+    cbp_settings = path_sac_config.continual_backprop_settings()
+
+    # Without CBP this is plain SAC, so runs without it train exactly as before.
+    if cbp_settings is None:
+        from stable_baselines3 import SAC
+    else:
+        SAC = ContinualBackpropSAC
 
     def save_all(model, stem, buffer_stem):
         """Write complete files, then move them into place, so a crash during a
@@ -170,8 +162,6 @@ def main():
                     info["saturated_steps"] / max(info["physics_steps"], 1),
                 )
                 self.logger.record("flight/stage", info["stage"])
-                self.logger.record_mean("wind/event_episode", float(info.get("wind_event_episode", False)))
-                self.logger.record_mean("wind/event_active", float(info.get("wind_event_active", False)))
 
                 if done:
                     self.logger.record_mean(
@@ -189,8 +179,8 @@ def main():
             if self.num_timesteps % run["checkpoint_interval"] == 0:
                 self.save_checkpoint()
 
-            if args.wind_adaptation and (run_dir / "STOP_TRAINING").exists():
-                print("Stop requested; ending learning and saving model/buffer.", flush=True)
+            if (run_dir / "STOP_TRAINING").exists():
+                print("Stop requested; saving model and replay buffer.", flush=True)
                 return False
             return True
 
@@ -243,8 +233,19 @@ def main():
             model = SAC.load(
                 str(checkpoint),
                 env=venv,
-                device=path_sac_config.SAC["device"],
+                device=sac_settings["device"],
             )
+
+            # Loading rebuilds the saved network, whatever the config says, so a
+            # fine-tune cannot quietly change layer sizes.
+            saved = model.policy_kwargs.get("net_arch")
+            wanted = sac_settings["policy_kwargs"]["net_arch"]
+
+            if json.loads(json.dumps(saved)) != json.loads(json.dumps(wanted)):
+                raise SystemExit(
+                    f"{checkpoint} has layers {saved}, but {run['run_name']} "
+                    f"asks for {wanted}. Layer sizes need a fresh run."
+                )
 
             if buffer_path.is_file():
                 model.load_replay_buffer(str(buffer_path))
@@ -259,8 +260,12 @@ def main():
             # Generators are not saved, so draw from a new stream, not a repeat.
             model.set_random_seed(run["seed"] + model.num_timesteps + 1)
 
+            action = "Fine-tuning" if run["mode"] == "finetune" else "Resumed"
+            stage = path_sac_config.stage_for_step(model.num_timesteps)["name"]
+
             print(
-                f"Resumed {checkpoint} at {model.num_timesteps} steps.",
+                f"{action} {checkpoint} at {model.num_timesteps} steps, "
+                f"curriculum stage {stage}.",
                 flush=True,
             )
         else:
@@ -269,9 +274,17 @@ def main():
                 venv,
                 seed=run["seed"],
                 verbose=1,
-                **path_sac_config.SAC,
+                **sac_settings,
             )
             print("Started a new randomly initialized model.", flush=True)
+
+        if cbp_settings is not None:
+            model.attach_continual_backprop(cbp_settings)
+            print(
+                f"Continual Backprop on {len(model.continual_backprop.layers)} "
+                "hidden layers.",
+                flush=True,
+            )
 
         env.set_training_step(model.num_timesteps)
 
