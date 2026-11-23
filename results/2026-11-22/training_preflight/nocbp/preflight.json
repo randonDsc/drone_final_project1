@@ -1,0 +1,934 @@
+{
+  "status": "passed",
+  "execution": "training_preflight",
+  "physics_steps": 0,
+  "training_decisions": 0,
+  "gradient_updates": 0,
+  "train_run": "flight6_nocbp",
+  "observation_size": 128,
+  "action_size": 4,
+  "network_architecture": {
+    "pi": [
+      64,
+      128,
+      256,
+      64
+    ],
+    "qf": [
+      128,
+      256,
+      256,
+      128
+    ]
+  },
+  "continual_backprop": null,
+  "checkpoint_roundtrip": true,
+  "curriculum_checks": [
+    {
+      "stage": "short_slow",
+      "route": "hover",
+      "route_seconds": 9.918621785719775,
+      "wind": {
+        "mean_velocity_m_s": [
+          -11.052765833735606,
+          -0.7641089323470799,
+          0.0
+        ],
+        "gust_std_m_s": [
+          1.4468747373819744,
+          1.4468747373819744,
+          0.506406158083691
+        ],
+        "local_gust_std_m_s": [
+          0.4340624212145923,
+          0.4340624212145923,
+          0.21703121060729616
+        ],
+        "gust_timescale_s": 2.0,
+        "local_gust_timescale_s": 0.3,
+        "direction_rate_rad_s": -0.0,
+        "enabled": true,
+        "turbulence_intensity": 0.13059441817234843,
+        "swing_std_rad": 0.1608415995056894,
+        "swing_timescale_s": 1.4228270268751397
+      },
+      "saturated": false
+    },
+    {
+      "stage": "short_slow",
+      "route": "straight",
+      "route_seconds": 7.727850030528617,
+      "wind": {
+        "mean_velocity_m_s": [
+          -11.052765833735606,
+          -0.7641089323470799,
+          0.0
+        ],
+        "gust_std_m_s": [
+          1.4468747373819744,
+          1.4468747373819744,
+          0.506406158083691
+        ],
+        "local_gust_std_m_s": [
+          0.4340624212145923,
+          0.4340624212145923,
+          0.21703121060729616
+        ],
+        "gust_timescale_s": 2.0,
+        "local_gust_timescale_s": 0.3,
+        "direction_rate_rad_s": -0.0,
+        "enabled": true,
+        "turbulence_intensity": 0.13059441817234843,
+        "swing_std_rad": 0.1608415995056894,
+        "swing_timescale_s": 1.4228270268751397
+      },
+      "saturated": false
+    },
+    {
+      "stage": "short_slow",
+      "route": "altitude",
+      "route_seconds": 6.294209412562439,
+      "wind": {
+        "mean_velocity_m_s": [
+          -11.052765833735606,
+          -0.7641089323470799,
+          0.0
+        ],
+        "gust_std_m_s": [
+          1.4468747373819744,
+          1.4468747373819744,
+          0.506406158083691
+        ],
+        "local_gust_std_m_s": [
+          0.4340624212145923,
+          0.4340624212145923,
+          0.21703121060729616
+        ],
+        "gust_timescale_s": 2.0,
+        "local_gust_timescale_s": 0.3,
+        "direction_rate_rad_s": -0.0,
+        "enabled": true,
+        "turbulence_intensity": 0.13059441817234843,
+        "swing_std_rad": 0.1608415995056894,
+        "swing_timescale_s": 1.4228270268751397
+      },
+      "saturated": false
+    },
+    {
+      "stage": "short_slow",
+      "route": "waypoints",
+      "route_seconds": 7.9149553051737715,
+      "wind": {
+        "mean_velocity_m_s": [
+          -11.052765833735606,
+          -0.7641089323470799,
+          0.0
+        ],
+        "gust_std_m_s": [
+          1.4468747373819744,
+          1.4468747373819744,
+          0.506406158083691
+        ],
+        "local_gust_std_m_s": [
+          0.4340624212145923,
+          0.4340624212145923,
+          0.21703121060729616
+        ],
+        "gust_timescale_s": 2.0,
+        "local_gust_timescale_s": 0.3,
+        "direction_rate_rad_s": -0.0,
+        "enabled": true,
+        "turbulence_intensity": 0.13059441817234843,
+        "swing_std_rad": 0.1608415995056894,
+        "swing_timescale_s": 1.4228270268751397
+      },
+      "saturated": false
+    },
+    {
+      "stage": "turns",
+      "route": "hover",
+      "route_seconds": 8.188966339289832,
+      "wind": {
+        "mean_velocity_m_s": [
+          -13.34157422927342,
+          0.44319804776140403,
+          0.0
+        ],
+        "gust_std_m_s": [
+          2.206541463202582,
+          2.206541463202582,
+          0.7722895121209037
+        ],
+        "local_gust_std_m_s": [
+          0.6619624389607747,
+          0.6619624389607747,
+          0.33098121948038733
+        ],
+        "gust_timescale_s": 2.0,
+        "local_gust_timescale_s": 0.3,
+        "direction_rate_rad_s": -0.0,
+        "enabled": true,
+        "turbulence_intensity": 0.1652972090861742,
+        "swing_std_rad": 0.2481080621054059,
+        "swing_timescale_s": 1.139976576458442
+      },
+      "saturated": false
+    },
+    {
+      "stage": "turns",
+      "route": "straight",
+      "route_seconds": 8.685436696972186,
+      "wind": {
+        "mean_velocity_m_s": [
+          -13.34157422927342,
+          0.44319804776140403,
+          0.0
+        ],
+        "gust_std_m_s": [
+          2.206541463202582,
+          2.206541463202582,
+          0.7722895121209037
+        ],
+        "local_gust_std_m_s": [
+          0.6619624389607747,
+          0.6619624389607747,
+          0.33098121948038733
+        ],
+        "gust_timescale_s": 2.0,
+        "local_gust_timescale_s": 0.3,
+        "direction_rate_rad_s": -0.0,
+        "enabled": true,
+        "turbulence_intensity": 0.1652972090861742,
+        "swing_std_rad": 0.2481080621054059,
+        "swing_timescale_s": 1.139976576458442
+      },
+      "saturated": false
+    },
+    {
+      "stage": "turns",
+      "route": "altitude",
+      "route_seconds": 6.926939495524852,
+      "wind": {
+        "mean_velocity_m_s": [
+          -13.34157422927342,
+          0.44319804776140403,
+          0.0
+        ],
+        "gust_std_m_s": [
+          2.206541463202582,
+          2.206541463202582,
+          0.7722895121209037
+        ],
+        "local_gust_std_m_s": [
+          0.6619624389607747,
+          0.6619624389607747,
+          0.33098121948038733
+        ],
+        "gust_timescale_s": 2.0,
+        "local_gust_timescale_s": 0.3,
+        "direction_rate_rad_s": -0.0,
+        "enabled": true,
+        "turbulence_intensity": 0.1652972090861742,
+        "swing_std_rad": 0.2481080621054059,
+        "swing_timescale_s": 1.139976576458442
+      },
+      "saturated": false
+    },
+    {
+      "stage": "turns",
+      "route": "waypoints",
+      "route_seconds": 9.973810094510103,
+      "wind": {
+        "mean_velocity_m_s": [
+          -13.34157422927342,
+          0.44319804776140403,
+          0.0
+        ],
+        "gust_std_m_s": [
+          2.206541463202582,
+          2.206541463202582,
+          0.7722895121209037
+        ],
+        "local_gust_std_m_s": [
+          0.6619624389607747,
+          0.6619624389607747,
+          0.33098121948038733
+        ],
+        "gust_timescale_s": 2.0,
+        "local_gust_timescale_s": 0.3,
+        "direction_rate_rad_s": -0.0,
+        "enabled": true,
+        "turbulence_intensity": 0.1652972090861742,
+        "swing_std_rad": 0.2481080621054059,
+        "swing_timescale_s": 1.139976576458442
+      },
+      "saturated": false
+    },
+    {
+      "stage": "turns",
+      "route": "circle",
+      "route_seconds": 17.349378851368392,
+      "wind": {
+        "mean_velocity_m_s": [
+          -13.34157422927342,
+          0.44319804776140403,
+          0.0
+        ],
+        "gust_std_m_s": [
+          2.206541463202582,
+          2.206541463202582,
+          0.7722895121209037
+        ],
+        "local_gust_std_m_s": [
+          0.6619624389607747,
+          0.6619624389607747,
+          0.33098121948038733
+        ],
+        "gust_timescale_s": 2.0,
+        "local_gust_timescale_s": 0.3,
+        "direction_rate_rad_s": -0.0,
+        "enabled": true,
+        "turbulence_intensity": 0.1652972090861742,
+        "swing_std_rad": 0.2481080621054059,
+        "swing_timescale_s": 1.139976576458442
+      },
+      "saturated": false
+    },
+    {
+      "stage": "climbs_loops",
+      "route": "hover",
+      "route_seconds": 7.188966339289832,
+      "wind": {
+        "mean_velocity_m_s": [
+          -15.573275477981156,
+          1.1905940334502398,
+          0.0
+        ],
+        "gust_std_m_s": [
+          2.8206537020297744,
+          2.8206537020297744,
+          0.987228795710421
+        ],
+        "local_gust_std_m_s": [
+          0.8461961106089323,
+          0.8461961106089323,
+          0.42309805530446615
+        ],
+        "gust_timescale_s": 2.0,
+        "local_gust_timescale_s": 0.3,
+        "direction_rate_rad_s": -0.0,
+        "enabled": true,
+        "turbulence_intensity": 0.18059441817234842,
+        "swing_std_rad": 0.28489563055839234,
+        "swing_timescale_s": 0.948551351250093
+      },
+      "saturated": false
+    },
+    {
+      "stage": "climbs_loops",
+      "route": "straight",
+      "route_seconds": 9.306066717272632,
+      "wind": {
+        "mean_velocity_m_s": [
+          -15.573275477981156,
+          1.1905940334502398,
+          0.0
+        ],
+        "gust_std_m_s": [
+          2.8206537020297744,
+          2.8206537020297744,
+          0.987228795710421
+        ],
+        "local_gust_std_m_s": [
+          0.8461961106089323,
+          0.8461961106089323,
+          0.42309805530446615
+        ],
+        "gust_timescale_s": 2.0,
+        "local_gust_timescale_s": 0.3,
+        "direction_rate_rad_s": -0.0,
+        "enabled": true,
+        "turbulence_intensity": 0.18059441817234842,
+        "swing_std_rad": 0.28489563055839234,
+        "swing_timescale_s": 0.948551351250093
+      },
+      "saturated": false
+    },
+    {
+      "stage": "climbs_loops",
+      "route": "altitude",
+      "route_seconds": 7.295898170901967,
+      "wind": {
+        "mean_velocity_m_s": [
+          -15.573275477981156,
+          1.1905940334502398,
+          0.0
+        ],
+        "gust_std_m_s": [
+          2.8206537020297744,
+          2.8206537020297744,
+          0.987228795710421
+        ],
+        "local_gust_std_m_s": [
+          0.8461961106089323,
+          0.8461961106089323,
+          0.42309805530446615
+        ],
+        "gust_timescale_s": 2.0,
+        "local_gust_timescale_s": 0.3,
+        "direction_rate_rad_s": -0.0,
+        "enabled": true,
+        "turbulence_intensity": 0.18059441817234842,
+        "swing_std_rad": 0.28489563055839234,
+        "swing_timescale_s": 0.948551351250093
+      },
+      "saturated": false
+    },
+    {
+      "stage": "climbs_loops",
+      "route": "waypoints",
+      "route_seconds": 11.133830718679109,
+      "wind": {
+        "mean_velocity_m_s": [
+          -15.573275477981156,
+          1.1905940334502398,
+          0.0
+        ],
+        "gust_std_m_s": [
+          2.8206537020297744,
+          2.8206537020297744,
+          0.987228795710421
+        ],
+        "local_gust_std_m_s": [
+          0.8461961106089323,
+          0.8461961106089323,
+          0.42309805530446615
+        ],
+        "gust_timescale_s": 2.0,
+        "local_gust_timescale_s": 0.3,
+        "direction_rate_rad_s": -0.0,
+        "enabled": true,
+        "turbulence_intensity": 0.18059441817234842,
+        "swing_std_rad": 0.28489563055839234,
+        "swing_timescale_s": 0.948551351250093
+      },
+      "saturated": false
+    },
+    {
+      "stage": "climbs_loops",
+      "route": "circle",
+      "route_seconds": 18.410938347596158,
+      "wind": {
+        "mean_velocity_m_s": [
+          -15.573275477981156,
+          1.1905940334502398,
+          0.0
+        ],
+        "gust_std_m_s": [
+          2.8206537020297744,
+          2.8206537020297744,
+          0.987228795710421
+        ],
+        "local_gust_std_m_s": [
+          0.8461961106089323,
+          0.8461961106089323,
+          0.42309805530446615
+        ],
+        "gust_timescale_s": 2.0,
+        "local_gust_timescale_s": 0.3,
+        "direction_rate_rad_s": -0.0,
+        "enabled": true,
+        "turbulence_intensity": 0.18059441817234842,
+        "swing_std_rad": 0.28489563055839234,
+        "swing_timescale_s": 0.948551351250093
+      },
+      "saturated": false
+    },
+    {
+      "stage": "climbs_loops",
+      "route": "figure_eight",
+      "route_seconds": 25.632390032799172,
+      "wind": {
+        "mean_velocity_m_s": [
+          -15.573275477981156,
+          1.1905940334502398,
+          0.0
+        ],
+        "gust_std_m_s": [
+          2.8206537020297744,
+          2.8206537020297744,
+          0.987228795710421
+        ],
+        "local_gust_std_m_s": [
+          0.8461961106089323,
+          0.8461961106089323,
+          0.42309805530446615
+        ],
+        "gust_timescale_s": 2.0,
+        "local_gust_timescale_s": 0.3,
+        "direction_rate_rad_s": -0.0,
+        "enabled": true,
+        "turbulence_intensity": 0.18059441817234842,
+        "swing_std_rad": 0.28489563055839234,
+        "swing_timescale_s": 0.948551351250093
+      },
+      "saturated": false
+    },
+    {
+      "stage": "full",
+      "route": "hover",
+      "route_seconds": 7.188966339289832,
+      "wind": {
+        "mean_velocity_m_s": [
+          -17.567456204214825,
+          1.3430513426163304,
+          0.0
+        ],
+        "gust_std_m_s": [
+          3.1818425383744713,
+          3.1818425383744713,
+          1.1136448884310648
+        ],
+        "local_gust_std_m_s": [
+          0.9545527615123414,
+          0.9545527615123414,
+          0.4772763807561707
+        ],
+        "gust_timescale_s": 2.0,
+        "local_gust_timescale_s": 0.3,
+        "direction_rate_rad_s": -0.0,
+        "enabled": true,
+        "turbulence_intensity": 0.18059441817234842,
+        "swing_std_rad": 0.28489563055839234,
+        "swing_timescale_s": 0.7571261260417442
+      },
+      "saturated": false
+    },
+    {
+      "stage": "full",
+      "route": "straight",
+      "route_seconds": 10.480450397691026,
+      "wind": {
+        "mean_velocity_m_s": [
+          -17.567456204214825,
+          1.3430513426163304,
+          0.0
+        ],
+        "gust_std_m_s": [
+          3.1818425383744713,
+          3.1818425383744713,
+          1.1136448884310648
+        ],
+        "local_gust_std_m_s": [
+          0.9545527615123414,
+          0.9545527615123414,
+          0.4772763807561707
+        ],
+        "gust_timescale_s": 2.0,
+        "local_gust_timescale_s": 0.3,
+        "direction_rate_rad_s": -0.0,
+        "enabled": true,
+        "turbulence_intensity": 0.18059441817234842,
+        "swing_std_rad": 0.28489563055839234,
+        "swing_timescale_s": 0.7571261260417442
+      },
+      "saturated": false
+    },
+    {
+      "stage": "full",
+      "route": "altitude",
+      "route_seconds": 8.24323246651474,
+      "wind": {
+        "mean_velocity_m_s": [
+          -17.567456204214825,
+          1.3430513426163304,
+          0.0
+        ],
+        "gust_std_m_s": [
+          3.1818425383744713,
+          3.1818425383744713,
+          1.1136448884310648
+        ],
+        "local_gust_std_m_s": [
+          0.9545527615123414,
+          0.9545527615123414,
+          0.4772763807561707
+        ],
+        "gust_timescale_s": 2.0,
+        "local_gust_timescale_s": 0.3,
+        "direction_rate_rad_s": -0.0,
+        "enabled": true,
+        "turbulence_intensity": 0.18059441817234842,
+        "swing_std_rad": 0.28489563055839234,
+        "swing_timescale_s": 0.7571261260417442
+      },
+      "saturated": false
+    },
+    {
+      "stage": "full",
+      "route": "waypoints",
+      "route_seconds": 12.768552717340693,
+      "wind": {
+        "mean_velocity_m_s": [
+          -17.567456204214825,
+          1.3430513426163304,
+          0.0
+        ],
+        "gust_std_m_s": [
+          3.1818425383744713,
+          3.1818425383744713,
+          1.1136448884310648
+        ],
+        "local_gust_std_m_s": [
+          0.9545527615123414,
+          0.9545527615123414,
+          0.4772763807561707
+        ],
+        "gust_timescale_s": 2.0,
+        "local_gust_timescale_s": 0.3,
+        "direction_rate_rad_s": -0.0,
+        "enabled": true,
+        "turbulence_intensity": 0.18059441817234842,
+        "swing_std_rad": 0.28489563055839234,
+        "swing_timescale_s": 0.7571261260417442
+      },
+      "saturated": false
+    },
+    {
+      "stage": "full",
+      "route": "circle",
+      "route_seconds": 19.060429174787767,
+      "wind": {
+        "mean_velocity_m_s": [
+          -17.567456204214825,
+          1.3430513426163304,
+          0.0
+        ],
+        "gust_std_m_s": [
+          3.1818425383744713,
+          3.1818425383744713,
+          1.1136448884310648
+        ],
+        "local_gust_std_m_s": [
+          0.9545527615123414,
+          0.9545527615123414,
+          0.4772763807561707
+        ],
+        "gust_timescale_s": 2.0,
+        "local_gust_timescale_s": 0.3,
+        "direction_rate_rad_s": -0.0,
+        "enabled": true,
+        "turbulence_intensity": 0.18059441817234842,
+        "swing_std_rad": 0.28489563055839234,
+        "swing_timescale_s": 0.7571261260417442
+      },
+      "saturated": false
+    },
+    {
+      "stage": "full",
+      "route": "figure_eight",
+      "route_seconds": 26.819076048999538,
+      "wind": {
+        "mean_velocity_m_s": [
+          -17.567456204214825,
+          1.3430513426163304,
+          0.0
+        ],
+        "gust_std_m_s": [
+          3.1818425383744713,
+          3.1818425383744713,
+          1.1136448884310648
+        ],
+        "local_gust_std_m_s": [
+          0.9545527615123414,
+          0.9545527615123414,
+          0.4772763807561707
+        ],
+        "gust_timescale_s": 2.0,
+        "local_gust_timescale_s": 0.3,
+        "direction_rate_rad_s": -0.0,
+        "enabled": true,
+        "turbulence_intensity": 0.18059441817234842,
+        "swing_std_rad": 0.28489563055839234,
+        "swing_timescale_s": 0.7571261260417442
+      },
+      "saturated": false
+    }
+  ],
+  "policy": {
+    "simulator": "mujoco",
+    "algorithm": "sac_residual",
+    "version": 3,
+    "state_source": "ground_truth_body_origin",
+    "observation_size": 128,
+    "action_size": 4,
+    "history_length": 4,
+    "rl_rate_hz": 10,
+    "physics": {
+      "timestep": 0.008333333333333333,
+      "controller": "isaac_pid",
+      "max_xy_speed": 29.0,
+      "max_z_speed": 19.0,
+      "max_tilt_degrees": 45.0,
+      "planning_tilt_degrees": 10.0
+    },
+    "pid_gains": {
+      "height": {
+        "kp": 16.995987654320988,
+        "ki": 8.947839506172839,
+        "kd": 7.753703703703704,
+        "integral_limit": 2.4537037037037037,
+        "integral_zone": 0.5
+      },
+      "xy": {
+        "kp": 5.36,
+        "ki": 1.6,
+        "kd": 3.8,
+        "integral_limit": 6.0,
+        "integral_zone": 2.0
+      },
+      "attitude": {
+        "kp": [
+          3.665169811320753,
+          2.541169811320754,
+          0.7190726399999998
+        ],
+        "ki": [
+          0.0,
+          0.0,
+          0.3268511999999999
+        ],
+        "kd": [
+          0.5864271698113205,
+          0.40658716981132065,
+          0.3268511999999999
+        ],
+        "integral_limit": [
+          0.02,
+          0.02,
+          0.02
+        ],
+        "integral_zone": 0.35
+      }
+    },
+    "thrust_envelope": {
+      "usable_fraction": 0.8,
+      "max_up_acceleration": 4.0,
+      "max_down_acceleration": 5.0,
+      "min_xy_acceleration": 2.0,
+      "planning_reserve_acceleration": 2.0
+    },
+    "mixer": "collective_desaturation_about_com",
+    "model": {
+      "mass_kg": 1.325,
+      "com_body_m": [
+        0.0,
+        0.0,
+        0.053962264150943406
+      ],
+      "inertia_body_kg_m2": [
+        [
+          0.03665169811320753,
+          0.0,
+          -0.002100000000000001
+        ],
+        [
+          0.0,
+          0.02541169811320754,
+          0.0
+        ],
+        [
+          -0.002100000000000001,
+          0.0,
+          0.06052799999999998
+        ]
+      ],
+      "principal_inertia_kg_m2": [
+        0.06071129484278422,
+        0.036468403270423284,
+        0.02541169811320754
+      ],
+      "rotor_positions_body_m": [
+        [
+          -0.14,
+          -0.18,
+          0.05
+        ],
+        [
+          -0.14,
+          0.18,
+          0.05
+        ],
+        [
+          0.14,
+          0.18,
+          0.08
+        ],
+        [
+          0.14,
+          -0.18,
+          0.08
+        ]
+      ],
+      "control_range_N": [
+        [
+          0.0,
+          13.0
+        ],
+        [
+          0.0,
+          13.0
+        ],
+        [
+          0.0,
+          13.0
+        ],
+        [
+          0.0,
+          13.0
+        ]
+      ],
+      "allocation_about_com": [
+        [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          -0.18,
+          0.18,
+          0.18,
+          -0.18
+        ],
+        [
+          0.14,
+          0.14,
+          -0.14,
+          -0.14
+        ],
+        [
+          0.0201,
+          -0.0201,
+          0.0201,
+          -0.0201
+        ]
+      ],
+      "hover_controls_N": [
+        3.2495624999999992,
+        3.249562500000001,
+        3.249562499999999,
+        3.2495625000000015
+      ],
+      "timestep_s": 0.008333333333333333,
+      "integrator": "implicitfast",
+      "builtin_density": 0,
+      "builtin_viscosity": 0,
+      "model_sha256": {
+        "LICENSE": "d42cae9a0f292b7a713597ba26e1e1e23d50df906c488f0d36fd3538af200bc1",
+        "PROVENANCE.json": "cdaf3fc94dad27b0da510ac7eed962994e25bb448d7e7f3e57eb725061ec9264",
+        "README.md": "d533e0053e7708becd4de8b42dea234361cc8b8822537a028113c04cd0001dad",
+        "assets/X2_lowpoly.obj": "4d6df3d7b26676a6ade8cbc320599961321ac3e3c52474d7c98dd7adc8152411",
+        "assets/X2_lowpoly_texture_SpinningProps_1024.png": "24153733dd01f9ddd37a3c79fad5e24ac876228812e3a8e95f60ccd8cedb66e1",
+        "scene.xml": "80c9eae485ac94c854212fed148cd698e2a0a9571f92cfd96e314031ba3f396b",
+        "x2.png": "512021031d29096eb793c225331bfbd132488aa5b7b76f652d34587f78aaed9e",
+        "x2.xml": "c0b8d6c385c4c2acb9bdcf72b70a45b86d942fd71872fd3be9506e7f80ddc377"
+      },
+      "cameras": [
+        "track",
+        "drone_camera"
+      ],
+      "sensors": [
+        "body_gyro",
+        "body_linacc",
+        "body_quat"
+      ]
+    },
+    "mujoco_version": "3.15.0",
+    "aerodynamics": {
+      "air_density": 1.225,
+      "drag_coefficient": 1.0,
+      "effective_area": 0.03,
+      "offsets": [
+        [
+          0.0,
+          0.0,
+          0.04
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.14,
+          -0.18,
+          0.05
+        ],
+        [
+          -0.14,
+          0.18,
+          0.05
+        ],
+        [
+          0.14,
+          0.18,
+          0.08
+        ],
+        [
+          0.14,
+          -0.18,
+          0.08
+        ]
+      ],
+      "area_weights": [
+        0.4,
+        0.1,
+        0.125,
+        0.125,
+        0.125,
+        0.125
+      ]
+    },
+    "observation_scales": {
+      "position_error": 1.0,
+      "velocity_error": 1.0,
+      "reference_velocity": 2.0,
+      "reference_acceleration": 1.0,
+      "attitude_error": 0.35,
+      "angular_velocity": 2.0,
+      "pid_thrust": 5.0,
+      "pid_torque": 0.1
+    },
+    "observation_clip": 10.0,
+    "residual_limits": [
+      0.5455985075307132,
+      0.03409990672066957,
+      0.020459944032401742,
+      0.013639962688267828
+    ],
+    "source_sha256": {
+      "mujoco_drone/physics.py": "fc274f4cc20a38864c19c00bcd42879eeed7b1712784d6527f9d1c8e320988ef",
+      "mujoco_drone/weather.py": "022dea921f1a012f174d883dff8c229f9a85a293f9453be89701f6c0091d5553",
+      "mujoco_drone/controllers.py": "2699909ff0e67cb9dabb152b338a4cb9cebca8f240b2cec08b4a0f09a884069b",
+      "mujoco_drone/core.py": "db2c8ae15e9e42d9b80a31d45d87c0e6cc0188c26f14d5d9014bda0134cd7f3d",
+      "mujoco_drone/env.py": "72d0ec2f8c4c2ea75f1563a53eb1108f53bf7a1b7ab88162bd9b56c94fa66864",
+      "mujoco_drone/references.py": "fb7f9d008f25bf8d8c9c04717e7979437c50eda074f6ccbfba5d2c464f5da229",
+      "mujoco_drone/config.py": "34a06176beb597901ed9055559062417c96a002c244b33d5e241424108dae1ec",
+      "drone_code/controller.py": "f69324f8e3bc784a98bc51a996c54ee096be66b4d591e65baf4dbe14478505dd",
+      "drone_code/hover_task.py": "64a774741ec72714081649350189f52a80c6fcfc6a78408ccf351fafec382178",
+      "drone_code/wind.py": "9636a33dfef26abf74f39e0d276c0271966117133e81fde658c7b83f16d4fe13",
+      "drone_code/path_sac_policy.py": "5cf78104bc203b204ed12099b342636c8eec97e82d8e7925e25a35d4302a22c4",
+      "drone_code/path_sac_config.py": "dd48cb1ad677b9961211d021b6320905ae25d09ad7a48b4f3abc6f50c991b2a9",
+      "drone_code/sim_config.py": "ac54ec9bd21da4d798bc1aafb08be7cac938e63b9b02acae240f1f388c3733e8",
+      "drone_code/thrust_envelope.py": "2c6456d590318eb5c38cd6a60e71a9eeb07406ab8cbf47e9bcafd37e85fc64f4",
+      "drone_code/state_estimation.py": "43db27d683e93c5f48f930956d9f10eb89b7563bec5386b5abc4cd771b60b9ad",
+      "drone_code/path_reference.py": "098230c0abd8a71d0afc4b149e5083f701627829d250adb3a2bd57eebe2ea5db",
+      "mujoco_drone/scenes.py": "82875dc16b76b07b5d86bc4dfabada8edcb7dfa26c4bf5888aaf5b1744cce447",
+      "mujoco_drone/planning.py": "61e722e3e6f869cba43ca7acb9795f88ae878d3a8624bea5d3a391d8edbbdf96",
+      "drone_code/navigation.py": "ea1b667c5c9b2e24f0320687a05073467ef0df9ea3daa7b55c24dd3db8a1f417",
+      "drone_code/mapping.py": "9aaf8fe60745e454922f938890814d645698fc5fbe17778da58011a37faf6cc0",
+      "drone_code/grid_map.py": "b95312aebdcfdcb516c83ab1b27d42392503b3f7db3223503e0a425bdc8b7c64"
+    }
+  }
+}

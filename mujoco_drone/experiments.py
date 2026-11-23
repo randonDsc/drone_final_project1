@@ -17,7 +17,7 @@ from .env import DroneEnv
 from .metrics import FlightMetrics, aggregate
 from .recording import FlightRecorder
 from .sensors import CameraCapture
-from drone_code import path_sac_config
+from drone_code import path_sac_config, sim_config
 
 
 def json_write(path, value):
@@ -91,13 +91,16 @@ def run_experiment(config, output, model=None, viewer=False):
         scene = dict(name=config.scene.name,
                      manifest_sha256=env.sim.scene_manifest["sha256"] if env.sim.scene_manifest else None)
         reference_kind = (config.navigation.reference_mode if env.navigation else
-                          "legacy_isaac_timed" if config.protocol == "isaac_path" else "analytic_quintic_v1")
+                          "isaac_timed" if config.protocol == "isaac_path" else "analytic_quintic_v1")
         limits = dict(path_sac_config.FAILURE)
         if env.navigation:
             limits["max_position_error"] = config.navigation.max_position_error
         protocol = dict(task=config.to_dict()["task"], wind=config.to_dict()["wind"],
                         timestep_s=config.physics.timestep, max_seconds=config.max_seconds,
                         controller_settings=config.to_dict()["physics"],
+                        pid_gains=env.core.pid.pid.gains,
+                        thrust_envelope=sim_config.THRUST_ENVELOPE,
+                        mixer="collective_desaturation_about_com",
                         initial_state=initial["initial_state"], wind_seed=initial["wind_seed"],
                         completion=dict(path_sac_config.COMPLETION, require_final_dwell=True),
                         failure=limits, experiment_protocol=config.protocol,

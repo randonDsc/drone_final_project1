@@ -6,6 +6,7 @@ import mujoco
 import numpy as np
 
 from drone_code.wind import quaternion_to_matrix
+from drone_code.thrust_envelope import ThrustEnvelope, mix as mix_wrench
 from .config import PhysicsConfig, WindConfig, SceneConfig
 from .scenes import build_model
 from .weather import ScenarioWind
@@ -70,7 +71,15 @@ class DroneSimulation:
                     max_xy_speed=self.config.max_xy_speed,
                     max_z_speed=self.config.max_z_speed,
                     max_tilt_degrees=self.config.max_tilt_degrees,
-                    max_total_thrust=self.max_total_thrust)
+                    max_total_thrust=self.max_total_thrust,
+                    drag_coefficient=0.5*self.wind.air_density*self.wind.drag_coefficient*self.wind.effective_area)
+
+    def thrust_envelope(self):
+        return ThrustEnvelope(self.total_mass, self.max_total_thrust,
+                    drag=self.base_target()["drag_coefficient"],
+                    max_xy_speed=self.config.max_xy_speed,
+                    max_z_speed=self.config.max_z_speed,
+                    max_tilt_degrees=self.config.max_tilt_degrees)
 
     def reset(self, position=(0, 0, 1.5), orientation=(1, 0, 0, 0),
               linear_velocity=(0, 0, 0), angular_velocity=(0, 0, 0)):
@@ -91,6 +100,7 @@ class DroneSimulation:
         self.wind.point_winds = self.wind._compose()
         self.last = {}
         mujoco.mj_forward(self.model, self.data)
+        self.torque_fits = True
 
     def read_drone_state(self):
         d = self.data
@@ -119,8 +129,13 @@ class DroneSimulation:
         if command.shape != (4,) or not np.all(np.isfinite(command)):
             raise ValueError("Command must contain finite thrust [N] and three torques [N m]")
         requested = np.linalg.solve(self.allocation_matrix, command)
-        clipped = np.clip(requested, self.control_range[:, 0], self.control_range[:, 1])
-        return requested, clipped, bool(np.any(np.abs(requested - clipped) > 1e-10))
+        # Allocation is already about the COM; applying the body offset again
+        # would add a second, incorrect thrust-induced torque correction.
+        if not np.allclose(self.control_range, [0, self.max_rotor_thrust]):
+            raise ValueError("The desaturating mixer requires equal 0..max rotor limits")
+        controls, saturated, self.torque_fits = mix_wrench(
+            self.allocation_matrix, self.max_rotor_thrust, command, np.zeros(3))
+        return requested, controls, saturated
 
     def step_command(self, state, thrust, roll, pitch, yaw, render=False):
         if self.closed:
@@ -149,7 +164,7 @@ class DroneSimulation:
         # configuration. Refresh all of them before any post-step logging.
         mujoco.mj_forward(self.model, self.data)
         self.last = dict(command=command, requested=requested, controls=controls,
-                         saturated=saturated, force=force, torque=torque,
+                         saturated=saturated, torque_fits=self.torque_fits, force=force, torque=torque,
                          wind=self.wind.point_winds.copy(), point_forces=forces,
                          interval_start=start_time, interval_end=float(self.data.time))
         return controls, saturated, force, torque

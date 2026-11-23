@@ -8,7 +8,8 @@ import xml.etree.ElementTree as ET
 import mujoco
 import numpy as np
 
-from .config import ExperimentConfig, SceneConfig, TaskConfig
+from .config import ExperimentConfig, SceneConfig, TaskConfig, NavigationConfig
+from drone_code import path_sac_config
 
 
 ROBOT_DIR = Path(__file__).parent/"models"/"skydio_x2"
@@ -107,8 +108,11 @@ def navigation_preset(scene="blocks"):
     mission = manifest["data"]["mission"]
     warehouse = scene == "warehouse"
     task = TaskConfig(kind="dijkstra", start=tuple(mission["start"]), goal=tuple(mission["goal"]),
-                      speed=.8 if warehouse else .6, acceleration=.5 if warehouse else .4,
+                      speed=path_sac_config.NAVIGATION["speed"] if warehouse else .6,
+                      acceleration=path_sac_config.NAVIGATION["acceleration"] if warehouse else .4,
                       start_hold=1 if warehouse else 3, end_hold=5 if warehouse else 8,
                       initial_position_range=(0, 0, 0), initial_velocity_range=(0, 0, 0),
                       initial_angle_range_degrees=(0, 0, 0), initial_angular_velocity_range=(0, 0, 0))
-    return ExperimentConfig(scene=scene_config, task=task, max_seconds=600 if warehouse else 120)
+    return ExperimentConfig(scene=scene_config, task=task,
+                            navigation=NavigationConfig(reference_mode="isaac_timed"),
+                            max_seconds=600 if warehouse else 120)

@@ -8,7 +8,7 @@ from drone_code import hover_task, path_sac_config
 from drone_code.path_reference import sample_reference
 from drone_code.path_sac_policy import (OBSERVATION_SIZE, decision_costs,
                                        failure_penalty, physics_terms)
-from .config import ExperimentConfig
+from .config import ExperimentConfig, WIND_PROFILES
 from .core import FlightCore
 from .physics import DroneSimulation
 from .references import make_reference
@@ -17,12 +17,17 @@ from .references import make_reference
 class DroneEnv(gym.Env):
     metadata = {"render_modes": []}
 
-    def __init__(self, config=None, training=False, on_step=None):
+    def __init__(self, config=None, training=False, on_step=None, training_run=None):
         super().__init__()
         self.config = config or ExperimentConfig()
         self.training = training
+        self.training_run = path_sac_config.train_run(training_run)
         if training and (self.config.scene.name != "open" or self.config.task.kind == "dijkstra"):
             raise ValueError("SAC curriculum trains the tracking controller in open space; obstacle planning is evaluated separately")
+        if training:
+            self.config = replace(self.config, wind=replace(self.config.wind, scenario="curriculum",
+                gust_std=path_sac_config.BASE_WIND["gust_std"],
+                local_gust_std=path_sac_config.BASE_WIND["local_gust_std"]))
         self.sim = DroneSimulation(self.config.physics, self.config.wind, self.config.seed, scene=self.config.scene)
         self.core = FlightCore(self.sim)
         self.reward_config = path_sac_config.reward_settings()
@@ -44,24 +49,23 @@ class DroneEnv(gym.Env):
         options = options or {}
         rng = self.np_random
         self.navigation = None
+        wind, profile = None, None
         if self.training:
-            stage = (path_sac_config.stage_by_name(options["stage"])
-                     if "stage" in options else path_sac_config.stage_for_step(self.training_step))
+            stage = (path_sac_config.stage_by_name(options["stage"], self.training_run)
+                     if "stage" in options else path_sac_config.stage_for_step(self.training_step, self.training_run))
             self.stage_name = stage["name"]
             wind = hover_task.sample_stage_wind(rng, stage["wind"])
             self.route_type, reference = sample_reference(rng, stage["route"], path_sac_config.EPISODE, options.get("route_type"))
             task = dict(path_sac_config.EPISODE, target_position=reference.path[0])
             initial = hover_task.sample_initial_state(rng, task)
-            self.core.apply_wind(wind, stage["wind"])
-            # apply_wind clears direction rate in begin; restore it below.
-            direction_rate = wind["direction_rate"]
+            profile = stage["wind"]
         else:
             from .weather import ScenarioWind
             wind_config = self.config.wind
-            profile = path_sac_config.EVAL_WIND_PROFILES.get(wind_config.scenario)
+            profile = WIND_PROFILES.get(wind_config.scenario)
             if self.config.protocol == "isaac_path" and profile is None:
                 if wind_config.scenario != "calm":
-                    raise ValueError("Isaac path protocol uses calm or an original Isaac evaluation wind profile")
+                    raise ValueError("Isaac path protocol uses calm or a named Isaac wind profile")
                 profile = dict(no_wind_probability=1.0, mean_speed_range=(0, 0), gust_scale_range=(0, 0), direction_rate_range=(0, 0))
             if profile is not None:
                 # Match Isaac evaluation's order: wind, route, initial state.
@@ -80,10 +84,6 @@ class DroneEnv(gym.Env):
                 reference = None if self.route_type == "dijkstra" else make_reference(self.config.task)
                 start = self.config.task.start if reference is None else reference.path[0]
                 initial = hover_task.sample_initial_state(rng, dict(asdict(self.config.task), target_position=start))
-            direction_rate = 0.0
-            if profile is not None:
-                self.core.apply_wind(wind, profile)
-                direction_rate = wind["direction_rate"]
         self.sim.reset(initial["position"], initial["orientation"], initial["linear_velocity"], initial["angular_velocity"])
         if self.route_type == "dijkstra":
             from .planning import NavigationMission
@@ -91,7 +91,10 @@ class DroneEnv(gym.Env):
             reference = self.navigation.reference
         self.initial = {name: value.copy() for name, value in initial.items()}
         self.core.begin(reference)
-        self.core.direction_rate = direction_rate
+        # begin() clears swing and direction state. Apply the complete sampled
+        # wind after both physics reset and begin, preserving its independent RNG.
+        if profile is not None:
+            self.core.apply_wind(wind, profile)
         seconds = min(reference.duration, self.config.max_seconds,
                       path_sac_config.EPISODE["max_seconds"] if self.training or (self.config.protocol == "isaac_path" and self.route_type != "dijkstra") else float("inf"))
         self.max_physics_steps = max(1, int(np.ceil(seconds/self.sim.dt-1e-10)))
@@ -107,7 +110,10 @@ class DroneEnv(gym.Env):
         info["wind_realization"] = dict(mean_velocity_m_s=field.mean_wind.tolist(),
                     gust_std_m_s=field.gust_std.tolist(), local_gust_std_m_s=field.local_gust_std.tolist(),
                     gust_timescale_s=field.gust_timescale, local_gust_timescale_s=field.local_gust_timescale,
-                    direction_rate_rad_s=direction_rate, enabled=field.enabled)
+                    direction_rate_rad_s=self.core.direction_rate, enabled=field.enabled,
+                    turbulence_intensity=wind.get("turbulence_intensity") if wind else None,
+                    swing_std_rad=wind.get("swing_std", 0.0) if wind else 0.0,
+                    swing_timescale_s=wind.get("swing_timescale") if wind else None)
         if self.navigation:
             info["navigation"] = self.navigation.info()
         return self.core.observe(self.sim.read_drone_state()), info
@@ -161,7 +167,7 @@ class DroneEnv(gym.Env):
                     allowed_supports = self.navigation.support_ids
                 if snapshot["out_of_bounds"]:
                     self.failure = "out_of_map"
-            self.failure = self.failure or hover_task.failure_reason(state, failure_reference, limits)
+            self.failure = self.failure or core.failure_reason(state, failure_reference, limits)
             if self.sim.collided(allowed_supports):
                 self.failure = "collision"
             if self.on_step is not None:

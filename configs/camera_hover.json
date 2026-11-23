@@ -2,10 +2,11 @@
   "seed": 17,
   "physics": {
     "timestep": 0.008333333333333333,
-    "controller": "original_adapted",
-    "max_xy_speed": 2.0,
-    "max_z_speed": 1.0,
-    "max_tilt_degrees": 10.0
+    "controller": "isaac_pid",
+    "max_xy_speed": 29.0,
+    "max_z_speed": 19.0,
+    "max_tilt_degrees": 45.0,
+    "planning_tilt_degrees": 10.0
   },
   "wind": {
     "scenario": "calm",

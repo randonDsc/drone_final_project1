@@ -1,5 +1,8 @@
 # MuJoCo navigation and source experiment port
 
+These notes document the earlier navigation implementation. Current controller,
+training, and navigation defaults are described in the [README](../README.md).
+
 This extension runs the teammate's planner and experiment definitions with the
 Skydio X2 backend. `original_adapted`, based on the user's original MuJoCo
 `drone-example/main.py`, remains the default PID. No files in the original

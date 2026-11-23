@@ -3,13 +3,14 @@ import argparse
 from dataclasses import replace
 import json
 
-from .config import ExperimentConfig, SceneConfig
+from .config import ExperimentConfig, SceneConfig, WIND_PROFILES
+from drone_code import path_sac_config
 
 DEFAULT_TASKS = ["hover", "straight", "waypoints", "circle", "figure_eight"]
 TASKS = DEFAULT_TASKS + ["altitude", "dijkstra"]
 DEFAULT_WINDS = ["calm", "constant", "gust", "periodic", "turbulence", "randomized"]
-ISAAC_WINDS = ["training_range", "unseen_gusts", "outside_range"]
-WINDS = DEFAULT_WINDS + ISAAC_WINDS
+ISAAC_WINDS = list(path_sac_config.EVAL_WIND_PROFILES)
+WINDS = DEFAULT_WINDS + list(WIND_PROFILES)
 REFERENCE_MODES = ["quintic_stops", "isaac_timed", "isaac_waypoints"]
 
 
@@ -66,7 +67,7 @@ def main(argv=None):
         command.add_argument("--reference-mode", choices=REFERENCE_MODES)
         command.add_argument("--protocol", choices=["controlled", "isaac_path"])
         command.add_argument("--duration", type=float, help="Maximum seconds; also sets hover duration")
-        command.add_argument("--pid-family", choices=["original_adapted", "isaac_pid", "original_literal"])
+        command.add_argument("--pid-family", choices=["isaac_pid"])
         command.add_argument("--start", nargs=3, type=float, metavar=("X", "Y", "Z"))
         command.add_argument("--goal", nargs=3, type=float, metavar=("X", "Y", "Z"))
         if command is not plan:
@@ -84,12 +85,14 @@ def main(argv=None):
     training = commands.add_parser("train", help="Train or resume residual SAC on MuJoCo")
     training.add_argument("--output", required=True)
     training.add_argument("--config")
-    training.add_argument("--steps", type=int, default=2_000_000)
+    training.add_argument("--steps", type=int, help="Additional SAC decisions; default 1,500,000")
     training.add_argument("--seed", type=int)
     training.add_argument("--resume")
-    training.add_argument("--checkpoint-interval", type=int, default=5000)
+    training.add_argument("--checkpoint-interval", type=int, default=50_000)
     training.add_argument("--learning-starts", type=int)
     training.add_argument("--buffer-size", type=int)
+    training.add_argument("--train-run", choices=["flight6_cbp", "flight6_nocbp"], default=path_sac_config.TRAIN_RUN)
+    training.add_argument("--check-only", action="store_true", help="Check model, curriculum and policy setup without physics steps or training")
     plot = commands.add_parser("plot", help="Save a flight, planned route or suite figure")
     plot.add_argument("directory")
     plot.add_argument("--output")
@@ -121,9 +124,16 @@ def main(argv=None):
             else:
                 print(json.dumps(run_experiment(config, args.output, args.model, args.viewer), indent=2))
         elif args.command == "train":
-            from .training import train
-            print(train(args.output, args.steps, config.seed, args.resume, args.checkpoint_interval,
-                        args.learning_starts, args.buffer_size, config if args.config else None))
+            from .training import train, preflight
+            if args.check_only:
+                if args.resume:
+                    raise ValueError("--check-only checks a fresh training setup; omit --resume")
+                print(preflight(args.output, config.seed, args.learning_starts, args.buffer_size,
+                                config if args.config else None, args.train_run))
+            else:
+                print(train(args.output, args.steps, config.seed, args.resume, args.checkpoint_interval,
+                            args.learning_starts, args.buffer_size, config if args.config else None,
+                            args.train_run))
         elif args.command == "plot":
             from pathlib import Path
             from .plotting import plot_run, plot_suite, plot_navigation

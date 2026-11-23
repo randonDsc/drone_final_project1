@@ -1,5 +1,8 @@
 # MuJoCo implementation plan and repository audit
 
+This document records the initial implementation. Current controller and
+training settings are described in the [README](../README.md).
+
 This branch (`alan/mujoco`, starting at `d40cac3`) adds a local experimental
 backend. The original `mujoco-project` is an input only. No Isaac checkpoint is
 assumed transferable, and no changes are pushed.

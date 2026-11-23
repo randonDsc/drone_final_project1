@@ -4,6 +4,11 @@ from pathlib import Path
 import json
 import math
 
+from drone_code import path_sac_config
+
+
+WIND_PROFILES = {**path_sac_config.EVAL_WIND_PROFILES, **path_sac_config.NAV_WIND_PROFILES}
+
 
 def positive(name, value, allow_zero=False):
     if not math.isfinite(value) or (value < 0 if allow_zero else value <= 0):
@@ -18,21 +23,24 @@ def vector(name, value, size=3):
 @dataclass
 class PhysicsConfig:
     timestep: float = 1 / 120
-    controller: str = "original_adapted"
-    max_xy_speed: float = 2.0
-    max_z_speed: float = 1.0
-    max_tilt_degrees: float = 10.0
+    controller: str = "isaac_pid"
+    max_xy_speed: float = 29.0
+    max_z_speed: float = 19.0
+    max_tilt_degrees: float = 45.0
+    planning_tilt_degrees: float = 10.0
 
     def __post_init__(self):
         positive("timestep", self.timestep)
         if abs(0.1 / self.timestep - round(0.1 / self.timestep)) > 1e-8:
             raise ValueError("timestep must divide the SAC decision interval (0.1 s)")
-        if self.controller not in ("original_adapted", "isaac_pid", "original_literal"):
-            raise ValueError("Unknown PID family")
-        for name in ("max_xy_speed", "max_z_speed", "max_tilt_degrees"):
+        if self.controller != "isaac_pid":
+            raise ValueError("Use controller=isaac_pid for the updated pole-placement PID")
+        for name in ("max_xy_speed", "max_z_speed", "max_tilt_degrees", "planning_tilt_degrees"):
             positive(name, getattr(self, name))
-        if self.max_tilt_degrees > 30:
-            raise ValueError("Near-hover controllers require max_tilt_degrees <= 30")
+        if self.max_tilt_degrees >= 60:
+            raise ValueError("max_tilt_degrees must stay below the 60 degree failure limit")
+        if self.planning_tilt_degrees > self.max_tilt_degrees:
+            raise ValueError("planning_tilt_degrees cannot exceed max_tilt_degrees")
 
 
 @dataclass
@@ -56,7 +64,7 @@ class WindConfig:
     enabled: bool = True
 
     def __post_init__(self):
-        if self.scenario not in ("calm", "constant", "gust", "periodic", "turbulence", "randomized", "curriculum", "training_range", "unseen_gusts", "outside_range"):
+        if self.scenario not in ("calm", "constant", "gust", "periodic", "turbulence", "randomized", "curriculum", *WIND_PROFILES):
             raise ValueError(f"Unknown wind scenario: {self.scenario}")
         for name in ("mean_velocity", "gust_velocity", "gust_std", "local_gust_std"):
             vector(name, getattr(self, name))
@@ -148,8 +156,8 @@ class NavigationConfig:
     reference_mode: str = "quintic_stops"
     corner_radius: float = 0.4
     spacing: float = 0.05
-    vertical_speed: float = 0.5
-    lateral_acceleration: float = 0.5
+    vertical_speed: float = 1.2
+    lateral_acceleration: float = 1.2
     max_position_error: float = 1.0
     support_paths: tuple = ("/World/Cube",)
     residual_after_launch: bool = True

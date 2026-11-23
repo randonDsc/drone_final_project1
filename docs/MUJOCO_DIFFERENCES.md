@@ -1,6 +1,43 @@
 # Implementation differences and physical conventions
 
-## Original MuJoCo PID is the source baseline
+## Current controller
+
+The active MuJoCo controller follows the updated Isaac Sim PID and thrust
+envelope at `bc51a08`. The existing X2 model, physics adapter, route planner,
+sensors, and experiment interfaces provide the runtime. Superseded PID modes
+have been removed. `analysis/` retains the earlier experiment's results.
+
+Horizontal PID gains use the upstream acceleration units. Height gains and
+the height integral limit are scaled by X2 mass divided by the source reference
+mass, 1.62 kg. Attitude gains use the compiled inertia along the body axes:
+
+| Axis | Proportional gain | Integral gain | Derivative gain |
+| --- | --- | --- | --- |
+| Roll/pitch | `100 × I_axis` | 0 | `16 × I_axis` |
+| Yaw | `11.88 × I_z` | `5.4 × I_z` | `5.4 × I_z` |
+
+These rates follow the source pole-placement design: roll/pitch natural
+frequency 10 rad/s with damping 0.8; yaw frequency 3 rad/s, damping 0.8,
+and integral pole factor 0.2. The independent-axis controller approximates
+the inertia tensor by its body-axis diagonal.
+
+The X2's 1.325 kg mass and 52 N total thrust differ from the source vehicle's
+1.62 kg and approximately 28.27 N. The thrust envelope therefore uses compiled
+MuJoCo limits. Its quadratic drag coefficient comes from the configured wind
+model. Thrust desaturation operates directly on the allocation about the COM.
+
+Control permits 45° tilt, while obstacle clearance uses a separate 10° planning
+tilt. Navigation records excursions beyond the planning envelope. The updated
+failure rules allow 60° tilt and terminate sustained torque-authority loss
+after 0.5 s. Current commands and training records are described in the
+[README](../README.md).
+
+## Earlier implementation audit
+
+The following sections describe the initial conversion and its archived
+measurements. Their original PID modes are no longer runtime options.
+
+### Original MuJoCo PID source
 
 The user selected `drone-example/main.py`. A verbatim copy is retained in
 `reference/original_mujoco_main.py.txt`; `ORIGINAL_SOURCES.json` records input

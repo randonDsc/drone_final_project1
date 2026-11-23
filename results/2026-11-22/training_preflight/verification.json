@@ -1,0 +1,41 @@
+{
+  "date": "2026-11-22",
+  "branch": "alan/mujoco",
+  "previous_mujoco_commit": "1aa66af",
+  "isaac_source_commit": "bc51a08e0459b34a568bb9b4d66034e80b28b9dc",
+  "stage": "training_setup_verification",
+  "mujoco_physics_steps": 0,
+  "drone_training_decisions": 0,
+  "drone_training_gradient_updates": 0,
+  "full_training_started": false,
+  "flight_benchmark_started": false,
+  "analysis_modified": false,
+  "training_setup_tests": {
+    "passed": 26,
+    "failed": 0,
+    "log": "training_setup_tests.txt",
+    "mujoco_mj_step_forbidden": true,
+    "gradient_test_transitions": "synthetic",
+    "presets": ["flight6_cbp", "flight6_nocbp"]
+  },
+  "mujoco_static_component_tests": {
+    "passed": 29,
+    "failed": 0,
+    "scope": ["wind", "paired_comparison", "allocation", "coordinate_frames", "imu", "reference_derivatives", "checkpoint_rejection", "geometry", "map_and_search_limits", "planning_only"]
+  },
+  "shared_source_tests": {
+    "passed": 211,
+    "failed": 3,
+    "skipped": 1,
+    "log": "shared_tests.txt",
+    "failures": [
+      "test_navigation.py::FollowerTests::test_sloped_segment_tracked_close_to_line",
+      "test_state_estimation.py::Limits::test_accel_bias_looks_like_tilt_and_the_drone_drifts_unseen",
+      "test_wind.py::AreaPartition::test_configured_points_sum_to_effective_area"
+    ],
+    "same_failures_reproduced_at_previous_mujoco_commit": true,
+    "baseline_log": "previous_revision_diagnostics.txt"
+  },
+  "cbp_preflight": "cbp/preflight.json",
+  "nocbp_preflight": "nocbp/preflight.json"
+}

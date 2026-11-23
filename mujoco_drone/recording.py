@@ -23,7 +23,9 @@ class FlightRecorder:
         row = dict(time_s=float(sim.data.time),
                    control_interval_start_s=last["interval_start"],
                    control_interval_end_s=last["interval_end"],
-                   any_motor_saturated=int(last["saturated"]))
+                   any_motor_saturated=int(last["saturated"]),
+                   torque_fits=int(sim.torque_fits),
+                   authority_lost_seconds=core.authority_lost_seconds)
         for prefix, values, axes in (
             ("truth_origin_position_m", state["position"], "xyz"),
             ("truth_quaternion", state["orientation"], "wxyz"),
@@ -46,6 +48,16 @@ class FlightRecorder:
             columns(row, prefix, values, axes)
         for prefix, values in read_imu(sim).items():
             columns(row, "sensor_"+prefix, values)
+        pid = core.pid.pid
+        columns(row, "pid_xy_integral_m_s2", pid.xy_integral, "xy")
+        columns(row, "pid_attitude_integral_Nm", pid.attitude_integral)
+        row["pid_height_integral_N"] = float(pid.height_integral)
+        for name, value in (pid.limits or {}).items():
+            if np.ndim(value) == 0:
+                row["pid_limit_"+name] = float(value)
+        delivered = sim.allocation_matrix @ last["controls"]
+        row["delivered_thrust_N"] = float(delivered[0])
+        columns(row, "delivered_torque_body_Nm", delivered[1:])
         for i in range(4):
             row[f"motor_{i+1}_requested_N"] = float(last["requested"][i])
             row[f"motor_{i+1}_command_N"] = float(last["controls"][i])

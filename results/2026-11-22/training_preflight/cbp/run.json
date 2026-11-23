@@ -1,0 +1,673 @@
+{
+  "created_utc": "2026-11-23T06:07:42.332771+00:00",
+  "training": {
+    "environment": {
+      "seed": 0,
+      "physics": {
+        "timestep": 0.008333333333333333,
+        "controller": "isaac_pid",
+        "max_xy_speed": 29.0,
+        "max_z_speed": 19.0,
+        "max_tilt_degrees": 45.0,
+        "planning_tilt_degrees": 10.0
+      },
+      "wind": {
+        "scenario": "curriculum",
+        "mean_velocity": [
+          0.0,
+          3.0,
+          0.0
+        ],
+        "gust_velocity": [
+          0.0,
+          4.0,
+          0.0
+        ],
+        "gust_start": 5.0,
+        "gust_duration": 2.0,
+        "frequency_hz": 0.25,
+        "gust_std": [
+          1.0,
+          1.0,
+          0.35
+        ],
+        "local_gust_std": [
+          0.3,
+          0.3,
+          0.15
+        ],
+        "gust_timescale": 2.0,
+        "local_gust_timescale": 0.3,
+        "correlation_length": 0.4,
+        "speed_range": [
+          0.0,
+          6.0
+        ],
+        "direction_rate": 0.0,
+        "air_density": 1.225,
+        "drag_coefficient": 1.0,
+        "effective_area": 0.03,
+        "enabled": true
+      },
+      "task": {
+        "kind": "hover",
+        "start": [
+          0.0,
+          0.0,
+          1.5
+        ],
+        "goal": [
+          4.0,
+          0.0,
+          1.5
+        ],
+        "waypoints": [
+          [
+            0.0,
+            0.0,
+            1.5
+          ],
+          [
+            2.0,
+            0.0,
+            1.5
+          ],
+          [
+            2.0,
+            2.0,
+            2.0
+          ],
+          [
+            0.0,
+            2.0,
+            1.5
+          ]
+        ],
+        "speed": 0.6,
+        "acceleration": 0.4,
+        "radius": 1.0,
+        "start_hold": 3.0,
+        "end_hold": 8.0,
+        "hover_seconds": 60.0,
+        "initial_position_range": [
+          0.1,
+          0.1,
+          0.1
+        ],
+        "initial_velocity_range": [
+          0.05,
+          0.05,
+          0.05
+        ],
+        "initial_angle_range_degrees": [
+          2.0,
+          2.0,
+          3.0
+        ],
+        "initial_angular_velocity_range": [
+          0.05,
+          0.05,
+          0.05
+        ]
+      },
+      "sensors": {
+        "capture_camera": false,
+        "camera": "drone_camera",
+        "width": 320,
+        "height": 240,
+        "camera_hz": 5.0
+      },
+      "scene": {
+        "name": "open",
+        "manifest": null
+      },
+      "navigation": {
+        "resolution": 0.25,
+        "safety_margin": 0.15,
+        "max_grid_cells": 2000000,
+        "max_expanded_nodes": 1000000,
+        "bounds": null,
+        "reference_mode": "quintic_stops",
+        "corner_radius": 0.4,
+        "spacing": 0.05,
+        "vertical_speed": 1.2,
+        "lateral_acceleration": 1.2,
+        "max_position_error": 1.0,
+        "support_paths": [
+          "/World/Cube"
+        ],
+        "residual_after_launch": true
+      },
+      "protocol": "isaac_path",
+      "max_seconds": 60
+    },
+    "sac": {
+      "learning_rate": 0.0003,
+      "gamma": 0.99,
+      "tau": 0.005,
+      "batch_size": 256,
+      "buffer_size": 500000,
+      "learning_starts": 5000,
+      "train_freq": 1,
+      "gradient_steps": 1,
+      "ent_coef": "auto",
+      "target_entropy": -4.0,
+      "policy_kwargs": {
+        "net_arch": {
+          "pi": [
+            64,
+            128,
+            256,
+            64
+          ],
+          "qf": [
+            128,
+            256,
+            256,
+            128
+          ]
+        },
+        "use_sde": false
+      },
+      "device": "cpu"
+    },
+    "train_run": "flight6_cbp",
+    "continual_backprop": {
+      "replacement_rate": 0.0001,
+      "maturity": 50,
+      "decay": 0.99,
+      "bias_correction": true
+    },
+    "reward": {
+      "lambda_v": 1.0,
+      "lambda_a": 1.0,
+      "position": {
+        "scale": 0.25,
+        "delta": 1.0
+      },
+      "speed": {
+        "scale": 0.5,
+        "delta": 1.0
+      },
+      "direction": {
+        "scale": 1.0,
+        "delta": 1.0
+      },
+      "attitude": {
+        "scale": 0.2,
+        "delta": 1.0
+      },
+      "rate": {
+        "scale": 1.0,
+        "delta": 1.0
+      },
+      "direction_weight": 1.0,
+      "direction_speed_threshold": 0.3,
+      "direction_epsilon": 1e-06,
+      "reference_rate_limit": 1.0,
+      "action": 0.005,
+      "action_rate": 0.02,
+      "saturation": 0.5,
+      "persistent_saturation": 2.0,
+      "unsafe_tilt": 1.0,
+      "unsafe_rate": 0.5,
+      "route_deviation": 1.0,
+      "soft_tilt_degrees": 35.0,
+      "soft_rate": 3.0,
+      "soft_deviation": 1.0,
+      "cost_cap": 10.0,
+      "scale": 0.1
+    },
+    "curriculum": [
+      {
+        "name": "short_slow",
+        "until_step": 150000,
+        "route": {
+          "weights": {
+            "hover": 0.2,
+            "straight": 0.45,
+            "altitude": 0.25,
+            "waypoints": 0.1,
+            "circle": 0.0,
+            "figure_eight": 0.0
+          },
+          "speed_range": [
+            0.3,
+            0.7
+          ],
+          "acceleration_range": [
+            0.3,
+            0.4
+          ],
+          "lateral_acceleration": 0.3,
+          "vertical_speed": 0.4,
+          "length_range": [
+            1.0,
+            3.0
+          ],
+          "height_change_range": [
+            0.0,
+            0.5
+          ],
+          "waypoint_count_range": [
+            3,
+            3
+          ],
+          "turn_degrees_range": [
+            20.0,
+            60.0
+          ],
+          "corner_radius_range": [
+            0.2,
+            0.5
+          ],
+          "loop_radius_range": [
+            1.0,
+            1.5
+          ],
+          "hover_seconds_range": [
+            4.0,
+            8.0
+          ]
+        },
+        "wind": {
+          "no_wind_probability": 0.0,
+          "mean_speed_range": [
+            10.0,
+            14.0
+          ],
+          "gust_scale_range": [
+            0.0,
+            0.0
+          ],
+          "direction_rate_range": [
+            0.0,
+            0.0
+          ],
+          "turbulence_intensity_range": [
+            0.1,
+            0.2
+          ],
+          "swing_degrees_range": [
+            5.0,
+            15.0
+          ],
+          "swing_timescale_range": [
+            0.6,
+            1.5
+          ]
+        }
+      },
+      {
+        "name": "turns",
+        "until_step": 400000,
+        "route": {
+          "weights": {
+            "hover": 0.1,
+            "straight": 0.25,
+            "altitude": 0.15,
+            "waypoints": 0.35,
+            "circle": 0.15,
+            "figure_eight": 0.0
+          },
+          "speed_range": [
+            0.5,
+            1.2
+          ],
+          "acceleration_range": [
+            0.4,
+            0.5
+          ],
+          "lateral_acceleration": 0.4,
+          "vertical_speed": 0.6,
+          "length_range": [
+            2.0,
+            6.0
+          ],
+          "height_change_range": [
+            0.0,
+            1.0
+          ],
+          "waypoint_count_range": [
+            3,
+            4
+          ],
+          "turn_degrees_range": [
+            30.0,
+            90.0
+          ],
+          "corner_radius_range": [
+            0.0,
+            0.6
+          ],
+          "loop_radius_range": [
+            1.0,
+            2.5
+          ],
+          "hover_seconds_range": [
+            3.0,
+            6.0
+          ]
+        },
+        "wind": {
+          "no_wind_probability": 0.0,
+          "mean_speed_range": [
+            12.0,
+            17.0
+          ],
+          "gust_scale_range": [
+            0.0,
+            0.0
+          ],
+          "direction_rate_range": [
+            0.0,
+            0.0
+          ],
+          "turbulence_intensity_range": [
+            0.15,
+            0.2
+          ],
+          "swing_degrees_range": [
+            10.0,
+            20.0
+          ],
+          "swing_timescale_range": [
+            0.5,
+            1.2
+          ]
+        }
+      },
+      {
+        "name": "climbs_loops",
+        "until_step": 800000,
+        "route": {
+          "weights": {
+            "hover": 0.05,
+            "straight": 0.15,
+            "altitude": 0.15,
+            "waypoints": 0.3,
+            "circle": 0.2,
+            "figure_eight": 0.15
+          },
+          "speed_range": [
+            0.8,
+            1.6
+          ],
+          "acceleration_range": [
+            0.5,
+            0.6
+          ],
+          "lateral_acceleration": 0.5,
+          "vertical_speed": 0.8,
+          "length_range": [
+            3.0,
+            10.0
+          ],
+          "height_change_range": [
+            0.0,
+            1.5
+          ],
+          "waypoint_count_range": [
+            3,
+            5
+          ],
+          "turn_degrees_range": [
+            30.0,
+            120.0
+          ],
+          "corner_radius_range": [
+            0.0,
+            0.8
+          ],
+          "loop_radius_range": [
+            1.5,
+            3.5
+          ],
+          "hover_seconds_range": [
+            2.0,
+            5.0
+          ]
+        },
+        "wind": {
+          "no_wind_probability": 0.0,
+          "mean_speed_range": [
+            14.0,
+            20.0
+          ],
+          "gust_scale_range": [
+            0.0,
+            0.0
+          ],
+          "direction_rate_range": [
+            0.0,
+            0.0
+          ],
+          "turbulence_intensity_range": [
+            0.15,
+            0.25
+          ],
+          "swing_degrees_range": [
+            10.0,
+            25.0
+          ],
+          "swing_timescale_range": [
+            0.4,
+            1.0
+          ]
+        }
+      },
+      {
+        "name": "full",
+        "until_step": null,
+        "route": {
+          "weights": {
+            "hover": 0.05,
+            "straight": 0.15,
+            "altitude": 0.15,
+            "waypoints": 0.3,
+            "circle": 0.175,
+            "figure_eight": 0.175
+          },
+          "speed_range": [
+            1.0,
+            2.0
+          ],
+          "acceleration_range": [
+            0.5,
+            0.6
+          ],
+          "lateral_acceleration": 0.6,
+          "vertical_speed": 1.0,
+          "length_range": [
+            4.0,
+            16.0
+          ],
+          "height_change_range": [
+            0.0,
+            2.5
+          ],
+          "waypoint_count_range": [
+            3,
+            6
+          ],
+          "turn_degrees_range": [
+            30.0,
+            150.0
+          ],
+          "corner_radius_range": [
+            0.0,
+            1.0
+          ],
+          "loop_radius_range": [
+            2.0,
+            4.0
+          ],
+          "hover_seconds_range": [
+            2.0,
+            5.0
+          ]
+        },
+        "wind": {
+          "no_wind_probability": 0.0,
+          "mean_speed_range": [
+            16.0,
+            22.0
+          ],
+          "gust_scale_range": [
+            0.0,
+            0.0
+          ],
+          "direction_rate_range": [
+            0.0,
+            0.0
+          ],
+          "turbulence_intensity_range": [
+            0.15,
+            0.25
+          ],
+          "swing_degrees_range": [
+            10.0,
+            25.0
+          ],
+          "swing_timescale_range": [
+            0.3,
+            0.8
+          ]
+        }
+      }
+    ],
+    "episode": {
+      "settle_seconds": 3.0,
+      "max_seconds": 60.0,
+      "spacing": 0.05,
+      "start_xy": 3.0,
+      "height_range": [
+        1.2,
+        4.8
+      ],
+      "initial_position_range": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "initial_velocity_range": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "initial_angle_range_degrees": [
+        3.0,
+        3.0,
+        5.0
+      ],
+      "initial_angular_velocity_range": [
+        0.1,
+        0.1,
+        0.1
+      ]
+    },
+    "failure": {
+      "max_position_error": 3.0,
+      "min_height": 0.5,
+      "max_tilt_degrees": 60.0,
+      "max_angular_speed": 6.0,
+      "max_authority_loss_seconds": 0.5
+    },
+    "completion": {
+      "radius": 0.15,
+      "speed": 0.2,
+      "dwell": 0.5
+    },
+    "reference": "shared Isaac TimedReference curriculum",
+    "source_sha256": {
+      "mujoco_drone/training.py": "2416310b16db22cb4f958e3fb508a219a427e912849e75c75fdf44b27667af1d",
+      "drone_code/continual_backprop.py": "4ca7ba2b360f8d949ce6309b3f28a28293068a3d6e1dfc365ef3dcbc8dd42477"
+    }
+  },
+  "additional_steps": 0,
+  "seed": 0,
+  "resume": null,
+  "checkpoint_interval": null,
+  "isaac_source_commit": "bc51a08",
+  "versions": {
+    "python": "3.11.17",
+    "platform": "macOS-15.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "mujoco": "3.15.0",
+    "numpy": "2.4.6",
+    "simple-pid": "2.0.1",
+    "gymnasium": "1.4.0",
+    "stable-baselines3": "2.9.2",
+    "torch": "2.15.0"
+  },
+  "source": {
+    "commit": "1aa66af4178979b1c2e845fe2d07d2d3efee15e0",
+    "branch": "alan/mujoco",
+    "sha256": {
+      "drone_code/__init__.py": "3f82e47c3f5cc77d49cf2ec3018613be51462369cb2f619dabb28f1ffcf90f6d",
+      "drone_code/check_sensor_assets.py": "f9b0a48a6197804d3580a08618ec0579f5de0c2546e94f3279789184c9cd5eb1",
+      "drone_code/continual_backprop.py": "4ca7ba2b360f8d949ce6309b3f28a28293068a3d6e1dfc365ef3dcbc8dd42477",
+      "drone_code/controller.py": "f69324f8e3bc784a98bc51a996c54ee096be66b4d591e65baf4dbe14478505dd",
+      "drone_code/drone_diagnostics.py": "2a3a87bd6c97a773ff0c02f1a95ae87e63505d6c76bf18c340754cfd8e5cb631",
+      "drone_code/drone_sim.py": "452c34bffd825eab2e7b63786a1b4fbb18730971dd36bfb7c1f10c86f36eff54",
+      "drone_code/eval_hover_ppo.py": "28bfc57b8247be385814e2bf4a2c0f6e6070e32486735c6cbcb27a244c77827e",
+      "drone_code/eval_hover_sac.py": "9b8aec7ac4fa68e6bfa2799f1810dbc4a10588a87f383d8c13622815475c6bac",
+      "drone_code/eval_path_sac.py": "9cc1180081eebba959edd4ae33dc9635ad1008463897b8e766f451389bc15b7d",
+      "drone_code/grid_map.py": "b95312aebdcfdcb516c83ab1b27d42392503b3f7db3223503e0a425bdc8b7c64",
+      "drone_code/hover_env.py": "9a6619307e954939844285cb010655781633f696a667e18f9017f6531ce05d7c",
+      "drone_code/hover_ppo_config.py": "566998f44cbca647ea16e5e2f494b6e175014ecfe6f6e14fabdeaf2398dff9ab",
+      "drone_code/hover_sac_config.py": "2a87dc4ac4c4345c4c2995ab5a922e560abf18faefa87129aea05ab01e164b40",
+      "drone_code/hover_sac_env.py": "c1d382b8292ecc2c7769723f4c0a742bd3f6fcf70a1083c28c387e1053512485",
+      "drone_code/hover_sac_policy.py": "d5937bced13511d08c34d4ede9e3a8931fc06c391a04015f23cfc4495d7ed1db",
+      "drone_code/hover_task.py": "64a774741ec72714081649350189f52a80c6fcfc6a78408ccf351fafec382178",
+      "drone_code/indoor_sensors.py": "acfb4a1cec8d558caeab952954f3aa4c046f31e4f6e19c32bd674b8db233653a",
+      "drone_code/inspect_sensors.py": "7d9e84e69c365a9b250d4425ebce20edcf9aded1e25808d8e0db848503eca840",
+      "drone_code/mapping.py": "9aaf8fe60745e454922f938890814d645698fc5fbe17778da58011a37faf6cc0",
+      "drone_code/model_contract.py": "771a0ea6c0708ce0e49696d7e7afe7782a85a3dd10543585a28245ad9597877b",
+      "drone_code/motor.py": "3b27b5b028dfc20eab9025eee66f7dab08da325c9729becdebe2093140d72d65",
+      "drone_code/motor_physics.py": "b79706d7bf0d1df0b9a33b26d925721d411d51f99f0cd7aeb3fbbcfaf30836a5",
+      "drone_code/navigate_path_sac.py": "c971b3bfdc99fa52cf3415caf2abf7ca623af34e93c420330fb85ee35c2d982f",
+      "drone_code/navigation.py": "ea1b667c5c9b2e24f0320687a05073467ef0df9ea3daa7b55c24dd3db8a1f417",
+      "drone_code/path_navigation.py": "ca7a547c4cec38981583aa1204ffb3c5e1ee372d9309d468f124f8aca7fe409d",
+      "drone_code/path_reference.py": "098230c0abd8a71d0afc4b149e5083f701627829d250adb3a2bd57eebe2ea5db",
+      "drone_code/path_sac_config.py": "dd48cb1ad677b9961211d021b6320905ae25d09ad7a48b4f3abc6f50c991b2a9",
+      "drone_code/path_sac_env.py": "90e98dd5ae50a98fa2894c80c2cb8d472c38e5baa0173ed4efaa438b3874c71b",
+      "drone_code/path_sac_policy.py": "5cf78104bc203b204ed12099b342636c8eec97e82d8e7925e25a35d4302a22c4",
+      "drone_code/run_config.py": "755e6718531d0055bb295d94343fdc5bfc09e78a7e9357663c6d8d5c6ec8841c",
+      "drone_code/sensor_config.py": "400de321b83d7e3396738bb9869b4adcb2300af2bcdf570531d737e035f023bb",
+      "drone_code/sensors.py": "09c77dd9dd201b1d1afbb43775a7abd06ad05d47e345bb5be1649863315663ac",
+      "drone_code/sim_config.py": "ac54ec9bd21da4d798bc1aafb08be7cac938e63b9b02acae240f1f388c3733e8",
+      "drone_code/smoke_hover_ppo.py": "ed1a73ed61f70e73719e46b6e7e585ac2ac38beda89be8fefb7d18fb346d42f6",
+      "drone_code/state_estimation.py": "43db27d683e93c5f48f930956d9f10eb89b7563bec5386b5abc4cd771b60b9ad",
+      "drone_code/sweep_path_sac.py": "165b6dd634979ebc31bff6a4d1336a13364e8ccd5c8a927cd38a4c7a3f5a39ac",
+      "drone_code/test_visits.py": "3e5ec878a60c68e4c457cfc36c6629721ccc5cbd4ac8205a333cf106ce32f983",
+      "drone_code/thrust_envelope.py": "2c6456d590318eb5c38cd6a60e71a9eeb07406ab8cbf47e9bcafd37e85fc64f4",
+      "drone_code/trace_view.py": "d7bc02cb41ea0901981b9bc2781567ca9bc2d1d28e07371126a7631b0b129315",
+      "drone_code/train_hover_ppo.py": "ce860bc4df094a80480245154d0471ec5c66345524b6a2a0805b44fe6e45fbce",
+      "drone_code/train_hover_sac.py": "db6ccc9fab6d00af8afc99871a258b82d7ffabf50c493b0a501bdca41de3a56a",
+      "drone_code/train_path_sac.py": "873f5ef52f5a64d2d27d450e13dd42880d9bf6cbcb35d032ecbf4d975d4ae7b7",
+      "drone_code/watch_config.py": "fff35a6407c4d4511151ddd0624864a44ebb7895050a911b1ae1ccc643331218",
+      "drone_code/watch_hover_ppo.py": "0d7326b452f5c9eca94436e10de3d1fb9a58f8c655ccd94a0c79a307eacac3f2",
+      "drone_code/wind.py": "9636a33dfef26abf74f39e0d276c0271966117133e81fde658c7b83f16d4fe13",
+      "mujoco_drone/__init__.py": "cdfa0d8ed72c187ebd413c708e68f6c728cef79f59773bdf638459e3194922af",
+      "mujoco_drone/__main__.py": "6d8b7d7846a845059d7a3107143f11131f63c5511d669b44085b15ec5e3d2279",
+      "mujoco_drone/cli.py": "ec1289698aaebd34050e9176365e7c8dc2b4bd7b21d62405e95e9a414124f4f2",
+      "mujoco_drone/comparison.py": "89683d8595a26b616b662927737aad98f5ab88f1017226647ce60800391e4aa6",
+      "mujoco_drone/config.py": "34a06176beb597901ed9055559062417c96a002c244b33d5e241424108dae1ec",
+      "mujoco_drone/controllers.py": "2699909ff0e67cb9dabb152b338a4cb9cebca8f240b2cec08b4a0f09a884069b",
+      "mujoco_drone/core.py": "db2c8ae15e9e42d9b80a31d45d87c0e6cc0188c26f14d5d9014bda0134cd7f3d",
+      "mujoco_drone/env.py": "72d0ec2f8c4c2ea75f1563a53eb1108f53bf7a1b7ab88162bd9b56c94fa66864",
+      "mujoco_drone/experiments.py": "4c806e8cfa98b82915c255ca706cfd764b2091694322ba55784b01070888bf47",
+      "mujoco_drone/metrics.py": "861b5dc35f84f74ffd15600152f33c011010fe141dc02954bbad6629729607d9",
+      "mujoco_drone/physics.py": "fc274f4cc20a38864c19c00bcd42879eeed7b1712784d6527f9d1c8e320988ef",
+      "mujoco_drone/planning.py": "61e722e3e6f869cba43ca7acb9795f88ae878d3a8624bea5d3a391d8edbbdf96",
+      "mujoco_drone/plotting.py": "4e29b9c8ed1814065db04282e5d3811d3c80fa51ca30832fe861cf6f89a5de4a",
+      "mujoco_drone/recording.py": "86ed30cf5ee48d41b82ddc5924ba5366acde58ecd380008d5d4872602f638518",
+      "mujoco_drone/references.py": "fb7f9d008f25bf8d8c9c04717e7979437c50eda074f6ccbfba5d2c464f5da229",
+      "mujoco_drone/scenes.py": "82875dc16b76b07b5d86bc4dfabada8edcb7dfa26c4bf5888aaf5b1744cce447",
+      "mujoco_drone/sensors.py": "bd7e8e36630d818d5dde8d7c5c11c7f401298800099e46e845cc3d866478910f",
+      "mujoco_drone/training.py": "2416310b16db22cb4f958e3fb508a219a427e912849e75c75fdf44b27667af1d",
+      "mujoco_drone/weather.py": "022dea921f1a012f174d883dff8c229f9a85a293f9453be89701f6c0091d5553"
+    }
+  }
+}

@@ -10,8 +10,8 @@ if [[ -e "$validation_root" ]]; then
 fi
 mkdir -p "$validation_root"
 "$drone_python" -m pytest tests_mujoco -q > "$validation_root/tests.txt"
-"$drone_python" -m mujoco_drone run --config configs/original_pid_replay.json \
-  --output "$validation_root/original_pid"
+"$drone_python" -m mujoco_drone train --config configs/sac_train.json --check-only \
+  --output "$validation_root/training_preflight"
 "$drone_python" -m mujoco_drone suite --config configs/evaluation.json \
   --seeds 300000 300001 300002 --output "$validation_root/pid"
 "$drone_python" -m mujoco_drone train --config configs/sac_train.json \

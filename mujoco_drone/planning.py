@@ -41,7 +41,7 @@ def read_geometry(sim):
     upper = np.max([b[1] for b in bounds], axis=0)
     extent = np.maximum(abs(lower), abs(upper))
     radius = float(np.linalg.norm(extent[:2]))
-    tilt = np.deg2rad(sim.config.max_tilt_degrees)
+    tilt = np.deg2rad(sim.config.planning_tilt_degrees)
     half_size = np.array([radius+extent[2]*np.sin(tilt), radius+extent[2]*np.sin(tilt),
                           extent[2]+radius*np.sin(tilt)])
     boxes, planes, report = [], [], []
@@ -120,7 +120,7 @@ class NavigationMission:
             self.reference = TimedReference(points, config.task.speed, config.task.acceleration,
                        settings.lateral_acceleration, settings.vertical_speed,
                        start_hold=config.task.start_hold, end_hold=config.task.end_hold,
-                       spacing=settings.spacing)
+                       spacing=settings.spacing, envelope=sim.thrust_envelope())
             self.launch_end = self.reference.time_at_point(self.plan.waypoints[1]) if self.has_launch else 0
         elif self.reference_mode == "quintic_stops":
             # Respect vertical as well as total speed on each analytic segment.
@@ -192,7 +192,7 @@ class NavigationMission:
                   clearance_violated=clearance <= self.config.navigation.safety_margin,
                   occupancy_violated=voxel_violation, launch_active=launch,
                   out_of_bounds=out_of_bounds,
-                  envelope_tilt_exceeded=bool(tilt > self.sim.config.max_tilt_degrees+1e-6))
+                  envelope_tilt_exceeded=bool(tilt > self.sim.config.planning_tilt_degrees+1e-6))
         return self.snapshot
 
     def failure_reference(self, state, sample):
@@ -219,6 +219,8 @@ class NavigationMission:
                     grid_shape=list(self.occupancy.grid.shape), grid_resolution_m=s.resolution,
                     blocked_cells=int(np.count_nonzero(self.occupancy.grid)),
                     vehicle_half_size_m=self.geometry.drone_half_size.tolist(),
+                    planning_tilt_degrees=self.sim.config.planning_tilt_degrees,
+                    controller_tilt_degrees=self.sim.config.max_tilt_degrees,
                     tracking_reserve_m=s.safety_margin, boxes=len(self.geometry.boxes), planes=len(self.geometry.planes),
                     has_launch=self.has_launch, launch_end_s=self.launch_end,
                     reference_duration_s=self.reference.duration,
