@@ -205,3 +205,32 @@ every 10,000 steps. The policy contract now includes thrust-envelope settings.
 Explicit wind-event tests remain available, but their legacy 2–6 m/s mean steps
 are not a benchmark of the full new training wind range. New checkpoints require
 new benchmark folders; retain old reports as results of the old controller.
+
+## Live comparison camera and flight traces
+
+Use a saved checkpoint from the new PID run. GUI evaluations still run PID first,
+then SAC with the same wind/seed; they do not simulate two drones simultaneously.
+`--compare-trace` overlays the recorded PID path in orange during the SAC flight.
+The planned route is green; the live flown trace is blue to red by error, with a
+yellow reference marker. This spatial overlay is not a time-synchronized replay.
+
+```powershell
+$model = "runs/flight_sac/colin_sac_new_pid_v1/checkpoints/flight_sac_80000_steps.zip"
+$stamp = Get-Date -Format "yyyyMMdd_HHmmss"
+& C:\isaacsim\python.bat -u -B drone_code/eval_wind_events.py `
+  --model $model --route waypoints --scenarios turn180 speed_up --seeds 460000 `
+  --gui --camera follow --camera-distance 5 --view-speed 1 --compare-trace `
+  --output "runs/benchmarks/watch_$stamp"
+```
+
+`--camera follow` keeps the drone centered from an elevated diagonal angle.
+`--camera route` uses a fixed overview sized to the complete reference path;
+`--camera manual` leaves viewport control to you. Camera distance is in meters.
+`--view-speed 1` limits playback to real time, `.5` to half speed, and `0` removes
+pacing. It cannot accelerate a slow simulation. Rendering may compete with
+training for GPU resources. No MP4 is saved automatically; use a screen recorder
+for video. CSVs retain actual/target XYZ for quantitative comparisons.
+
+These event tests still use the moderate legacy wind steps. Evaluate the new
+10–22 m/s swinging-wind profiles separately before claiming training-range
+robustness, and distinguish wind speed changes from commanded flight speed.

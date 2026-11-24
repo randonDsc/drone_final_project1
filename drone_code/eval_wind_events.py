@@ -31,8 +31,18 @@ def main():
     parser.add_argument("--duration", type=float, default=20.0)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--gui", action="store_true")
+    parser.add_argument("--camera", choices=["manual", "follow", "route"], default="manual")
+    parser.add_argument("--camera-distance", type=float, default=5.0, help="Camera distance in meters; route mode expands to fit the path")
+    parser.add_argument("--view-speed", type=float, default=0., help="GUI playback ceiling: 1=real time, 0.5=half speed, 0=unpaced")
+    parser.add_argument("--compare-trace", action="store_true", help="Overlay the recorded PID path in orange during the SAC flight")
     args = parser.parse_args()
     import math
+    if not math.isfinite(args.camera_distance) or args.camera_distance <= 0:
+        parser.error("camera-distance must be finite and positive")
+    if not math.isfinite(args.view_speed) or args.view_speed < 0:
+        parser.error("view-speed must be finite and nonnegative")
+    if not args.gui and (args.camera != "manual" or args.view_speed or args.compare_trace):
+        parser.error("Camera, pacing and trace overlay options require --gui")
     if args.route == "hover" and args.event_s is None:
         args.event_s = 5.0
     if (not math.isfinite(args.duration) or (args.event_s is not None and (
@@ -68,12 +78,13 @@ def main():
         "model_sha256": None if args.pid_only else hashlib.sha256(model.read_bytes()).hexdigest(),
         "contract": cfg.policy_contract(), "completed": False,
         "sampling_hz": cfg.RL_RATE_HZ,
+        "presentation": {"camera": args.camera, "distance_m": args.camera_distance, "view_speed": args.view_speed, "compare_trace": args.compare_trace},
     }
     # Snapshot experiment code as well as the commit (new edits may be uncommitted).
     sources = output / "source"
     sources.mkdir()
     for name in ("eval_wind_events.py", "wind_events.py", "path_sac_policy.py", "path_sac_env.py",
-                 "path_sac_config.py", "wind.py", "sim_config.py", "hover_task.py", "path_reference.py"):
+                 "path_sac_config.py", "wind.py", "sim_config.py", "hover_task.py", "path_reference.py", "gui_comparison.py"):
         (sources / name).write_bytes((ROOT / "drone_code" / name).read_bytes())
     write_json(output / "manifest.json", manifest)
 
@@ -95,6 +106,7 @@ def main():
             for seed in args.seeds:
                 paired_start = None
                 paired_weather = None
+                pid_positions = None
                 for mode, policy in policies.items():
                     options = {"route_stage": cfg.EVAL_ROUTE_STAGE, "route_type": args.route,
                                "wind_profile": "training_range"}
@@ -124,7 +136,15 @@ def main():
                         paired_start = start.copy()
                     elif not np.array_equal(start, paired_start):
                         raise RuntimeError("PID/SAC initial observations, reference or wind seed differ")
-                    rows, weather = [], []
+                    presentation = None
+                    if args.gui:
+                        from gui_comparison import ComparisonView
+                        presentation = ComparisonView(reference.path, args.camera, args.camera_distance, args.view_speed)
+                        presentation.camera(env.sim.read_drone_state()["position"])
+                        if args.compare_trace and pid_positions is not None:
+                            presentation.baseline_trace(pid_positions, env.view.draw)
+                        print(f"WATCH {mode}: {scenario}, seed {seed}. Green=reference; blue/red=live error; orange=previous PID path.", flush=True)
+                    rows, weather, positions = [], [], []
                     reason = None
                     trajectory = output / f"{scenario}_{seed}_{mode}.csv"
                     with trajectory.open("w", newline="", encoding="utf-8") as handle:
@@ -141,6 +161,10 @@ def main():
                                    "saturated_steps": int(step_info["saturated_steps"])}
                             sample = env.core.sample()
                             truth = env.sim.read_drone_state()
+                            positions.append(truth["position"].copy())
+                            if presentation is not None:
+                                presentation.camera(truth["position"])
+                                presentation.pace(time)
                             row["reference_speed_m_s"] = float(np.linalg.norm(sample.velocity))
                             for axis, target, position in zip("xyz", sample.position, truth["position"]):
                                 row[f"target_{axis}_m"] = float(target)
@@ -157,6 +181,8 @@ def main():
                             reason = step_info["failure_reason"]
                             if terminated or truncated:
                                 break
+                    if mode == "pid_only":
+                        pid_positions = positions
                     weather = np.asarray(weather)
                     if paired_weather is None:
                         paired_weather = weather
