@@ -1,4 +1,7 @@
-"""Copy the team's shared modules (and scene asset) byte-for-byte from 61d2722, and verify them later.
+"""Copy the team's shared modules (and scene asset) byte-for-byte from team main f0ea730, and verify them later.
+
+Source history: 61d2722 (old PID; M1-M9, eval-v1; tag oldpid-m9) -> f0ea730 (pole-placement PID, thrust
+envelope, desaturating mixer, gusty swinging wind, new failure limits; drone_code identical to bc51a08).
 
 Identity of a shared file = its git blob ID at the source commit, NOT its on-disk SHA-256.
 core.autocrlf=true makes working copies CRLF, so on-disk hashes differ from the LF bytes in git
@@ -18,12 +21,12 @@ Usage (normal venv is enough; standard library only):
     python tools/sync_shared.py --check    verify every entry vs manifest AND team source; exit 1 on mismatch
     python tools/sync_shared.py --check-local   verify local files vs manifest only (no team repo needed)
 
-Source repo: the team worktree `drone_team_main` next to this repo (the DSC180A layout). Anywhere else,
+Source repo: the read-only worktree `drone_team_newpid` (detached at f0ea730) next to this repo (the DSC180A layout). Anywhere else,
 e.g. a fresh clone, set the environment variable SYNC_SHARED_TEAM_REPO to its path. It is read at import
 time, so it also applies to tests/test_import_paths.py.
 
 Exit codes: 0 OK, 1 mismatch / refused, 2 precondition or git error.
-Read-only toward drone_team_main: only `git rev-parse`, `git cat-file`, `git remote get-url` run there.
+Read-only toward the source worktree: only `git rev-parse`, `git cat-file`, `git remote get-url` run there.
 """
 from __future__ import annotations
 
@@ -42,27 +45,29 @@ DEST_REPO = RESIDUAL_DIR.parent                               # ...\drone_final_
 DEST_PREFIX = RESIDUAL_DIR.relative_to(DEST_REPO).as_posix()  # "residual_ppo"
 TEAM_REPO_ENV = "SYNC_SHARED_TEAM_REPO"
 TEAM_REPO = Path(                                             # read-only source worktree
-    os.environ.get(TEAM_REPO_ENV) or DEST_REPO.parent / "drone_team_main"
+    os.environ.get(TEAM_REPO_ENV) or DEST_REPO.parent / "drone_team_newpid"
 ).resolve()
 SOURCE_DIR = "drone_code"
-EXPECTED_COMMIT = "61d2722"
+EXPECTED_COMMIT = "f0ea730"
 MANIFEST_PATH = RESIDUAL_DIR / "SHARED_MANIFEST.json"
 IDENTITY = "git blob id (git hash-object, autocrlf-normalized)"
 
-# Exact import closure of PathSacEnv at 61d2722 (16) + SAC-checkpoint loading (2). See CLAUDE.md.
+# Exact import closure of PathSacEnv at f0ea730 (AST trace incl. lazy imports): the 18 of 61d2722
+# + thrust_envelope (controller, drone_sim mixer) + trace_view (path_sac_env, only when rendering).
 MODULES = [
     "path_sac_env", "path_sac_policy", "path_sac_config", "path_reference",
     "hover_env", "hover_task", "hover_ppo_config", "sensor_config",
     "state_estimation", "model_contract", "controller", "sim_config",
     "drone_sim", "motor", "wind", "drone_diagnostics",
     "hover_sac_policy", "hover_sac_config",
+    "thrust_envelope", "trace_view",
 ]
 
 # Team unit tests copied verbatim (M1.4). Each inserts parents[1] (= residual_ppo) on sys.path.
 TESTS = ["test_path_sac"]
 
 # Local files of the scene's dependency closure (UsdUtils.ComputeAllDependencies on
-# sim_scene/dij3d_boxes.usd at 61d2722). Repo-relative; the USD-relative reference
+# sim_scene/dij3d_boxes.usd at 61d2722; same blob at f0ea730). Repo-relative; the USD-relative reference
 # ../sim_asset/iris.usd only works at these exact locations. Remote S3 assets cannot be pinned here.
 ASSETS = {
     "sim_scene/dij3d_boxes.usd": "copy",   # opened by hover_env.make_hover_sim
@@ -214,7 +219,7 @@ def sync(force: bool) -> int:
 
 def team_repo_configured() -> bool:
     """True if a source check should run: the env var is set (then a wrong path must FAIL, not skip),
-    or the default sibling drone_team_main exists."""
+    or the default sibling drone_team_newpid exists."""
     return bool(os.environ.get(TEAM_REPO_ENV)) or TEAM_REPO.is_dir()
 
 

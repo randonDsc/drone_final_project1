@@ -44,7 +44,7 @@ def load_sync_shared():
 sync_shared = load_sync_shared()
 SOURCE_SKIP_REASON = (
     f"team source repo not found at {sync_shared.TEAM_REPO}; set {sync_shared.TEAM_REPO_ENV} "
-    "to the drone_team_main path to run the manifest-vs-source check"
+    "to the drone_team_newpid path to run the manifest-vs-source check"
 )
 
 
@@ -110,8 +110,8 @@ class ManifestTests(unittest.TestCase):
 
     @unittest.skipUnless(sync_shared.team_repo_configured(), SOURCE_SKIP_REASON)
     def test_manifest_matches_team_source(self):
-        # (b) Manifest and local files vs the team commit 61d2722. Runs when the default sibling
-        # drone_team_main exists or SYNC_SHARED_TEAM_REPO is set (a wrong path then FAILS, not skips).
+        # (b) Manifest and local files vs the team commit (sync_shared.EXPECTED_COMMIT). Runs when the
+        # default sibling drone_team_newpid exists or SYNC_SHARED_TEAM_REPO is set (a wrong path then FAILS, not skips).
         rc, out = run_quietly(sync_shared.check)
         self.assertEqual(rc, 0, out)
 
