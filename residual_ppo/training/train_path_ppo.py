@@ -260,9 +260,9 @@ class RunFiles:
             "error": error, "result": result})
 
     def write_summary(self, state, counters, stage_stats):
-        import path_sac_config
+        from config import ppo_config
 
-        order = [s["name"] for s in path_sac_config.CURRICULUM]
+        order = [s["name"] for s in ppo_config.curriculum()]
         extra = [f"launch {getattr(self, 'launch', '?')}; last checkpoint {self.last_checkpoint}; "
                  f"target {self.ctx['settings']['total_decisions']:,} decisions"]
         rf.atomic_write_text(self.summary_path, rf.summary_text(self.ctx["args"].run_id, state, counters,

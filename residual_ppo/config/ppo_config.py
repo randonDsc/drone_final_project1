@@ -44,6 +44,12 @@ ORTHO_INIT = True                   # P3 (SB3 default; action_net gain 0.01, val
 
 TOTAL_DECISIONS = 1_500_000         # budget (matches the team SAC); learn() runs whole rollouts
 
+# Curriculum. From team main f0ea730 the stages live in path_sac_config.CURRICULA, and the env picks them with
+# path_sac_config.curriculum(), i.e. by the TEAM's active TRAIN_RUN. curriculum() below returns exactly what the env
+# uses and refuses if that is not CURRICULA[CURRICULUM_NAME], so a change of the team's TRAIN_RUN cannot silently
+# change our training stages.
+CURRICULUM_NAME = "base"
+
 # Checks built into the config (fail at import).
 assert PPO["gamma"] == path_sac_config.SAC["gamma"], "PPO gamma must equal the SAC gamma used by the failure penalty"
 assert PPO["n_steps"] % PPO["batch_size"] == 0, "n_steps must be a multiple of batch_size"
@@ -100,6 +106,15 @@ def expected_initial_clip(sigma=None, dims=4):
     return per_component, 1.0 - (1.0 - per_component) ** dims
 
 
+def curriculum():
+    """The stages the env uses (path_sac_config.curriculum()); refuses if they are not CURRICULA[CURRICULUM_NAME]."""
+    stages = path_sac_config.curriculum()
+    if stages is not path_sac_config.CURRICULA[CURRICULUM_NAME]:
+        raise RuntimeError(f"path_sac_config.curriculum() (TRAIN_RUN {path_sac_config.TRAIN_RUN!r}) is not "
+                           f"CURRICULA[{CURRICULUM_NAME!r}]")
+    return stages
+
+
 def training_contract():
     """What must stay the same for a PPO run to be continued or compared (stored in ppo_contract.json)."""
     return {
@@ -111,7 +126,7 @@ def training_contract():
         "reward": path_sac_config.reward_settings(),
         "failure": path_sac_config.FAILURE,
         "episode": path_sac_config.EPISODE,
-        "curriculum": path_sac_config.CURRICULUM,
+        "curriculum": curriculum(),
     }
 
 

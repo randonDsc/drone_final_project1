@@ -101,7 +101,9 @@ class ManifestTests(unittest.TestCase):
     def test_controller_blob_matches_manifest(self):
         manifest = load_manifest()
         self.assertEqual(git_blob("residual_ppo/controller.py"), manifest["files"]["controller.py"])
-        self.assertEqual(manifest["files"]["controller.py"], "e34bd6193d0df880ed672fc3eb7947b8f7da4bb4")
+        # New PID (team main f0ea730, pole placement). The old-PID blob e34bd619... is pinned at tag oldpid-m9.
+        self.assertEqual(manifest["files"]["controller.py"], "ff839e7e4b47b5150ab9f9d439a9653f7a10a43a")
+        self.assertEqual(manifest["source_commit"], "f0ea730172f6fb19240557b9a056a9e5e79b55b6")
 
     def test_local_files_match_manifest(self):
         # (a) Always runs; needs no external repo. Every local shared file's git blob ID == manifest.

@@ -89,7 +89,7 @@ def training_contract():
         "reward": path_sac_config.reward_settings(),
         "failure": path_sac_config.FAILURE,
         "episode": path_sac_config.EPISODE,
-        "curriculum": path_sac_config.CURRICULUM,
+        "curriculum": _residual.curriculum(),
     }
 
 

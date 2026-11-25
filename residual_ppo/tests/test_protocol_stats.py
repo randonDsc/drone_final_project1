@@ -236,9 +236,28 @@ class D4ProfilesTest(unittest.TestCase):
             self.assertEqual({k: v for k, v in prof.items() if k != "mean_speed_range"},
                              {k: v for k, v in outside.items() if k != "mean_speed_range"})
             self.assertEqual(set(prof), set(outside))
-        self.assertEqual(protocol.PROFILES, ("still_air", "training_range", "unseen_gusts", "outside_range",
-                                             "strong_range", "beyond_strong"))
-        self.assertEqual(protocol.PRIMARY_PROFILES, ("training_range", "unseen_gusts", "outside_range"))
+        eval_v1_profiles = ("still_air", "training_range", "unseen_gusts", "outside_range",
+                            "strong_range", "beyond_strong")
+        source = json.loads((RESIDUAL_DIR / "SHARED_MANIFEST.json").read_text(encoding="utf-8"))["source_commit"]
+        if source.startswith("61d2722"):
+            self.assertEqual(protocol.PROFILES, eval_v1_profiles)
+            self.assertEqual(protocol.PRIMARY_PROFILES, ("training_range", "unseen_gusts", "outside_range"))
+        else:
+            # eval-v1 is defined on 61d2722 (tag oldpid-m9). On a newer team source its profile lists are derived
+            # from the team's EVAL_WIND_PROFILES and DRIFT (file hash unchanged). Assert the drift, so eval-v1 is
+            # known to be unusable here instead of silently changing its primary endpoints.
+            import inspect
+
+            import path_sac_policy
+
+            self.assertEqual(protocol.TEAM_PROFILES[:3], ("training_range", "unseen_gusts", "outside_range"))
+            self.assertNotEqual(protocol.PROFILES, eval_v1_profiles)
+            self.assertGreater(len(protocol.PROFILES), len(set(protocol.PROFILES)))       # duplicate names
+            self.assertNotEqual(protocol.PRIMARY_PROFILES, ("training_range", "unseen_gusts", "outside_range"))
+            # The frozen runner calls acceleration_capped(state, cmd, desired) (run_protocol.py:143): a TypeError on
+            # this source, so eval-v1 fly fails loudly instead of producing numbers.
+            self.assertEqual(list(inspect.signature(path_sac_policy.ReferencePID.acceleration_capped).parameters),
+                             ["self"])
         self.assertEqual(protocol.SECONDARY_PROFILES, ("strong_range", "beyond_strong"))
         before = copy.deepcopy(path_sac_config.EVAL_WIND_PROFILES)
         registered = protocol.register_profiles()

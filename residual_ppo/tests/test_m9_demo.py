@@ -74,21 +74,28 @@ class Geometry(unittest.TestCase):
 
 @unittest.skipUnless(RESIDUAL_MODEL.is_file() and DIRECT_MODEL.is_file(), "run folders not present (untracked)")
 class Contracts(unittest.TestCase):
-    """Both directions, contract functions only (they run before any SB3 import)."""
+    """Contract functions only (they run before any SB3 import).
 
-    def test_direct_adapter_contract(self):
+    New PID (team main f0ea730): both M9 models were trained with the OLD PID, so BOTH adapters refuse BOTH models,
+    and every refusal names the 'pid' policy group. The cross-arm proof (each adapter accepts its own arm's model
+    and refuses the other) holds at tag oldpid-m9 (3bbb50f), where the M9 demo reproduces.
+    """
+
+    def test_direct_adapter_refuses_both_old_pid_models(self):
         from demo.direct_controller import ControllerRefused, check_direct_contract
 
-        self.assertTrue(check_direct_contract(DIRECT_MODEL).is_file())
-        with self.assertRaises(ControllerRefused):
-            check_direct_contract(RESIDUAL_MODEL)
+        for model in (DIRECT_MODEL, RESIDUAL_MODEL):
+            with self.subTest(model=model.parent.name), self.assertRaises(ControllerRefused) as cm:
+                check_direct_contract(model)
+            self.assertIn("'pid'", str(cm.exception))
 
-    def test_pid_ppo_adapter_contract(self):
+    def test_pid_ppo_adapter_refuses_both_old_pid_models(self):
         from evaluation import controllers as frozen
 
-        self.assertTrue(frozen.check_ppo_contract(RESIDUAL_MODEL).is_file())
-        with self.assertRaises(frozen.ControllerRefused):
-            frozen.check_ppo_contract(DIRECT_MODEL)
+        for model in (RESIDUAL_MODEL, DIRECT_MODEL):
+            with self.subTest(model=model.parent.name), self.assertRaises(frozen.ControllerRefused) as cm:
+                frozen.check_ppo_contract(model)
+            self.assertIn("'pid'", str(cm.exception))
 
 
 if __name__ == "__main__":

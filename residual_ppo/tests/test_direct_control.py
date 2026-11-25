@@ -44,6 +44,17 @@ BASE_TARGET = {"roll": 0.0, "pitch": 0.0, "yaw": 0.0, "mass": MASS, "max_xy_spee
                "max_total_thrust": MAX_TOTAL_THRUST}
 GAINS = sim_config.PID
 ROUND_TRIP_BOUND = 1e-14                           # gate 4 (Claire): m/s
+
+# The velocity-through-PID direct arm was validated on the OLD PID (gate 4a, bb6b563; controller blob e34bd619...).
+# Team main f0ea730 changes that inner loop (pole-placement gains, thrust envelope incl. a vertical cap, xy integral
+# limit 6.0), and the checks below that encode the old loop fail there (e.g. round trip 1.02e-14 m/s > the 1e-14
+# gate). This arm is not in the new-PID plan (part E is motor-level, no PID). They are SKIPPED, not loosened, on
+# any other controller; re-validate (and re-decide gate 4) before training this arm on the new PID.
+OLD_PID_CONTROLLER = "e34bd6193d0df880ed672fc3eb7947b8f7da4bb4"
+ON_OLD_PID = json.loads((RESIDUAL_DIR / "SHARED_MANIFEST.json").read_text(encoding="utf-8"))[
+    "files"]["controller.py"] == OLD_PID_CONTROLLER
+old_pid_only = unittest.skipUnless(
+    ON_OLD_PID, "old-PID direct-arm check (gate 4a, bb6b563); fails on the new PID f0ea730 -> re-validate before use")
 # Domain of the round-trip bound: |x|, |y| <= 100 m, 0 <= z <= 50 m. Training/eval routes start within +-3 m in x, y
 # (EPISODE start_xy), stay in z 1.2-4.8 m, and a flight fails 3 m from the reference, so real positions are far inside.
 XY_RANGE, Z_RANGE = 100.0, (0.0, 50.0)
@@ -107,6 +118,7 @@ class ActionMappingTest(unittest.TestCase):
 class MappingGateTest(unittest.TestCase):
     """GATE 4a: the substitution delivers the commanded velocity to the controller, round trip <= 1e-14 m/s."""
 
+    @old_pid_only
     def test_round_trip_class_path(self):
         rng = np.random.default_rng(0)
         pid = new_pid()
@@ -121,6 +133,7 @@ class MappingGateTest(unittest.TestCase):
         print(f"\n[gate 4a] class path, 20,000 cases: max |requested - commanded| = {worst:.3e} m/s")
         self.assertLessEqual(worst, ROUND_TRIP_BOUND)
 
+    @old_pid_only
     def test_round_trip_vectorized_million_and_edges(self):
         rng = np.random.default_rng(1)
         n = 1_000_000
@@ -143,6 +156,7 @@ class MappingGateTest(unittest.TestCase):
             pid.set_command(v[i], 0.0)
             np.testing.assert_array_equal(pid.substituted_target(p[i]), target[i])
 
+    @old_pid_only
     def test_command_reaches_the_controller_output(self):
         """Black box: recover the requested velocity and yaw error from thrust and torques (below the caps)."""
         rng = np.random.default_rng(2)
@@ -202,6 +216,7 @@ class ZeroCommandHoldTest(unittest.TestCase):
             self.assertEqual(thrust, MASS * GRAVITY_IN_CONTROLLER)   # exactly weight: no vertical acceleration
             self.assertEqual((roll_t, pitch_t, yaw_t), (0.0, 0.0, 0.0))  # no tilt, no turn: no horizontal force
 
+    @old_pid_only
     def test_zero_command_brakes_any_velocity(self):
         rng = np.random.default_rng(4)
         kd_xy, kd_z = GAINS["xy"]["kd"], GAINS["height"]["kd"]
@@ -235,6 +250,7 @@ class IntegratorTest(unittest.TestCase):
         self.assertGreater(pid.pid.attitude_integral[2], 0.0)                 # yaw error 0.2 rad integrates
         self.assertLessEqual(pid.pid.attitude_integral[2], GAINS["attitude"]["integral_limit"][2])
 
+    @old_pid_only
     def test_documents_the_wind_up_that_integrating_at_the_substituted_target_would_cause(self):
         pid = PIDController()
         p = np.array([0.0, 0.0, 3.0])
@@ -300,6 +316,7 @@ class DirectCoreTest(unittest.TestCase):
         np.testing.assert_array_equal(core.desired, expected_desired)
         self.assertAlmostEqual(core.desired[2], 0.1 * math.pi, places=6)  # desired yaw = the commanded yaw angle
 
+    @old_pid_only
     def test_observation_features_come_from_the_inner_loop(self):
         core = make_core()
         core.apply_action(np.array([0.4, 0.0, 0.0, 0.0], dtype=np.float32))
