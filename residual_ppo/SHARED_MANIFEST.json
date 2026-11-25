@@ -4,7 +4,7 @@
   "source_path": "drone_code",
   "source_commit": "f0ea730172f6fb19240557b9a056a9e5e79b55b6",
   "identity": "git blob id (git hash-object, autocrlf-normalized)",
-  "copied_at": "2026-11-25T05:38:04+00:00",
+  "copied_at": "2026-11-25T07:00:46+00:00",
   "files": {
     "path_sac_env.py": "95c971774035055810d31ec31c083a1569120e95",
     "path_sac_policy.py": "b53f1165f6a2bc0b624c30d5475cd4d0caddd41a",
@@ -26,6 +26,7 @@
     "hover_sac_config.py": "de4fbe1c1eae580e5a09e2cb515319cd16ddf012",
     "thrust_envelope.py": "bb3f73b9c9ba2e39236237310a43524afb87471f",
     "trace_view.py": "9b5d6c29c6724fbb453499339ed23324608be4a4",
+    "continual_backprop.py": "0a089bae829ee562134d76427394953980ac4515",
     "tests/test_path_sac.py": "2551fb4a901464add29fd403640b73ab79584cf0"
   },
   "assets": {

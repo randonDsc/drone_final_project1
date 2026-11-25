@@ -61,6 +61,9 @@ MODULES = [
     "drone_sim", "motor", "wind", "drone_diagnostics",
     "hover_sac_policy", "hover_sac_config",
     "thrust_envelope", "trace_view",
+    # Not imported by PathSacEnv. Reused, unedited, by training/ppo_cbp.py (hidden_layers, Layer,
+    # _zero_adam_state) for Continual Backprop with PPO (Claire, 2026-11-25). Needs torch + SB3.
+    "continual_backprop",
 ]
 
 # Team unit tests copied verbatim (M1.4). Each inserts parents[1] (= residual_ppo) on sys.path.
