@@ -1,377 +1,318 @@
+"""
+Simulation entry point:
+
+USD scene
+    -> occupancy grid
+    -> 26-connected 3D Dijkstra
+    -> collision-checked path shortening
+    -> world-coordinate waypoints
+    -> flight controller
+    -> motor mixer
+    -> simulated forces (+ optional gusting-wind drag, wind.py)
+
+Run with Isaac Sim's python.bat.
+
+The starting pose comes from the USD.
+The final destination comes from the target dictionary below.
+
+Stop -> Play resets and replans.
+Pause -> Play resumes.
+
+sim_config.CONTROL_MODE selects "pid" or "pid_sac". See CONTROL.md.
+"""
+
+from pathlib import Path
+import traceback
+
 from isaacsim import SimulationApp
 
-simulation_app = SimulationApp({"headless": False})
 
-# Isaac Sim imports must come AFTER SimulationApp starts.
-from pathlib import Path
-
-import numpy as np
-import omni.kit.app
-import omni.usd
-import omni.replicator.core as rep
-
-from pxr import UsdPhysics
-from isaacsim.core.api import World
-from isaacsim.core.prims import RigidPrim
-
-# Enable sensor extensions before importing their APIs.
-manager = omni.kit.app.get_app().get_extension_manager()
-
-manager.set_extension_enabled_immediate(
-    "isaacsim.sensors.experimental.physics", True
-)
-manager.set_extension_enabled_immediate(
-    "isaacsim.sensors.rtx.nodes", True
-)
-
-from isaacsim.sensors.experimental.physics import IMUSensor
-
-from motor import MotorModel
-from controller import controller
-from drone_diagnostics import (
-    diagnose_thrust_offset,
-    read_total_com_in_body_frame,
-)
+simulation_app = SimulationApp({
+    "headless": False,
+})
 
 
 def main(log_file):
-    def log(message):
-        print(message, flush=True)
-        print(message, file=log_file, flush=True)
+    # Isaac Sim-dependent imports must follow SimulationApp startup.
+    import numpy as np
 
-    # ---------- Load scene ----------
+    import sim_config
+
+    from mapping import (
+        read_scene_geometry,
+        build_occupancy_map,
+    )
+
+    from navigation import (
+        plan_flight,
+        WaypointFollower,
+    )
+
+    from sensors import SensorSuite
+    from controller import PIDController
+    from drone_sim import DroneSim
+
+    from drone_diagnostics import diagnose_thrust_offset
+
+    def log(message):
+        """Print to the terminal and save the same message to the log."""
+        print(
+            message,
+            flush=True,
+        )
+
+        print(
+            message,
+            file=log_file,
+            flush=True,
+        )
+
+    # ---------- Load scene, drone, motors, and wind ----------
+
+    # Scene and destination come from path_sac_config.NAVIGATION_SCENE.
+    import path_sac_config
+
+    route = path_sac_config.NAVIGATION
 
     project_dir = Path(__file__).resolve().parents[1]
-    scene_path = project_dir / "sim_scene" / "drone1.usd"
 
-    if not scene_path.is_file():
-        raise FileNotFoundError(scene_path)
+    scene_path = project_dir / route["scene"]
 
     log(f"Running script: {Path(__file__).resolve()}")
-    log(f"Loading: {scene_path}")
 
-    omni.usd.get_context().open_stage(str(scene_path))
-    simulation_app.update()
+    sim = DroneSim(
+        simulation_app,
+        scene_path,
+        wind_config=dict(sim_config.WIND, enabled=sim_config.DEMO_WIND),
+        log=log,
+    )
 
-    stage = omni.usd.get_context().get_stage()
+    world = sim.world
+    stage = sim.stage
+    body = sim.body
+    wind = sim.wind
+    dt = sim.dt
 
-    physics_scene_paths = [
-        str(prim.GetPath())
-        for prim in stage.Traverse()
-        if prim.IsA(UsdPhysics.Scene)
-    ]
+    initial_positions = sim.initial_positions
 
-    log(f"Physics Scenes: {physics_scene_paths}")
+    # Final destination:
 
-    if len(physics_scene_paths) > 1:
-        raise RuntimeError(
-            "Multiple Physics Scenes found:\n"
-            + "\n".join(physics_scene_paths)
-            + "\nRemove the duplicate, save the USD, and try again."
+    target = sim.base_target()
+
+    # Absolute world Z
+    target["height"] = route["goal_height"]
+
+    # Final world XY, relative to the initial USD pose.
+    target["xy"] = (
+        initial_positions[0, :2].astype(float).copy()
+        + np.array(route["goal_offset_xy"], dtype=float)
+    )
+
+    # The mission destination stays unchanged while intermediate
+    # waypoint targets are passed to the controller.
+    goal = np.array([
+        target["xy"][0],
+        target["xy"][1],
+        target["height"],
+    ], dtype=float)
+
+    output_dir = (
+        project_dir
+        / "navigation_output"
+    )
+
+    output_dir.mkdir(exist_ok=True)
+
+    # ---------- Flight controller ----------
+
+    pid = PIDController()
+
+    if sim_config.CONTROL_MODE not in ("pid", "pid_sac"):
+        raise ValueError(f"Unknown control mode: {sim_config.CONTROL_MODE}")
+
+    # None flies PID only. The SAC code is imported only when selected.
+    residual = None
+
+    if sim_config.CONTROL_MODE == "pid_sac":
+        from hover_sac_policy import load_hover_residual
+
+        residual = load_hover_residual(project_dir, sim, log)
+
+    log(
+        "Control mode: "
+        + ("PID + SAC correction" if residual is not None else "PID only")
+    )
+
+    # ---------- Build map and plan route ----------
+
+    def make_navigation():
+        """
+        Read the actual current/reset pose, map the scene,
+        and compute the route before flight starts.
+        """
+
+        world.pause()
+
+        positions, _ = body.get_world_poses()
+
+        start = np.asarray(
+            positions[0],
+            dtype=float,
+        ).copy()
+
+        log(
+            "Planning from USD pose: "
+            f"start={start}, destination={goal}"
         )
 
-    physics_scene_path = (
-        physics_scene_paths[0]
-        if physics_scene_paths
-        else "/World/PhysicsScene"
-    )
-
-    dt = 1.0 / 120.0
-
-    world = World(
-        physics_dt=dt,
-        rendering_dt=dt,
-        stage_units_in_meters=1.0,
-        physics_prim_path=physics_scene_path,
-    )
-
-    # ---------- Initialize body ----------
-
-    body_path = "/World/iris/body"
-
-    if not stage.GetPrimAtPath(body_path).IsValid():
-        raise RuntimeError(f"Drone body not found: {body_path}")
-
-    body = world.scene.add(
-        RigidPrim(
-            prim_paths_expr=body_path,
-            name="iris_body",
-        )
-    )
-
-    world.reset()
-
-    initial_positions, initial_orientations = body.get_world_poses()
-    initial_positions = initial_positions.copy()
-    initial_orientations = initial_orientations.copy()
-
-    body.set_default_state(
-        positions=initial_positions.copy(),
-        orientations=initial_orientations.copy(),
-        linear_velocities=np.zeros((1, 3), dtype=np.float32),
-        angular_velocities=np.zeros((1, 3), dtype=np.float32),
-    )
-    body.post_reset()
-
-    # ---------- Read simulated mass ----------
-
-    total_mass = 0.0
-    mass_views = []
-
-    log("\nDrone rigid-body masses:")
-
-    for prim in stage.Traverse():
-        path = str(prim.GetPath())
-
-        if not path.startswith("/World/iris/"):
-            continue
-
-        if not prim.HasAPI(UsdPhysics.RigidBodyAPI):
-            continue
-
-        rigid_body_api = UsdPhysics.RigidBodyAPI(prim)
-
-        if not rigid_body_api.GetRigidBodyEnabledAttr().Get():
-            continue
-
-        view = RigidPrim(
-            prim_paths_expr=path,
-            name=f"mass_check_{len(mass_views)}",
-            reset_xform_properties=False,
-        )
-        view.initialize()
-        mass_views.append(view)
-
-        mass = float(
-            np.asarray(view.get_masses()).reshape(-1)[0]
+        geometry = read_scene_geometry(
+            stage,
+            start,
         )
 
-        log(f"{path}: {mass:.6f} kg")
-        total_mass += mass
+        log(
+            "Drone envelope half-size [m]: "
+            f"{geometry.drone_half_size}"
+        )
 
-    if not np.isfinite(total_mass) or total_mass <= 0:
-        raise RuntimeError(f"Invalid total drone mass: {total_mass}")
+        # Save source geometry before map creation.
+        # This report remains useful if a map-size check fails.
+        obstacle_report_path = (
+            output_dir
+            / "occupancy_obstacles.txt"
+        )
 
-    log(f"Total drone rigid-body mass: {total_mass:.6f} kg\n")
+        obstacle_report_path.write_text(
+            "\n".join(geometry.report),
+            encoding="utf-8",
+        )
 
-    # ---------- Motor model ----------
+        occupancy = build_occupancy_map(
+            geometry,
+            start,
+            goal,
+        )
 
-    motors = MotorModel(
-        thrust_coefficient=5.84e-6,
-        torque_coefficient=0.06 * 5.84e-6,
-        max_speed=1100.0,
-        reaction_signs=[-1, -1, +1, +1],
-    )
+        log(
+            f"Map origin={occupancy.origin}; "
+            f"upper={occupancy.upper}; "
+            f"shape={occupancy.grid.shape}; "
+            "blocked cells="
+            f"{np.count_nonzero(occupancy.grid):,}"
+        )
 
-    rotor_positions = np.array([
-        [0.13798545, -0.20671639, 0.023],
-        [-0.12511168, 0.21875414, 0.023],
-        [0.13800000, 0.20257577, 0.023],
-        [-0.12415360, -0.22234580, 0.023],
-    ])
+        # grid[ix, iy, iz]:
+        #   0 = free
+        #   1 = blocked after vehicle-clearance inflation
+        np.savez_compressed(
+            output_dir / "occupancy_grid.npz",
+            grid=occupancy.grid,
+            origin=occupancy.origin,
+            cell_size=occupancy.resolution,
+            drone_half_size=geometry.drone_half_size,
+            safety_margin=sim_config.SAFETY_MARGIN,
+            goal=goal,
+            start=start,
+        )
 
-    # ---------- Flight target ----------
+        def progress(expanded):
+            # Render/update the application during search,
+            # while keeping physics paused.
+            world.pause()
+            simulation_app.update()
 
-    target = {
-        "height": 1.0,
-        "xy": (
-            initial_positions[0, :2].astype(float).copy()
-            + np.array([10, 10])
-        ),
-        "roll": 0.0,
-        "pitch": 0.0,
-        "yaw": 0.0,
-        "mass": total_mass,
-    }
+            if not simulation_app.is_running():
+                raise RuntimeError(
+                    "Simulation closed during planning."
+                )
 
-    # ---------- Motor mixer ----------
+        plan = plan_flight(
+            occupancy,
+            geometry,
+            start,
+            goal,
+            progress=progress,
+        )
 
-    allocation_matrix = np.vstack([
-        np.ones(4),
-        rotor_positions[:, 1],
-        -rotor_positions[:, 0],
-        motors.reaction_signs * motors.km / motors.kf,
-    ])
+        np.savetxt(
+            output_dir / "path_cells.csv",
+            plan.cells,
+            fmt="%d",
+            delimiter=",",
+            header="ix,iy,iz",
+            comments="",
+        )
 
-    max_rotor_thrust = motors.kf * motors.max_speed**2
+        np.savetxt(
+            output_dir / "waypoints_world.csv",
+            plan.waypoints,
+            delimiter=",",
+            header="x_m,y_m,z_m",
+            comments="",
+        )
 
-    def mix_motor_commands(
-        total_thrust,
-        roll_torque,
-        pitch_torque,
-        yaw_torque,
-    ):
-        desired_wrench = np.array([
-            total_thrust,
-            roll_torque,
-            pitch_torque,
-            yaw_torque,
-        ], dtype=float)
+        # grid_distance: Dijkstra cell-center path (entry cell to goal cell).
+        # distance: shortened route actually flown, including departure.
+        log(
+            f"Dijkstra expanded {plan.expanded:,} cells. "
+            f"Grid path length={plan.grid_distance:.3f} m "
+            f"over {len(plan.cells)} cells; "
+            f"shortened route length={plan.distance:.3f} m; "
+            f"waypoints={len(plan.waypoints)}"
+        )
 
-        com_offset = read_total_com_in_body_frame(body, mass_views)
-        force = np.array([0.0, 0.0, total_thrust])
-
-        desired_wrench[1:] += np.cross(com_offset, force)
-
-        if not np.all(np.isfinite(desired_wrench)):
-            raise ValueError(
-                f"Controller returned invalid values: {desired_wrench}"
+        for index, waypoint in enumerate(plan.waypoints):
+            log(
+                f"  Waypoint {index + 1}: {waypoint}"
             )
 
-        rotor_thrusts = np.linalg.solve(
-            allocation_matrix, desired_wrench
+        log(f"Navigation outputs: {output_dir}")
+
+        pid.reset()
+
+        if residual is not None:
+            residual.reset()
+
+        return (
+            occupancy,
+            WaypointFollower(plan.waypoints),
         )
 
-        saturated = bool(
-            np.any(rotor_thrusts < 0.0)
-            or np.any(rotor_thrusts > max_rotor_thrust)
-        )
+    occupancy, follower = make_navigation()
 
-        rotor_thrusts = np.clip(
-            rotor_thrusts, 0.0, max_rotor_thrust
-        )
+    # ---------- Read simulator ground truth ----------
 
-        speeds = np.sqrt(rotor_thrusts / motors.kf)
-
-        return speeds, saturated
-
-    # ---------- Apply motor forces ----------
-
-    def apply_motor_commands(speeds):
-        thrusts, reaction_torques = motors.calculate(speeds)
-
-        rotor_forces = np.zeros((4, 3))
-        rotor_forces[:, 2] = thrusts
-
-        total_force = rotor_forces.sum(axis=0)
-
-        total_torque = np.cross(
-            rotor_positions, rotor_forces
-        ).sum(axis=0)
-
-        total_torque[2] += reaction_torques.sum()
-
-        body.apply_forces_and_torques_at_pos(
-            forces=total_force.astype(np.float32).reshape(1, 3),
-            torques=total_torque.astype(np.float32).reshape(1, 3),
-            is_global=False,
-        )
-
-    # ---------- Read drone state ----------
-
-    def read_drone_state():
-        positions, orientations = body.get_world_poses()
-        linear_velocities = body.get_linear_velocities()
-        angular_velocities = body.get_angular_velocities()
-
-        return {
-            "position": positions[0].copy(),
-            "orientation": orientations[0].copy(),
-            "linear_velocity": linear_velocities[0].copy(),
-            "angular_velocity": angular_velocities[0].copy(),
-        }
+    read_drone_state = sim.read_drone_state
 
     def log_drone_state(state, elapsed):
         log(
             f"\nDrone state at t={elapsed:.3f} s\n"
             f"Position [m]: {state['position']}\n"
-            f"Orientation [w, x, y, z]: {state['orientation']}\n"
-            f"Linear velocity [m/s]: {state['linear_velocity']}\n"
-            f"Angular velocity [rad/s]: {state['angular_velocity']}"
+            "Orientation [w, x, y, z]: "
+            f"{state['orientation']}\n"
+            "Linear velocity [m/s]: "
+            f"{state['linear_velocity']}\n"
+            "Angular velocity [rad/s]: "
+            f"{state['angular_velocity']}"
         )
 
-    # ---------- Connect sensors once ----------
-
-    IMU_PATH = "/World/iris/body/imu"
-    LIDAR_PATH = (
-        "/World/iris/body/HESAI_XT32_SD10/PandarXT_32_10hz"
+    # Sensors are optional logging devices.
+    # They do not currently supply the planner's map/state.
+    sensors = SensorSuite(
+        stage,
+        enabled=sim_config.ENABLE_SENSORS,
+        log=log,
     )
-
-    for path in (IMU_PATH, LIDAR_PATH):
-        if not stage.GetPrimAtPath(path).IsValid():
-            raise RuntimeError(f"Sensor not found: {path}")
-
-    imu_sensor = IMUSensor(IMU_PATH)
-
-    render_product = rep.create.render_product(
-        LIDAR_PATH, (1, 1)
-    )
-    lidar_reader = None
 
     try:
-        lidar_reader = rep.AnnotatorRegistry.get_annotator(
-            "IsaacExtractRTXSensorPointCloud",
-            device="cpu",
-        )
-        lidar_reader.attach([render_product.path])
-
-        log(f"IMU connected: {IMU_PATH}")
-        log(f"LiDAR connected: {LIDAR_PATH}")
-
-        # ---------- Read sensor data ----------
-
-        def read_sensor_data():
-            imu_data = None
-
-            reading = imu_sensor.get_sensor_reading()
-
-            if reading.is_valid:
-                frame = imu_sensor.get_data()
-
-                imu_data = {
-                    "time": frame["time"],
-                    "acceleration": np.asarray(
-                        frame["linear_acceleration"]
-                    ).copy(),
-                    "angular_velocity": np.asarray(
-                        frame["angular_velocity"]
-                    ).copy(),
-                    "orientation": np.asarray(
-                        frame["orientation"]
-                    ).copy(),
-                }
-
-            lidar_data = lidar_reader.get_data()
-
-            points = (
-                lidar_data.get("data")
-                if isinstance(lidar_data, dict)
-                else lidar_data
-            )
-
-            if points is None:
-                points = np.empty((0, 3), dtype=np.float32)
-            else:
-                points = np.asarray(points).copy()
-
-            return imu_data, points
-
-        def log_sensor_data(imu_data, points):
-            if imu_data is None:
-                log("IMU: no valid reading yet.")
-            else:
-                log(
-                    f"IMU simulation time [s]: {imu_data['time']}\n"
-                    f"IMU acceleration [stage units/s²]: "
-                    f"{imu_data['acceleration']}\n"
-                    f"IMU angular velocity [rad/s]: "
-                    f"{imu_data['angular_velocity']}\n"
-                    f"IMU orientation [w, x, y, z]: "
-                    f"{imu_data['orientation']}"
-                )
-
-            log(f"LiDAR array shape: {points.shape}")
-
-            if points.size:
-                log(f"LiDAR first 3 points:\n{points[:3]}")
-            else:
-                log("LiDAR: no points available yet.")
-
-        # ---------- Feedback control loop ----------
+        world.play()
 
         elapsed = 0.0
         step_count = 0
         reset_requested = False
+
+        # The mixer's result from the last step, for PID anti-windup.
+        saturated = False
 
         log(
             "Feedback control running.\n"
@@ -389,99 +330,224 @@ def main(log_file):
                 continue
 
             if reset_requested:
-                world.reset()
+                sim.reset_after_stop()
                 elapsed = 0.0
                 step_count = 0
                 reset_requested = False
-                log("\nSimulation reset.")
+                saturated = False
 
-            # 1. Read current state.
+                occupancy, follower = make_navigation()
+
+                world.play()
+
+                log(
+                    "\nSimulation reset and route replanned."
+                )
+
+            # 1. Read the current state.
             state = read_drone_state()
 
-            # 2. Calculate corrective thrust and torques.
+            # 2. Select the active waypoint.
+            previous_index = follower.index
+            was_done = follower.done
+
+            waypoint = follower.update(
+                state["position"],
+                state["linear_velocity"],
+                dt,
+            )
+
+            # Keep final destination separate from temporary commands.
+            active_target = dict(target)
+
+            active_target["xy"] = (
+                waypoint[:2].copy()
+            )
+
+            active_target["height"] = float(
+                waypoint[2]
+            )
+
+            if follower.index != previous_index:
+                # Log the retained waypoint, not the sliding command.
+                log(
+                    "Advancing to waypoint "
+                    f"{follower.index + 1}: "
+                    f"{follower.waypoints[follower.index]}"
+                )
+
+            if follower.done and not was_done:
+                log(
+                    "Destination reached and settled. "
+                    "Holding final position."
+                )
+
+            # 3. Controller: state + waypoint -> thrust and torques.
+            pid_command = np.array(
+                pid.update(
+                    positions=state["position"],
+                    orientations=state["orientation"],
+                    velocities=state["linear_velocity"],
+                    angular_velocities=state["angular_velocity"],
+                    target=active_target,
+                    dt=dt,
+                    actuators_saturated=saturated,
+                ),
+                dtype=float,
+            )
+
+            # final command = PID command + SAC correction, added once here.
+            if residual is not None:
+                pid_command = pid_command + residual.update(
+                    state,
+                    waypoint,
+                    pid_command,
+                    active_target.get("yaw", 0.0),
+                )
+
             (
                 total_thrust,
                 roll_torque,
                 pitch_torque,
                 yaw_torque,
-            ) = controller(
-                positions=state["position"],
-                orientations=state["orientation"],
-                velocities=state["linear_velocity"],
-                angular_velocities=state["angular_velocity"],
-                target=target,
-            )
+            ) = (float(value) for value in pid_command)
 
-            # 3. Calculate four motor speeds.
-            speeds, saturated = mix_motor_commands(
+            # 4. Mixer, wind drag from the same pre-step state, forces,
+            #    and one physics step.
+            speeds, saturated, wind_force, wind_torque = sim.step_command(
+                state,
                 total_thrust,
                 roll_torque,
                 pitch_torque,
                 yaw_torque,
             )
 
-            # 4. Apply forces and advance physics.
-            apply_motor_commands(speeds)
-            world.step(render=True)
-
             elapsed += dt
             step_count += 1
 
-            # 5. Log the first step, then every 30 steps.
-            if step_count == 1 or step_count % 30 == 0:
+            # Log the first step, then every 30 steps.
+            if (
+                step_count == 1
+                or step_count % 30 == 0
+            ):
                 updated_state = read_drone_state()
-                log_drone_state(updated_state, elapsed)
 
-                imu_data, lidar_points = read_sensor_data()
-                log_sensor_data(imu_data, lidar_points)
+                log_drone_state(
+                    updated_state,
+                    elapsed,
+                )
 
-                com_offset, offset_torque = diagnose_thrust_offset(
-                    body, mass_views, motors, speeds
+                sensors.log_readings()
+
+                # On sloped segments the command slides along the line,
+                # so it can differ from the retained waypoint.
+                log(
+                    f"Waypoint {follower.index + 1}/"
+                    f"{len(follower.waypoints)}: "
+                    f"{follower.waypoints[follower.index]}; "
+                    f"command={waypoint}; "
+                    f"final goal={goal}; "
+                    f"arrived={follower.done}"
+                )
+
+                com_offset, offset_torque = (
+                    diagnose_thrust_offset(
+                        body,
+                        sim.vehicle_bodies,
+                        sim.motors,
+                        speeds,
+                    )
                 )
 
                 log(
-                    f"Vehicle COM relative to body origin [m]: "
+                    "Vehicle COM relative to body origin [m]: "
                     f"{com_offset}\n"
-                    f"Torque from thrust offset [N m]: "
+                    "Torque from thrust offset [N m]: "
                     f"{offset_torque}"
                 )
 
+                height_error = (
+                    active_target["height"]
+                    - updated_state["position"][2]
+                )
+
+                xy_error = (
+                    active_target["xy"]
+                    - updated_state["position"][:2]
+                )
+
+                horizontal_speed = np.linalg.norm(
+                    updated_state["linear_velocity"][:2]
+                )
+
                 log(
-                    f"Target height [m]: {target['height']:.3f}\n"
-                    f"Height error [m]: "
-                    f"{target['height'] - updated_state['position'][2]:.3f}\n"
-                    f"Motor commands [rad/s]: {np.round(speeds, 1)}\n"
+                    "Active target height [m]: "
+                    f"{active_target['height']:.3f}\n"
+                    f"Height error [m]: {height_error:.3f}\n"
+                    "Motor commands [rad/s]: "
+                    f"{np.round(speeds, 1)}\n"
                     f"Requested thrust [N]: {total_thrust:.3f}\n"
-                    f"Requested torques [N m]: "
+                    "Requested torques [N m]: "
                     f"{roll_torque:.3f}, "
                     f"{pitch_torque:.3f}, "
                     f"{yaw_torque:.3f}\n"
                     f"Motor limits reached: {saturated}\n"
-                    f"Target XY [m]: {target['xy']}\n"
-                    f"XY error [m]: "
-                    f"{target['xy'] - updated_state['position'][:2]}\n"
-                    f"Horizontal speed [m/s]: "
-                    f"{np.linalg.norm(updated_state['linear_velocity'][:2]):.3f}"
+                    f"Target XY [m]: {active_target['xy']}\n"
+                    f"XY error [m]: {xy_error}\n"
+                    "Horizontal speed [m/s]: "
+                    f"{horizontal_speed:.3f}"
                 )
 
+                if wind.enabled:
+                    log(
+                        "Wind at hull [m/s]: "
+                        f"{np.round(wind.point_winds[0], 3)}; "
+                        "point spread [m/s]: "
+                        f"{np.round(np.ptp(wind.point_winds, axis=0), 3)}\n"
+                        "Wind force, body [N]: "
+                        f"{np.round(wind_force, 4)}\n"
+                        "Wind torque about body origin, body [N m]: "
+                        f"{np.round(wind_torque, 5)}"
+                    )
+
     finally:
-        # Release LiDAR resources before closing Isaac Sim.
-        try:
-            if lidar_reader is not None:
-                lidar_reader.detach([render_product.path])
-        finally:
-            render_product.destroy()
+        world.pause()
+        sensors.close()
 
 
 try:
     log_path = (
-        Path(__file__).resolve().parents[1] / "flight_log.txt"
+        Path(__file__).resolve().parents[1]
+        / "flight_log.txt"
     )
 
-    print(f"Saving flight log to: {log_path}", flush=True)
+    print(
+        f"Saving flight log to: {log_path}",
+        flush=True,
+    )
 
-    with open(log_path, "w", encoding="utf-8") as log_file:
-        main(log_file)
+    with open(
+        log_path,
+        "w",
+        encoding="utf-8",
+    ) as log_file:
+        try:
+            main(log_file)
+
+        except Exception:
+            # Print/save the traceback BEFORE closing Isaac Sim.
+            error = traceback.format_exc()
+
+            print(
+                "\nFLIGHT FAILED:\n" + error,
+                flush=True,
+            )
+
+            print(
+                "\nFLIGHT FAILED:\n" + error,
+                file=log_file,
+                flush=True,
+            )
 
 finally:
     simulation_app.close()

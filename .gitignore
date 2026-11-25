@@ -3,3 +3,8 @@ __pycache__/
 
 # Runtime output of drone_code/motor_physics.py (old logs are kept outside the repo)
 flight_log.txt
+runs/
+drone_code/push_huggins.py
+drone_code/test_visits.py
+drone_code.zip
+*.pyc
