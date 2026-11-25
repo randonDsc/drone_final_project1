@@ -1,0 +1,141 @@
+{
+  "profile": "outside_range",
+  "profile_definition": {
+    "no_wind_probability": 0.0,
+    "mean_speed_range": [
+      8.0,
+      10.0
+    ],
+    "gust_scale_range": [
+      0.5,
+      1.0
+    ],
+    "direction_rate_range": [
+      0.0,
+      0.2
+    ]
+  },
+  "profile_source": "path_sac_config.EVAL_WIND_PROFILES",
+  "seeds": [
+    400000,
+    400001,
+    400002,
+    400003,
+    400004,
+    400005,
+    400006,
+    400007,
+    400008,
+    400009
+  ],
+  "scenarios": {
+    "hover": "hover",
+    "straight": "straight",
+    "turns": "waypoints",
+    "altitude": "altitude",
+    "circle": "circle",
+    "figure_eight": "figure_eight"
+  },
+  "route_stage": "full",
+  "flights": 60,
+  "physics_steps": 115620,
+  "decision_frames": 9695,
+  "wall_s": 198.92682580003748,
+  "hover_thrust_N": 15.878607609272004,
+  "total_mass_kg": 1.6186144351959229,
+  "hesai": {
+    "root": "/World/iris/body/HESAI_XT32_SD10",
+    "prims": 258,
+    "rigid_body_prims": 0,
+    "mass_api_prims": 0,
+    "hesai_mass_contribution_kg": 0
+  },
+  "checks": "24/24 OK (20 modules + 1 tests + 3 assets) -> PASS",
+  "manifest_source_commit": "f0ea730172f6fb19240557b9a056a9e5e79b55b6",
+  "git": {
+    "head": "15175ae84e87961b208b18e70f38313fe3563bb1",
+    "branch": "claire/drone-simulation",
+    "residual_ppo_status": [
+      "?? residual_ppo/evaluation/newpid_pid_validation.py",
+      "?? residual_ppo/notebooks/",
+      "?? residual_ppo/results/m9_demo/repro_F3/",
+      "?? residual_ppo/results/m9_demo/video_v2/stills/",
+      "?? residual_ppo/results/m9_demo/video_v2/web/",
+      "?? residual_ppo/results/newpid/"
+    ]
+  },
+  "isaac_version": "6.2.0-rc.14+release.52805.02189a84.gl",
+  "python": "3.12.14",
+  "numpy": "2.3.1",
+  "pid_gains": {
+    "height": {
+      "kp": 20.78,
+      "ki": 10.94,
+      "kd": 9.48,
+      "integral_limit": 3.0,
+      "integral_zone": 0.5
+    },
+    "xy": {
+      "kp": 5.36,
+      "ki": 1.6,
+      "kd": 3.8,
+      "integral_limit": 6.0,
+      "integral_zone": 2.0
+    },
+    "attitude": {
+      "kp": [
+        3.275,
+        3.275,
+        0.748
+      ],
+      "ki": [
+        0.0,
+        0.0,
+        0.34
+      ],
+      "kd": [
+        0.524,
+        0.524,
+        0.34
+      ],
+      "integral_limit": [
+        0.02,
+        0.02,
+        0.02
+      ],
+      "integral_zone": 0.35
+    }
+  },
+  "thrust_envelope": {
+    "usable_fraction": 0.8,
+    "max_up_acceleration": 4.0,
+    "max_down_acceleration": 5.0,
+    "min_xy_acceleration": 2.0,
+    "planning_reserve_acceleration": 2.0
+  },
+  "failure": {
+    "max_position_error": 3.0,
+    "min_height": 0.5,
+    "max_tilt_degrees": 60.0,
+    "max_angular_speed": 6.0,
+    "max_authority_loss_seconds": 0.5
+  },
+  "residual_limits": {
+    "thrust": 0.8,
+    "roll_torque": 0.05,
+    "pitch_torque": 0.03,
+    "yaw_torque": 0.02
+  },
+  "observation_scales": {
+    "position_error": 1.0,
+    "velocity_error": 1.0,
+    "reference_velocity": 2.0,
+    "reference_acceleration": 1.0,
+    "attitude_error": 0.35,
+    "angular_velocity": 2.0,
+    "pid_thrust": 5.0,
+    "pid_torque": 0.1
+  },
+  "observation_clip": 10.0,
+  "outside_residual_modules": {}
+}

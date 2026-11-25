@@ -1,0 +1,55 @@
+DESCRIPTIVE. New PID (f0ea730: pole-placement gains, thrust envelope, desaturating mixer, new failure rules incl. lost_authority, gusty swinging wind keys) vs OLD records flown at 61d2722/6c6e549-era code (old PID, fixed caps, clipping mixer, old failure rules). Same validation seeds and profile definitions where names match; physics, mixer and failure rules differ, so differences are NOT controller-only effects.
+
+profile             controller           RMSE all  RMSE ok  maxdev  fail settled  reasons
+beyond_gusty        new_pid                 1.239    0.910   2.621  35/60    1/60  {'out_of_bounds': 35}
+beyond_strong       new_pid                 0.217    0.217   0.441   0/60   48/60  
+beyond_strong       old_pid                 1.622        -   3.123  60/60    0/60  {'out_of_bounds': 60}
+beyond_strong       old_pid_ppo_final       1.424    1.098   2.451  32/60    0/60  {'out_of_bounds': 32}
+gusty_top           new_pid                 0.689    0.619   1.525   6/60    2/60  {'out_of_bounds': 6}
+outside_range       new_pid                 0.085    0.085   0.176   0/60   60/60  
+outside_range       old_pid                 1.635    1.448   2.579  34/60    0/60  {'out_of_bounds': 34}
+outside_range       old_pid_ppo_final       0.236    0.236   0.426   0/60   28/60  
+stage_climbs_loops  new_pid                 0.449    0.397   1.026   5/60    5/60  {'out_of_bounds': 5}
+stage_full          new_pid                 0.614    0.533   1.322   6/60    2/60  {'out_of_bounds': 6}
+stage_short_slow    new_pid                 0.172    0.172   0.357   0/60   54/60  
+stage_turns         new_pid                 0.274    0.274   0.564   0/60   28/60  
+strong_range        new_pid                 0.147    0.147   0.297   0/60   54/60  
+strong_range        old_pid                 1.662    1.269   3.057  59/60    0/60  {'out_of_bounds': 59}
+strong_range        old_pid_ppo_final       0.632    0.591   1.101   3/60    4/60  {'out_of_bounds': 3}
+training_range      new_pid                 0.038    0.038   0.106   0/60   60/60  
+training_range      old_pid                 0.474    0.474   0.778   0/60   12/60  
+training_range      old_pid_ppo_final       0.097    0.097   0.180   0/60   60/60  
+unseen_gusts        new_pid                 0.044    0.044   0.111   0/60   60/60  
+unseen_gusts        old_pid                 0.461    0.461   0.791   0/60    8/60  
+unseen_gusts        old_pid_ppo_final       0.100    0.100   0.199   0/60   60/60  
+
+Realizations vs old PID records (same seed): {"beyond_strong": {"wind_seed": "60/60", "wind_speed": "60/60", "route_seconds": "60/60", "max_decisions": "60/60"}, "outside_range": {"wind_seed": "60/60", "wind_speed": "60/60", "route_seconds": "60/60", "max_decisions": "60/60"}, "strong_range": {"wind_seed": "60/60", "wind_speed": "60/60", "route_seconds": "60/60", "max_decisions": "60/60"}, "training_range": {"wind_seed": "60/60", "wind_speed": "60/60", "route_seconds": "60/60", "max_decisions": "60/60"}, "unseen_gusts": {"wind_seed": "60/60", "wind_speed": "60/60", "route_seconds": "60/60", "max_decisions": "60/60"}}
+
+actuators |PID - hover|                      thrust_offset                       roll_torque                      pitch_torque                        yaw_torque
+                                     p50 / p95 / p99 / max             p50 / p95 / p99 / max             p50 / p95 / p99 / max             p50 / p95 / p99 / max
+beyond_gusty              3.1692  6.5177  7.0145    7.9525  0.0670  0.2269  0.3418    0.7306  0.0674  0.2370  0.3518    0.6930  0.0364  0.1160  0.1601    0.2649
+beyond_strong             0.5658  1.1580  1.5053    2.8591  0.0139  0.0571  0.1175    0.4052  0.0145  0.0511  0.1034    0.3380  0.0105  0.0250  0.0319    0.0940
+gusty_top                 1.8220  5.8943  6.4780    7.1282  0.0579  0.1921  0.2754    0.5550  0.0546  0.1890  0.2728    0.5491  0.0288  0.0903  0.1213    0.1959
+outside_range             0.1031  0.3860  0.7326    2.8591  0.0093  0.0482  0.0940    0.4052  0.0112  0.0422  0.0829    0.3380  0.0056  0.0152  0.0209    0.0936
+stage_climbs_loops        0.9922  4.1673  5.6365    7.0464  0.0425  0.1435  0.2168    0.4130  0.0397  0.1397  0.2038    0.4466  0.0211  0.0696  0.0911    0.1348
+stage_full                1.4941  5.5361  6.2991    7.0129  0.0535  0.1803  0.2621    0.4974  0.0505  0.1775  0.2544    0.5300  0.0262  0.0854  0.1135    0.1703
+stage_short_slow          0.2787  1.2132  2.1615    3.6962  0.0174  0.0642  0.1118    0.4052  0.0174  0.0609  0.0991    0.3380  0.0097  0.0305  0.0425    0.0928
+stage_turns               0.5388  2.3407  4.3532    6.6660  0.0280  0.0943  0.1419    0.4052  0.0269  0.0915  0.1347    0.3380  0.0145  0.0466  0.0647    0.1070
+strong_range              0.2656  0.7151  1.0319    2.8591  0.0112  0.0530  0.1038    0.4052  0.0123  0.0459  0.0907    0.3380  0.0075  0.0198  0.0265    0.0938
+training_range            0.0395  0.3110  0.7282    2.8591  0.0080  0.0448  0.0896    0.4052  0.0109  0.0406  0.0808    0.3380  0.0052  0.0124  0.0183    0.0935
+unseen_gusts              0.0493  0.3196  0.7314    2.8591  0.0094  0.0460  0.0898    0.4052  0.0113  0.0417  0.0821    0.3380  0.0051  0.0120  0.0174    0.0933
+training_wind_pooled      0.6648  4.0268  5.8811    7.0464  0.0309  0.1331  0.2113    0.4974  0.0297  0.1299  0.2027    0.5300  0.0159  0.0653  0.0931    0.1703
+
+observation features on the +-10 clip (share of decisions; only features > 0 anywhere):
+profile             
+beyond_gusty        
+beyond_strong       
+gusty_top           
+outside_range       
+stage_climbs_loops  
+stage_full          
+stage_short_slow    
+stage_turns         
+strong_range        
+training_range      
+unseen_gusts        
