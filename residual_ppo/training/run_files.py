@@ -50,6 +50,17 @@ def atomic_save_model(model, path):
     os.replace(tmp, path)
 
 
+def atomic_torch_save(obj, path):
+    """torch.save to <stem>_partial<suffix>, then rename (newpid arm: the CBP state next to each model).
+    torch is imported here only, so this module stays importable without it."""
+    import torch
+
+    path = Path(path)
+    tmp = partial_path(path)
+    torch.save(obj, str(tmp))
+    os.replace(tmp, path)
+
+
 def state_path(model_path):
     """The state file stored next to a model: <stem>_state.json."""
     model_path = Path(model_path)

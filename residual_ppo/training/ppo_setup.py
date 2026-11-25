@@ -89,52 +89,91 @@ class SeedGuard(gym.Wrapper):
         return self.env.reset(seed=seed, options=options)
 
 
-ARMS = ("residual", "direct")
+ARMS = ("residual", "direct", "newpid")
 
 
 def arm_configs(arm):
-    """(experiment_config, ppo_config) modules of an arm. residual = PID + PPO residual; direct = PPO direct control."""
+    """(experiment_config, ppo_config) modules of an arm. residual = PID + PPO residual (M6, old PID); direct = PPO
+    direct control (M8); newpid = PID + PPO residual on the new PID with our limits override (M10, A12)."""
     if arm == "residual":
         from config import experiment_config, ppo_config
         return experiment_config, ppo_config
     if arm == "direct":
         from config import direct_experiment_config, direct_ppo_config
         return direct_experiment_config, direct_ppo_config
+    if arm == "newpid":
+        from config import newpid_experiment_config, newpid_ppo_config
+        return newpid_experiment_config, newpid_ppo_config
     raise ValueError(f"unknown arm {arm!r}; choose from {ARMS}")
 
 
-def make_arm_env(app, arm="residual"):
-    """The arm's env (needs SimulationApp running): PathSacEnv (residual) or direct_control DirectEnv (direct)."""
+def make_arm_env(app, arm="residual", log=print):
+    """The arm's env (needs SimulationApp running): PathSacEnv (residual, newpid) or DirectEnv (direct).
+
+    newpid: PathSacEnv as built by the team factory (PathCore checks the TEAM limits against the TEAM budget), then
+    newpid_ppo_config.apply_limits() replaces core.limits by ours and re-checks with our fraction; the record is
+    kept as env.limits_override."""
     if arm == "residual":
         import path_sac_env
         return path_sac_env.make_path_sac_env(app)
     if arm == "direct":
         from direct_control import direct_env
         return direct_env.make_direct_env(app)
+    if arm == "newpid":
+        import numpy as np
+        import path_sac_env
+        from config import newpid_ppo_config
+
+        env = path_sac_env.make_path_sac_env(app)
+        env.limits_override = newpid_ppo_config.apply_limits(env.core, log=log)
+        if not np.array_equal(env.core.limits, newpid_ppo_config.limits_array()):
+            raise RuntimeError(f"core.limits {env.core.limits} != newpid limits {newpid_ppo_config.limits_array()}")
+        return env
     raise ValueError(f"unknown arm {arm!r}; choose from {ARMS}")
 
 
-def build_training_env(app, forbidden_seeds, monitor_path=None, arm="residual"):
+def build_training_env(app, forbidden_seeds, monitor_path=None, arm="residual", log=print):
     """Arm env -> SeedGuard -> Monitor -> DummyVecEnv (no VecNormalize). Returns (env, guard, venv).
 
     monitor_path: optional per-launch Monitor CSV (SB3 appends ".monitor.csv")."""
     from stable_baselines3.common.monitor import Monitor
     from stable_baselines3.common.vec_env import DummyVecEnv
 
-    env = make_arm_env(app, arm)
+    env = make_arm_env(app, arm, log=log)
     guard = SeedGuard(env, forbidden_seeds)
     venv = DummyVecEnv([lambda: Monitor(guard, filename=None if monitor_path is None else str(monitor_path))])
     return env, guard, venv
 
 
-def build_model(venv, config=None):
-    """SB3 PPO from an arm's ppo_config module (default: the residual arm's)."""
-    from stable_baselines3 import PPO
+def build_model(venv, config=None, cbp=None):
+    """SB3 PPO from an arm's ppo_config module (default: the residual arm's).
 
+    cbp: None = plain SB3 PPO (residual, direct). CBP settings (newpid) = training/ppo_cbp.ContinualBackpropPPO with
+    the layer set attached (replacement_rate 0 = dormant-unit logging only, bit-identical to PPO)."""
     if config is None:
         from config import ppo_config as config
+    if cbp is None:
+        from stable_baselines3 import PPO
+        return PPO(config.POLICY, venv, verbose=0, **config.model_kwargs())
+    import ppo_cbp
 
-    return PPO(config.POLICY, venv, verbose=0, **config.model_kwargs())
+    model = ppo_cbp.ContinualBackpropPPO(config.POLICY, venv, verbose=0, **config.model_kwargs())
+    model.attach_layers(cbp, config.DORMANT_TAUS_DESCRIPTIVE)
+    return model
+
+
+def load_model(path, venv, cbp=None, cbp_state=None):
+    """PPO.load for a resume; with cbp, ContinualBackpropPPO.load + attach_layers + the saved CBP state."""
+    if cbp is None:
+        from stable_baselines3 import PPO
+        return PPO.load(str(path), env=venv, device="cpu")
+    import ppo_cbp
+    from config import newpid_ppo_config
+
+    model = ppo_cbp.ContinualBackpropPPO.load(str(path), env=venv, device="cpu")
+    layers = model.attach_layers(cbp, newpid_ppo_config.DORMANT_TAUS_DESCRIPTIVE)
+    layers.load_state_dict(cbp_state)
+    return model
 
 
 def make_curriculum_callback(env):

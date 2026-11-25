@@ -7,6 +7,7 @@
 #   & residual_ppo\tools\launch_ppo_run.ps1 -RunId ppo_s0_1p5m -Mode resume `
 #       -ResumeModel residual_ppo/runs/ppo_path/ppo_s0_1p5m/checkpoints/ppo_250000_steps.zip
 #   & residual_ppo\tools\launch_ppo_run.ps1 -Arm direct -RunId smoke_direct_s0_1 -Mode fresh   # M8, runs/ppo_direct/
+#   & residual_ppo\tools\launch_ppo_run.ps1 -Arm newpid -RunId ppo_newpid_s0_1p5m -Mode fresh   # M10, runs/ppo_newpid/
 #
 # Stop a run ONLY by creating runs/ppo_path/<id>/STOP. Ctrl+C or closing the window kills it (nothing saved);
 # recovery is then a resume from the last checkpoint. Success = the console log ends with "RESULT: DONE" and
@@ -17,10 +18,10 @@ param(
     [string]$ResumeModel = "",
     [string[]]$ExtraArgs = @(),
     [string]$IsaacPython = $env:ISAAC_PYTHON,
-    [ValidateSet("residual", "direct")][string]$Arm = "residual"
+    [ValidateSet("residual", "direct", "newpid")][string]$Arm = "residual"
 )
 $ErrorActionPreference = "Stop"
-$workflow = @{ residual = "ppo_path"; direct = "ppo_direct" }[$Arm]
+$workflow = @{ residual = "ppo_path"; direct = "ppo_direct"; newpid = "ppo_newpid" }[$Arm]
 
 $repo = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 if (-not $IsaacPython) { throw "Isaac python.bat not given: pass -IsaacPython or set `$env:ISAAC_PYTHON" }

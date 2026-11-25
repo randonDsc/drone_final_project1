@@ -7,6 +7,10 @@
 Prints one line per check (PASS / FAIL) and `RESULT: PASS` or `RESULT: FAIL`; writes nothing.
 --arm direct (M8): the same checks on runs/ppo_direct/<id>/, except that the pid_ppo adapter must REFUSE every
 direct model (its contract carries the direct action mapping), instead of accepting it.
+--arm newpid (M10): runs/ppo_newpid/<id>/; the pid_ppo adapter must REFUSE every model (its policy contract carries
+our residual limits and rotor fraction), and every model needs its <stem>_cbp.pt whose settings / rollouts /
+optimizer steps match the run; the limits override, its budget check and the CBP columns are checked too. The CBP
+state is read with torch.load(weights_only=True) (tensors and plain values only).
 """
 import argparse
 import csv
@@ -115,10 +119,30 @@ def main(argv=None):
             refused.append(f"{m.name}: {exc}")
     if args.arm == "residual":
         check(f"adapter check_ppo_contract accepts all {len(models)} models", not refused, "; ".join(refused))
-    else:   # a direct model must never be flown as a residual (pid_ppo) controller
-        check(f"pid_ppo adapter check_ppo_contract REFUSES all {len(models)} direct models", not accepted and models,
-              "accepted: " + ", ".join(accepted) if accepted else f"{len(refused)} refused")
-        check("run_meta arm == direct", meta.get("arm") == "direct", f"arm {meta.get('arm')}")
+    else:   # a direct / newpid model must never be flown by the frozen (old-limits) pid_ppo adapter
+        check(f"pid_ppo adapter check_ppo_contract REFUSES all {len(models)} {args.arm} models",
+              not accepted and models, "accepted: " + ", ".join(accepted) if accepted else f"{len(refused)} refused")
+        check(f"run_meta arm == {args.arm}", meta.get("arm") == args.arm, f"arm {meta.get('arm')}")
+    if args.arm == "newpid":
+        import torch
+
+        pol = expected_contract["policy"]
+        check("contract policy: our residual limits + rotor fraction",
+              pol["residual_limits"] == ppo_config.RESIDUAL_LIMITS
+              and pol["rotor_correction_fraction"] == ppo_config.ROTOR_CORRECTION_FRACTION,
+              f"{pol['residual_limits']}, fraction {pol['rotor_correction_fraction']}")
+        for m in models:
+            sp = ec.cbp_state_path(m)
+            if not sp.is_file():
+                check(f"CBP state {sp.name}", False, "missing")
+                continue
+            cs = torch.load(str(sp), weights_only=True)
+            st = json.loads(rf.state_path(m).read_text(encoding="utf-8"))["counters"]
+            check(f"CBP state {sp.name}", cs["settings"] == settings["cbp"] and cs["rollouts"] == st["rollouts"]
+                  and cs["optimizer_steps"] == st["gradient_steps"],
+                  f"settings {cs['settings']}, rollouts {cs['rollouts']} (state {st['rollouts']}), optimizer steps "
+                  f"{cs['optimizer_steps']} (state {st['gradient_steps']}), replaced "
+                  f"{sum(v['replaced'] for v in cs['layers'].values())}")
 
     # per-launch CSVs and lineage sums
     log = run / ec.LOG_DIR
@@ -166,6 +190,16 @@ def main(argv=None):
               and all(g <= full for g in gs),
               f"rollouts.csv {len(rows)} rows ({takes[i]} in the lineage), progress.csv {len(prog)} rows, monitor "
               f"{mon.is_file()}, grad steps per rollout {sorted(set(gs))} (<= {full})")
+        if args.arm == "newpid":
+            lo = L.get("residual_limits_override") or {}
+            check(f"launch {L['launch']} limits override + budget", lo.get("ok") is True
+                  and lo.get("limits") == [float(v) for v in ppo_config.limits_array()]
+                  and lo.get("fraction") == ppo_config.ROTOR_CORRECTION_FRACTION,
+                  f"limits {lo.get('limits')}, worst {lo.get('worst_N')} N <= budget {lo.get('budget_N')} N, "
+                  f"fraction {lo.get('fraction')}")
+            bad = [r["rollout"] for r in rows if r.get("cbp_updates") != r["gradient_steps"]]
+            check(f"launch {L['launch']} CBP columns: cbp_updates == gradient_steps in every row", not bad,
+                  f"mismatch in rollouts {bad[:5]}" if bad else f"{len(rows)} rows")
         check(f"launch {L['launch']} meta", started_ok and L.get("end_state") is not None
               and L.get("torch_origin_clean_at_end") is True,
               f"end {L.get('end_state')} ({L.get('end_reason')}), torch {L.get('versions', {}).get('torch')}, "

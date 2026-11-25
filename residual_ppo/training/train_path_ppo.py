@@ -10,6 +10,10 @@ Run with Isaac's python.bat, in its own PowerShell window for long runs (README 
 Run ids (D1): ppo_s0_1p5m (main) or smoke_ppo_s0_<n> (smoke override: 10,240 decisions, checkpoints every 4,096).
 --arm direct (M8) trains PPO direct control instead (direct_control/direct_env.py, config/direct_*_config.py) with
 the same script and rules; run ids ppo_direct_s0_1p5m or smoke_direct_s0_<n>, folder runs/ppo_direct/<id>/.
+--arm newpid (M10, prespec A12) trains the residual on the new PID with our limits override (config/newpid_*_config.py),
+512x512, with Continual Backprop decided by the run id: ppo_newpid_s0_1p5m / smoke_newpid_s0_<n> (CBP off, dormant
+logging only) or ppo_newpid_cbp_s0_1p5m / smoke_newpid_cbp_s0_<n> (CBP 1e-3); folder runs/ppo_newpid/<id>/. Every
+saved model then has a <stem>_cbp.pt next to it (CBP state, needed to resume) and the rollouts CSV gets cbp columns.
 Stop a run ONLY by creating runs/ppo_path/<id>/STOP (D5): it saves interrupted_model.zip and ends cleanly.
 Ctrl+C or closing the window KILLS the process at once and saves nothing (M5 S1b); so does a power loss. Recovery
 is then: resume from the last checkpoint (M5b S7). The next launch records the dead launch as "killed".
@@ -159,6 +163,8 @@ def pre_isaac(args):
         if info["num_timesteps"] != state["counters"]["collected"]:
             refuse(f"num_timesteps in the zip ({info['num_timesteps']}) != state file "
                    f"({state['counters']['collected']})")
+        if settings.get("cbp") is not None and not ec.cbp_state_path(src).is_file():
+            refuse(f"no CBP state {ec.cbp_state_path(src).name} next to the model (newpid arm)")
         for folder in {src.parent, run_dir}:
             cpath = folder / ec.CONTRACT_FILE
             if not cpath.is_file():
@@ -273,6 +279,9 @@ class RunFiles:
 
         counters["collected"] = int(model.num_timesteps)
         rf.atomic_save_model(model, path)
+        layer_set = getattr(model, "layer_set", None)
+        if layer_set is not None:   # newpid arm: CBP state (utility, age, pending, replaced) is not in the zip
+            rf.atomic_torch_save(layer_set.state_dict(), self.ec.cbp_state_path(path))
         n = int(model.num_timesteps)
         rf.atomic_write_json(rf.state_path(path), {
             "kind": kind, "model": rel(path), "num_timesteps": n, "counters": dict(counters),
@@ -285,7 +294,18 @@ class RunFiles:
 
 # ==================== training ====================
 
-def make_callback(ctx, files, env, grad, say_fn):
+def cbp_stats(layer_set):
+    """Per-layer statistics written to the rollouts CSV for the newpid arm (silent share = tau 0, pre-registered)."""
+    return ["silent_share", *(f"dormant_share_{t:g}" for t in layer_set.taus), "replaced_now", "replaced_total"]
+
+
+def cbp_columns(layer_set):
+    if layer_set is None:
+        return []
+    return ["cbp_updates"] + [f"{layer.name}_{stat}" for layer in layer_set.layers for stat in cbp_stats(layer_set)]
+
+
+def make_callback(ctx, files, env, grad, say_fn, layer_set=None):
     from stable_baselines3.common.callbacks import BaseCallback
 
     import torch
@@ -296,6 +316,7 @@ def make_callback(ctx, files, env, grad, say_fn):
     full_update = ppo_config.minibatches_per_rollout()
     counters, stage_stats = ctx["counters"], ctx["stage_stats"]
     csv_path = files.log_dir / f"rollouts_{files.stamp}.csv"
+    columns = ROLLOUT_COLUMNS + cbp_columns(layer_set)
 
     class TrainingCallback(BaseCallback):
         """Curriculum, team PathCallback metrics, per-rollout stats + rollouts CSV, NaN guard, heartbeat,
@@ -308,7 +329,7 @@ def make_callback(ctx, files, env, grad, say_fn):
             self.injected = False
             self.rollout_in_launch = 0
             self.csv_file = open(csv_path, "w", newline="", encoding="utf-8")
-            self.csv = csv.DictWriter(self.csv_file, fieldnames=ROLLOUT_COLUMNS)
+            self.csv = csv.DictWriter(self.csv_file, fieldnames=columns)
             self.csv.writeheader()
             self._reset_rollout()
 
@@ -415,6 +436,17 @@ def make_callback(ctx, files, env, grad, say_fn):
             counters["early_stops"] += int(row["early_stop"])
             counters["rollouts"] += 1
             rf.add_rollout(stage_stats, row["stage"], row["std_mean"], row["early_stop"], gs)
+            cbp_note = ""
+            if layer_set is not None:   # newpid arm: CBP / dormant-unit statistics of this update
+                last = layer_set.last
+                if last.get("updates") != gs:
+                    raise RuntimeError(f"CBP counted {last.get('updates')} optimizer steps, the run {gs}")
+                row["cbp_updates"] = last["updates"]
+                for layer in layer_set.layers:
+                    for stat in cbp_stats(layer_set):
+                        row[f"{layer.name}_{stat}"] = last[layer.name][stat]
+                cbp_note = (", silent " + "/".join(f"{last[l.name]['silent_share']:.3f}" for l in layer_set.layers)
+                            + f", replaced {sum(last[l.name]['replaced_now'] for l in layer_set.layers)}")
             self.csv.writerow(row)
             self.csv_file.flush()
             checked = [row[k] for k in ("approx_kl", "value_loss", "policy_gradient_loss", "entropy_loss", "loss",
@@ -425,7 +457,7 @@ def make_callback(ctx, files, env, grad, say_fn):
                    f"{row['collect_s']:.1f} s, update {row['update_s']:.2f} s, {gs} grad steps"
                    f"{' (EARLY STOP)' if row['early_stop'] else ''}, kl {row['approx_kl']:.4f}, vloss "
                    f"{row['value_loss']:.4g}, std {row['std_mean']:.4f}, clip {row['action_clip_component']:.2%}, "
-                   f"episodes {row['episodes']} ({row['failures']} failed)")
+                   f"episodes {row['episodes']} ({row['failures']} failed){cbp_note}")
             if not finite:
                 raise NonFiniteError(f"non-finite parameter or train/* value after the update at "
                                      f"{row['num_timesteps']:,} decisions: {dict(zip(['approx_kl', 'value_loss', 'pg_loss', 'entropy_loss', 'loss', 'std'], checked))}")
@@ -453,11 +485,17 @@ def train(ctx, app, files):
     t_env0 = time.perf_counter()
     env, guard, venv = ppo_setup.build_training_env(app, ctx["forbidden"],
                                                     monitor_path=files.log_dir / f"monitor_{files.stamp}",
-                                                    arm=ctx["args"].arm)
+                                                    arm=ctx["args"].arm, log=say)
+    cbp = settings.get("cbp")   # newpid arm only (None = plain SB3 PPO)
     if ctx["source"] is None:
-        model = ppo_setup.build_model(venv, ctx["ppo_config"])
+        model = ppo_setup.build_model(venv, ctx["ppo_config"], cbp=cbp)
     else:
-        model = PPO.load(str(ctx["source"]), env=venv, device="cpu")
+        if cbp is None:
+            model = PPO.load(str(ctx["source"]), env=venv, device="cpu")
+        else:
+            import torch
+            cbp_state = torch.load(str(ec.cbp_state_path(ctx["source"])), weights_only=True)
+            model = ppo_setup.load_model(ctx["source"], venv, cbp=cbp, cbp_state=cbp_state)
         model.set_random_seed(ctx["reseed"])   # D3 (team SAC rule): the next reset uses this seed
         if int(model._n_updates) != int(ctx["state"]["counters"]["sb3_n_updates"]):
             raise RuntimeError(f"loaded _n_updates {model._n_updates} != state {ctx['state']['counters']}")
@@ -468,11 +506,30 @@ def train(ctx, app, files):
     files.update_launch(versions=ppo_setup.versions(), torch_origins=origins, model_device=str(model.device),
                         total_mass_kg=float(env.sim.total_mass), hesai=rc.hesai_report(env.sim),
                         env_build_s=time.perf_counter() - t_env0, loaded_num_timesteps=int(model.num_timesteps))
+    layer_set = getattr(model, "layer_set", None)
+    if ctx["args"].arm == "newpid":
+        import numpy as np_
+        limits = ctx["ppo_config"].limits_array()
+        if not np_.array_equal(env.core.limits, limits):
+            raise RuntimeError(f"core.limits {env.core.limits} != newpid limits {limits}")
+        if layer_set is None or layer_set.settings != cbp:
+            raise RuntimeError(f"CBP layer set missing or settings differ: {None if layer_set is None else layer_set.settings} vs {cbp}")
+        files.update_launch(residual_limits_override=env.limits_override,
+                            parameter_counts=ppo_setup.parameter_counts(model),
+                            cbp={"settings": dict(layer_set.settings), "taus": list(layer_set.taus),
+                                 "layers": [{"name": l.name, "units": int(l.incoming.out_features)}
+                                            for l in layer_set.layers],
+                                 "optimizer_steps_at_start": layer_set.optimizer_steps,
+                                 "rollouts_at_start": layer_set.rollouts})
+        say(f"newpid arm: core.limits {env.core.limits.tolist()} (worst rotor "
+            f"{env.limits_override['worst_N']:.4f} N <= budget {env.limits_override['budget_N']:.4f} N); net "
+            f"{ctx['ppo_config'].NET_ARCH}, {ppo_setup.parameter_counts(model)['total']:,} parameters; CBP "
+            f"{layer_set.settings} on {[l.name for l in layer_set.layers]}")
     if origins["outside_package_dir"] or origins["modules_from_ml_archive_pip_prebundle"]:
         raise RuntimeError(f"torch origin check failed: {origins}")
     model.set_logger(Logger(folder=str(files.log_dir),
                             output_formats=[make_output_format("csv", str(files.log_dir), f"_{files.stamp}")]))
-    callback = make_callback(ctx, files, env, grad, say)
+    callback = make_callback(ctx, files, env, grad, say, layer_set=layer_set)
     files.write_status("running", counters, model.num_timesteps)
     target = settings["total_decisions"]
     say(f"training from {model.num_timesteps:,} to >= {target:,} decisions (launch {files.launch}); "
