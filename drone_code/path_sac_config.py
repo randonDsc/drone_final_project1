@@ -154,9 +154,22 @@ TRAIN_RUNS = {
             "yaw_torque": 0.05,        # [N m]
         },
     },
+
+    # flight1 fine-tuned on light wind: curriculum "light", the original flight1's
+    # 0-7 m/s speeds with the current gusts and swinging direction. Starts from
+    # flight1's final model and replay buffer at 1.5M steps, so it goes straight
+    # into the light "full" stage (2-7 m/s, 10% calm); the earlier stages are
+    # skipped. The buffer's strong-wind transitions are replaced as it fills.
+    # Set up 2026-11-24.
+    "flight1_light": {
+        "mode": "finetune",
+        "resume_model": "runs/flight_sac/flight1/final_model.zip",
+        "curriculum": "light",
+        "total_timesteps": 2_000_000,
+    },
 }
 
-TRAIN_RUN = "flight1_entfloor_dist_rp_cbp_plan"
+TRAIN_RUN = "flight1_light"
 
 # To continue TRAIN_RUN after a stop: "latest" picks the newest of its
 # interrupted_*, crashed_*, final_*, and checkpoints that still has a replay
@@ -184,7 +197,7 @@ TRAIN_COMMON = {
 
 # eval_path_sac.py
 PATH_EVAL = {
-    "run_name": "flight6_cbp",
+    "run_name": "flight1_light",
 
     # Model .zip, or None for the run's final_model.zip.
     "model": None,
@@ -209,12 +222,13 @@ PATH_NAV = {
     # missing or incompatible; it never quietly flies PID only. "pid" ignores
     # run_name and model (use None). model: a .zip, or None for the run's
     # final_model.zip. A single value instead of a list is one approach.
-    "mode": ["pid", "pid_sac", "pid_sac"],
-    "run_name": [None, "flight1", "flight6_cbp"],
-    "model": [None, None, None],
+    "mode": ["pid", "pid_sac", "pid_sac", "pid_sac", "pid_sac", "pid_sac"],
+    "run_name": [None, "flight1", "flight6_cbp", "flight1_entfloor_dist_rp",
+                 "flight1_entfloor_dist_rp_cbp_plan", "flight1_light"],
+    "model": [None, None, None, None, None, None],
 
     # A name from EVAL_WIND_PROFILES or NAV_WIND_PROFILES.
-    "wind_profile": "old_7",
+    "wind_profile": "gusty_20",
     "seed": 8,
 
     # True skips the takeoff: start where the launch ends, hovering on the
@@ -695,6 +709,32 @@ PLANNED_STAGES = (
     }, PLANNED_WIND),
 )
 
+# ---------- Light wind (added 2026-11-24) ----------
+
+# Every model trained on STAGES flies light wind worse than PID only (about 2x the
+# RMSE below 10 m/s), since training starts at 10 m/s. LIGHT_STAGES are STAGES
+# with each stage's mean wind speed and calm share put back to the original
+# flight1 curriculum's (old PID, before 2026-11-19; values from git history).
+# Everything else is the current one: routes, speed-scaled gusts
+# (turbulence_intensity) and the swinging direction. At 2-7 m/s, 15-25% gusts give
+# about 0.3-1.75 m/s std, close to the old fixed 0.5-1.0 m/s.
+# (calm share, mean wind speed [m/s]) per stage, in STAGES order.
+OLD_WIND_SPEEDS = (
+    (0.5, (0.0, 2.0)),      # short_slow
+    (0.2, (0.0, 4.0)),      # turns
+    (0.1, (1.0, 6.0)),      # climbs_loops
+    (0.1, (2.0, 7.0)),      # full
+)
+
+LIGHT_STAGES = tuple(
+    dict(stage, wind={
+        **stage["wind"],
+        "no_wind_probability": calm,
+        "mean_speed_range": speeds,
+    })
+    for stage, (calm, speeds) in zip(STAGES, OLD_WIND_SPEEDS)
+)
+
 # Named in TRAIN_RUNS. Saved contracts store the stages in full, so changing one
 # here makes resuming a run trained on it refuse; add a new curriculum instead.
 CURRICULA = {
@@ -703,6 +743,9 @@ CURRICULA = {
 
     # base, with planned routes from turns on (15%, 25%, 30%).
     "base_planned": PLANNED_STAGES,
+
+    # base in light wind: see LIGHT_STAGES.
+    "light": LIGHT_STAGES,
 }
 
 # ---------- SAC ----------
@@ -896,6 +939,18 @@ NAV_WIND_PROFILES = {
         "swing_degrees_range": (20.0, 20.0),
         "swing_timescale_range": (1.5, 1.5),
     },
+    # Exactly 20 m/s, otherwise the `full` stage's wind (as gusty_top): gusts
+    # 15-25% of the wind speed (3-5 m/s std), swinging 10-25 degrees every
+    # 0.3-0.8 s.
+    "gusty_20": {
+        "no_wind_probability": 0.0,
+        "mean_speed_range": (20.0, 20.0),
+        "gust_scale_range": (0.0, 0.0),
+        "direction_rate_range": (0.0, 0.0),
+        "turbulence_intensity_range": (0.15, 0.25),
+        "swing_degrees_range": (10.0, 25.0),
+        "swing_timescale_range": (0.3, 0.8),
+    },
     # The old (pre-curriculum) wind at its top speed: exactly 7 m/s mean, normal
     # gusts, direction turning slowly (training_range's style).
     "old_7": {
@@ -938,7 +993,7 @@ NAVIGATION_SCENES = {
     },
 }
 
-NAVIGATION_SCENE = "forest"
+NAVIGATION_SCENE = "original"
 
 NAVIGATION = {
     **NAVIGATION_SCENES[NAVIGATION_SCENE],
