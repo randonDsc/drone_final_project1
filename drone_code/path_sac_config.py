@@ -95,6 +95,19 @@ TRAIN_RUNS["colin_sac_new_pid_v1"] = {
     "seed": 730000, "checkpoint_interval": 10_000,
     "net_arch": {"pi": [256, 256], "qf": [256, 256]},
 }
+# Matched fresh runs: change only the automatic entropy target.
+# -2 requests higher differential entropy than the four-action default -4.
+# This is an exploration hypothesis, not a guarantee of better tracking.
+for name, overrides in {
+    "colin_sac_entropy_control": {},
+    "colin_sac_entropy_target2": {"target_entropy": -2.0},
+}.items():
+    TRAIN_RUNS[name] = {
+        **TRAIN_RUNS["colin_sac_new_pid_v1"],
+        "seed": 730001,
+        "sac_overrides": overrides,
+    }
+
 TRAIN_RUN = "colin_sac_new_pid_v1"
 
 # To continue TRAIN_RUN after a stop: "latest" picks the newest of its
@@ -776,6 +789,13 @@ def sac_settings():
     """SAC with the active run's net_arch."""
     entry = TRAIN_RUNS[train_run()]
     settings = dict(SAC)
+    overrides = entry.get("sac_overrides", {})
+    allowed = {"target_entropy", "ent_coef", "learning_rate", "batch_size",
+               "learning_starts", "train_freq", "gradient_steps", "tau", "gamma"}
+    unknown = set(overrides) - allowed
+    if unknown:
+        raise ValueError(f"Unsupported SAC overrides: {sorted(unknown)}")
+    settings.update(overrides)
 
     if "net_arch" in entry:
         settings["policy_kwargs"] = {"net_arch": entry["net_arch"]}

@@ -177,6 +177,11 @@ def main():
                     )
 
             if self.num_timesteps % run["checkpoint_interval"] == 0:
+                # Sample policy entropy on replay states, preserving training RNGs.
+                # Differential entropy is in normalized action coordinates and
+                # may be negative. This is an estimate, not an evaluation score.
+                from sac_diagnostics import record_policy_diagnostics
+                record_policy_diagnostics(self.model, self.logger)
                 self.save_checkpoint()
 
             if (run_dir / "STOP_TRAINING").exists():

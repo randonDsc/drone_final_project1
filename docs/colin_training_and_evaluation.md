@@ -234,3 +234,57 @@ for video. CSVs retain actual/target XYZ for quantitative comparisons.
 These event tests still use the moderate legacy wind steps. Evaluate the new
 10–22 m/s swinging-wind profiles separately before claiming training-range
 robustness, and distinguish wind speed changes from commanded flight speed.
+
+## Controlled SAC entropy experiment (November 30)
+
+Similar training-error curves do not establish incorrect SAC. Wind and route
+curricula change together; compare checkpoints on fixed conditions. Alpha weights
+entropy in the objective and is not entropy itself. It need not decrease
+monotonically. The completed Colin run's logged alpha fell to about 0.000278 and
+later reached about 0.004744; this alone does not establish exploration collapse.
+
+Two isolated fresh presets retain PID, observations, rewards, wind curriculum,
+network, and seed 730001. `colin_sac_entropy_control` uses target entropy -4;
+`colin_sac_entropy_target2` changes only that target to -2, requesting higher
+normalized-action differential entropy. Neither uses CBP or an entropy floor.
+Existing default presets and checkpoints are unchanged.
+
+Start with learning-enabled 5,500-step pilots, sequentially:
+
+```powershell
+& C:\isaacsim\python.bat -u -B drone_code/train_path_sac.py --train-run colin_sac_entropy_control --steps 5500
+& C:\isaacsim\python.bat -u -B drone_code/train_path_sac.py --train-run colin_sac_entropy_target2 --steps 5500
+```
+
+After checking both pilots, use each command with `--resume --steps 100000` for
+an equal-budget initial screen. This only covers the first curriculum stage.
+Continue both to the same later milestones to assess harder conditions; do not
+compare a 100k candidate against a 1.5M control as evidence of a tuning effect.
+Independent training seeds are required before generalizing a promising result.
+
+At checkpoint intervals, training now logs sampled replay-state policy entropy,
+target entropy, their difference, pre-squash Gaussian standard deviation and the
+fraction of sampled normalized actions near their bounds. NumPy/Torch RNG state
+is restored after probing. Entropy can be negative for continuous distributions;
+action-boundary fraction differs from physical motor saturation. These fields
+appear at the next normal SB3 logger flush. No historical entropy values can be
+reconstructed from alpha alone.
+
+Plot a run without starting the simulator (choose an unused output directory):
+
+```powershell
+& C:\isaacsim\python.bat -B drone_code/plot_sac_diagnostics.py runs/flight_sac/colin_sac_new_pid_v1 --output runs/diagnostics/colin_new_plot
+```
+
+A completed historical audit is in `runs/diagnostics/colin_entropy_audit_20261130`.
+The plotter stitches resumed CSV logs, removing superseded tails, and marks
+observed stage changes. Training position error is not fixed-task evaluation RMSE.
+
+At matched budgets, compare both models using `run_evaluation_suite.py` with two
+`--model NAME=PATH` arguments. Evaluate deterministic tracking, failures and
+recovery on matched seeds. The existing suite covers moderate wind events only;
+stronger curriculum-range evaluation is still needed. Do not tune toward a desired
+curve shape or claim improvement before these evaluations.
+
+References: https://spinningup.openai.com/en/latest/algorithms/sac.html and
+https://stable-baselines3.readthedocs.io/en/master/modules/sac.html.
