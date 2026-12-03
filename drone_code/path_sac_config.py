@@ -195,24 +195,8 @@ TRAIN_COMMON = {
     "gui": False,
 }
 
-# eval_path_sac.py
-PATH_EVAL = {
-    "run_name": "flight1_light",
-
-    # Model .zip, or None for the run's final_model.zip.
-    "model": None,
-
-    # True: fly PID only, with no model.
-    "pid_only": False,
-
-    # Use only the first N of EVAL_SEEDS, or None for all.
-    "episodes": None,
-
-    # False skips the Dijkstra route, which loads a different scene.
-    "include_dijkstra": True,
-
-    "gui": False,
-}
+# Evaluation settings (model, run, seeds, winds) are in
+# Evaluation_Nate_New/nate_eval_settings.py.
 
 # navigate_path_sac.py
 PATH_NAV = {
@@ -897,7 +881,7 @@ EVAL_WIND_PROFILES = {
     },
 }
 
-# Wind profiles for navigate_path_sac.py only. eval_path_sac.py does not loop over
+# Wind profiles for navigate_path_sac.py only. The evaluation does not loop over
 # these, so adding one here does not change the evaluation set.
 NAV_WIND_PROFILES = {
     # Exactly 4 m/s mean wind, direction fixed for the flight, normal gusts on top.
@@ -1248,21 +1232,6 @@ def latest_model(run_dir):
         return newest.relative_to(root).as_posix()
     except ValueError:
         return newest.as_posix()
-
-
-def eval_settings():
-    settings = dict(PATH_EVAL)
-    variant = sweep_variant()
-
-    if variant is not None:
-        settings.update(
-            model=None,
-            pid_only=False,
-            include_dijkstra=False,
-            run_name=f"{PATH_SWEEP['base_run_name']}_{variant}",
-        )
-
-    return settings
 
 
 def reward_settings():

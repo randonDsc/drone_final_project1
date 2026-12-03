@@ -15,8 +15,8 @@ The scripts take no arguments. Edit `path_sac_config.py`, then run from
     # Train TRAIN_RUN, one of TRAIN_RUNS; RESUME continues it.
     /c/isaacsim/python.bat drone_code/train_path_sac.py
 
-    # Compare PID-only with PID + SAC, from PATH_EVAL.
-    /c/isaacsim/python.bat drone_code/eval_path_sac.py
+    # Compare PID-only with PID + SAC, from Evaluation_Nate_New/nate_eval_settings.py.
+    /c/isaacsim/python.bat Evaluation_Nate_New/eval_path_sac.py
 
     # Fly the Dijkstra route, from PATH_NAV.
     /c/isaacsim/python.bat drone_code/navigate_path_sac.py
@@ -32,7 +32,7 @@ The scripts take no arguments. Edit `path_sac_config.py`, then run from
 | Train or reproduce a model | `TRAIN_RUN` = its name in `TRAIN_RUNS`, `RESUME = None` |
 | Resume after a stop | `RESUME = "latest"`, or a model path |
 | A new kind of run | Add an entry to `TRAIN_RUNS` (mode, curriculum, steps, optionally `net_arch` and `continual_backprop`) |
-| Baseline with no model | `PATH_EVAL`: `pid_only = True` |
+| Baseline with no model | `Evaluation_Nate_New/nate_eval_settings.EVAL`: `pid_only = True` |
 | PID-only or SAC navigation | `PATH_NAV`: `mode = "pid"` or `"pid_sac"` |
 
 No new packages are needed: stable-baselines3, gymnasium, and NumPy are already used.
@@ -362,7 +362,7 @@ error. Eval's Dijkstra part uses the same `fly_route`.
 ## Limits and tuning
 
 - **Untested.** Nothing has been run, so bugs are likely on first launch. Start with a
-  PID-only `eval_path_sac.py` and `navigate_path_sac.py` before training.
+  PID-only `Evaluation_Nate_New/eval_path_sac.py` and `navigate_path_sac.py` before training.
 - **Reference speeds** assume PID can track them. If PID-only fails the `full` stage badly,
   lower its speed and wind before training.
 - **Reward balance is a guess.** If `residual_norm` stays near zero or costs are dominated

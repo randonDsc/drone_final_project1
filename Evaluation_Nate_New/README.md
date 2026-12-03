@@ -18,6 +18,42 @@ The evaluation focuses on five research questions:
 
 All evaluation scripts are maintained separately from the original drone implementation.
 
+This is the team's main evaluation. It replaced `drone_code/eval_path_sac.py` and
+`drone_code/eval_path_tdmpc.py`: experiment 01 below is that full evaluation.
+
+## How to Evaluate a Model
+
+Everything is driven by one file, `nate_eval_settings.py`:
+
+1. **Choose the model.** Edit `EVAL`: `name` (folder prefix), `title` (figure titles),
+   `algorithm` (`"sac"` or `"tdmpc"`), `run_name` (its `TRAIN_RUNS` entry, which sets the
+   model's observation and residual limits) and `model` (a file, or `None` for the run's
+   final model). `EXAMPLES` has ready entries for cbp_plan and a TD-MPC2 run.
+2. **Fly the experiments**, from the project root with Isaac Sim's Python:
+
+   ```powershell
+   & C:\isaacsim\python.bat Evaluation_Nate_New\eval_path_sac.py             # 01 full evaluation
+   & C:\isaacsim\python.bat Evaluation_Nate_New\eval_timeseries.py           # 02
+   $env:NATE_GUST_SPEED = "2.0"; & C:\isaacsim\python.bat Evaluation_Nate_New\eval_gust_recovery.py
+   $env:NATE_GUST_SPEED = "0";   & C:\isaacsim\python.bat Evaluation_Nate_New\eval_gust_recovery.py   # 03 control
+   & C:\isaacsim\python.bat Evaluation_Nate_New\eval_sharp_turn_recovery.py  # 04
+   foreach ($d in "headwind", "tailwind", "crosswind") {
+       $env:NATE_WIND_DIRECTION = $d; & C:\isaacsim\python.bat Evaluation_Nate_New\eval_wind_direction.py   # 05
+   }
+   $env:NATE_WIND_DIRECTION = "crosswind"
+   & C:\isaacsim\python.bat Evaluation_Nate_New\eval_sac_correction.py       # 06
+   ```
+
+3. **Make the figures and metrics** with plain Python: `plot_new_sac_comparison.py`,
+   `plot_timeseries.py`, `analyze_gust_recovery.py`, `analyze_sharp_turn_recovery.py`,
+   `analyze_wind_direction.py`, `analyze_sac_correction.py`.
+
+Results go to `data/<name>_comparison/`, `data/<name>_old_wind/`, `data/<name>_new_wind/`
+and `figures/<name>_*/`, so each model keeps its own folders. An experiment never
+overwrites results: delete its folder to run it again. Experiments 02-06 fly the two
+profiles in `WINDS`; experiment 01 flies every profile. `nate_common.py` holds what the
+eval scripts share (model loading, environment, folders).
+
 ## 2. Model and Experimental Configuration
 
 ### SAC Model
@@ -93,6 +129,7 @@ Evaluation_Nate_New/
 ├── handoff_alan_v1/
 │
 ├── nate_eval_settings.py
+├── nate_common.py
 ├── eval_path_sac.py
 ├── eval_timeseries.py
 ├── eval_gust_recovery.py
@@ -137,16 +174,17 @@ Smoke-test results are excluded from the 560 formal flight count.
 
 ### 01_overall_performance
 
-Evaluates six open-scene flight scenarios:
+The full evaluation of one model (`eval_path_sac.py`): six open-scene flight scenarios
+(hover, straight, turns, altitude, circle, figure eight) and the Dijkstra route in the
+warehouse, each in every wind profile of `path_sac_config.EVAL_WIND_PROFILES` (8), on ten
+seeds: 560 flights per controller. Results go to
+`data/<name>_comparison/01_overall_performance/full_v1/`.
 
-- Hover
-- Straight
-- Turns
-- Altitude
-- Circle
-- Figure Eight
-
-Each wind condition contains 120 formal flights, using six scenarios, two controllers, and ten seeds.
+New SAC Flight1's results here are the earlier, smaller version: the six open-scene
+scenarios in Old Wind and New Wind only (120 flights per wind condition), in
+`data/new_sac_flight1_old_wind/` and `data/new_sac_flight1_new_wind/`
+`.../01_overall_performance/official_10seeds_v1/`. `plot_new_sac_comparison.py` reads
+`full_v1` when it exists and these folders otherwise.
 
 Important files:
 
@@ -266,7 +304,7 @@ Important analysis files include:
 
 | Script | Purpose |
 |---|---|
-| eval_path_sac.py | Evaluates overall flight performance across scenarios |
+| eval_path_sac.py | The full evaluation: every scenario, wind profile and the Dijkstra route |
 | eval_timeseries.py | Records position error and residual action over time |
 | eval_gust_recovery.py | Runs matched gust and no-added-gust experiments |
 | eval_sharp_turn_recovery.py | Records tracking performance around sharp turns |
@@ -298,7 +336,8 @@ Important analysis files include:
 
 | Script | Purpose |
 |---|---|
-| nate_eval_settings.py | The evaluation settings (model path, run name, 10 seeds, no Dijkstra route), applied on top of main's `drone_code/path_sac_config.py`. Everything else (PID, residual limits, wind profiles, seeds) comes from main |
+| nate_eval_settings.py | What is evaluated: the model (`EVAL`) and the two winds of experiments 02-06 (`WINDS`). Everything else (PID, residual limits, wind profiles, seeds) comes from main's `drone_code/path_sac_config.py` |
+| nate_common.py | Shared by the eval scripts: loads and checks the model, builds the environment with the run's observation and limits, and names the output folders |
 
 ## 7. Evaluation Metrics
 
@@ -470,7 +509,7 @@ python Evaluation_Nate_New/analyze_wind_direction.py
 
 Existing results are already included in the data and figures directories. Running the simulation is not necessary to inspect the completed experiments.
 
-Before reproducing an experiment, inspect its configuration and output paths. Use a new output directory to avoid overwriting existing results. Some scripts contain fixed experimental settings and output paths and may require adjustment for a new run.
+To evaluate another model, follow "How to Evaluate a Model" above: only `nate_eval_settings.py` changes. Existing results are never overwritten.
 
 ## 11. Statistical Analysis Handoff
 

@@ -4,6 +4,15 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
+import nate_eval_settings as settings
+
+
+# The model and winds of nate_eval_settings.EVAL.
+NAME = settings.EVAL["name"]
+TITLE = settings.EVAL["title"]
+RL = settings.controller_name()
+LABEL = settings.controller_label()
+
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
@@ -17,14 +26,11 @@ DT = 0.1
 
 GRID = np.arange(-20, 51) / 10
 
-WINDS = {
-    "old_wind": "Old Wind (2-7 m/s)",
-    "new_wind": "New Wind (18-22 m/s)",
-}
+WINDS = settings.wind_labels()
 
 MODES = {
     "pid_only": ("PID-only", "tab:blue"),
-    "pid_sac": ("PID+SAC", "tab:orange"),
+    RL: (LABEL, "tab:orange"),
 }
 
 
@@ -32,13 +38,13 @@ def load_flight(wind, mode, seed):
 
     folder = (
         DATA_DIR
-        / f"new_sac_flight1_{wind}"
+        / f"{NAME}_{wind}"
         / "04_sharp_turn_recovery"
         / "timeseries_10seeds_v1"
     )
 
     filename = (
-        f"new_sac_flight1_{wind}_"
+        f"{NAME}_{wind}_"
         f"sharp_turn_{mode}_seed{seed}.csv"
     )
 
@@ -137,7 +143,7 @@ def save_figure(fig, wind, filename):
 
     folder = (
         FIG_DIR
-        / f"new_sac_flight1_{wind}"
+        / f"{NAME}_{wind}"
         / "04_sharp_turn_recovery"
     )
 
@@ -173,7 +179,7 @@ def format_plot(ax, wind, title):
     )
 
     ax.set_title(
-        f"{title}\nNew SAC Flight1 - {WINDS[wind]}"
+        f"{title}\n{TITLE} - {WINDS[wind]}"
     )
 
     ax.set_xlabel("Time Relative to Turn (s)")
@@ -284,7 +290,7 @@ def plot_peak(metrics, wind):
 
     ax.set_title(
         f"Peak Turn Error (10 Seeds)\n"
-        f"New SAC Flight1 - {WINDS[wind]}"
+        f"{TITLE} - {WINDS[wind]}"
     )
 
     ax.grid(axis="y", alpha=0.3)
@@ -318,7 +324,7 @@ def main():
 
         output = (
             DATA_DIR
-            / f"new_sac_flight1_{wind}"
+            / f"{NAME}_{wind}"
             / "04_sharp_turn_recovery"
             / "analysis_v1"
         )
@@ -362,7 +368,7 @@ def main():
 
     output = (
         DATA_DIR
-        / "new_sac_flight1_comparison"
+        / f"{NAME}_comparison"
         / "04_sharp_turn_recovery"
         / "analysis_v1"
     )

@@ -4,6 +4,15 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
+import nate_eval_settings as settings
+
+
+# The model and winds of nate_eval_settings.EVAL.
+NAME = settings.EVAL["name"]
+TITLE = settings.EVAL["title"]
+RL = settings.controller_name()
+LABEL = settings.controller_label()
+
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
@@ -12,21 +21,18 @@ FIG_DIR = ROOT / "figures"
 SEED = 300000
 SEEDS = set(range(300000, 300010))
 
-WINDS = {
-    "old_wind": "Old Wind (2-7 m/s)",
-    "new_wind": "New Wind (18-22 m/s)",
-}
+WINDS = settings.wind_labels()
 
 MODES = {
     "pid_only": ("PID-only", "tab:blue"),
-    "pid_sac": ("PID+SAC", "tab:orange"),
+    RL: (LABEL, "tab:orange"),
 }
 
 
 def load_data(wind):
     folder = (
         DATA_DIR
-        / f"new_sac_flight1_{wind}"
+        / f"{NAME}_{wind}"
         / "02_position_error_over_time"
         / "timeseries_10seeds_v1"
     )
@@ -59,7 +65,7 @@ def load_data(wind):
 def save_figure(fig, wind, filename):
     folder = (
     FIG_DIR
-    / f"new_sac_flight1_{wind}"
+    / f"{NAME}_{wind}"
     / "02_position_error_over_time"
     )
     folder.mkdir(parents=True, exist_ok=True)
@@ -81,7 +87,7 @@ def format_plot(ax, wind, title):
     ax.set_xlabel("Time (s)")
     ax.set_ylabel("Position Error (m)")
     ax.set_title(
-        f"{title}\nNew SAC Flight1 - {WINDS[wind]}"
+        f"{title}\n{TITLE} - {WINDS[wind]}"
     )
     ax.set_ylim(bottom=0)
     ax.grid(alpha=0.3)

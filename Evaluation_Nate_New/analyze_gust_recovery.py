@@ -4,6 +4,15 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
+import nate_eval_settings as settings
+
+
+# The model and winds of nate_eval_settings.EVAL.
+NAME = settings.EVAL["name"]
+TITLE = settings.EVAL["title"]
+RL = settings.controller_name()
+LABEL = settings.controller_label()
+
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
@@ -17,14 +26,11 @@ RATE = 10
 
 SEEDS = range(300000, 300010)
 
-WINDS = {
-    "old_wind": "Old Wind (2-7 m/s)",
-    "new_wind": "New Wind (18-22 m/s)",
-}
+WINDS = settings.wind_labels()
 
 MODES = {
     "pid_only": ("PID-only", "tab:blue"),
-    "pid_sac": ("PID+SAC", "tab:orange"),
+    RL: (LABEL, "tab:orange"),
 }
 
 
@@ -32,11 +38,11 @@ def load_pair(wind, mode, seed):
 
     folder = (
         DATA_DIR
-        / f"new_sac_flight1_{wind}"
+        / f"{NAME}_{wind}"
         / "03_gust_recovery"
     )
 
-    prefix = f"new_sac_flight1_{wind}"
+    prefix = f"{NAME}_{wind}"
 
     gust_file = (
         folder / "gust_10seeds_v1"
@@ -164,7 +170,7 @@ def save_figure(fig, wind, filename):
 
     folder = (
         FIG_DIR
-        / f"new_sac_flight1_{wind}"
+        / f"{NAME}_{wind}"
         / "03_gust_recovery"
     )
 
@@ -186,7 +192,7 @@ def save_figure(fig, wind, filename):
 def format_plot(ax, wind, title):
 
     ax.set_title(
-        f"{title}\nNew SAC Flight1 - {WINDS[wind]}"
+        f"{title}\n{TITLE} - {WINDS[wind]}"
     )
 
     ax.set_xlabel("Time (s)")
@@ -333,7 +339,7 @@ def plot_peak_errors(metrics, wind):
 
     ax.set_title(
         f"Peak Gust-Induced Error (10 Seeds)\n"
-        f"New SAC Flight1 - {WINDS[wind]}"
+        f"{TITLE} - {WINDS[wind]}"
     )
 
     ax.grid(axis="y", alpha=0.3)
@@ -367,7 +373,7 @@ def main():
 
         output = (
             DATA_DIR
-            / f"new_sac_flight1_{wind}"
+            / f"{NAME}_{wind}"
             / "03_gust_recovery"
             / "analysis_v1"
         )
@@ -412,7 +418,7 @@ def main():
 
     output = (
         DATA_DIR
-        / "new_sac_flight1_comparison"
+        / f"{NAME}_comparison"
         / "03_gust_recovery"
         / "analysis_v1"
     )

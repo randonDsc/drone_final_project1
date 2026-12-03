@@ -4,6 +4,15 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
+import nate_eval_settings as settings
+
+
+# The model and winds of nate_eval_settings.EVAL.
+NAME = settings.EVAL["name"]
+TITLE = settings.EVAL["title"]
+RL = settings.controller_name()
+LABEL = settings.controller_label()
+
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
@@ -11,26 +20,20 @@ FIGURES = ROOT / "figures"
 
 DIRECTIONS = ["headwind", "tailwind", "crosswind"]
 
-WINDS = {
-    "old_wind": "Old Wind (2-7 m/s)",
-    "new_wind": "New Wind (18-22 m/s)",
-}
+WINDS = settings.wind_labels()
 
-PROFILES = {
-    "training_range": "old_wind",
-    "gusty_top": "new_wind",
-}
+PROFILES = settings.wind_names()
 
 MODES = {
     "pid_only": ("PID-only", "tab:blue"),
-    "pid_sac": ("PID+SAC", "tab:orange"),
+    RL: (LABEL, "tab:orange"),
 }
 
 SEEDS = range(300000, 300010)
 
 COMPARISON = (
     DATA
-    / "new_sac_flight1_comparison"
+    / f"{NAME}_comparison"
     / "05_wind_direction"
 )
 
@@ -68,12 +71,12 @@ def load_seed_metrics():
 
                     path = (
                         DATA
-                        / f"new_sac_flight1_{wind}"
+                        / f"{NAME}_{wind}"
                         / "05_wind_direction"
                         / direction
                         / "timeseries_10seeds_v1"
                         / (
-                            f"new_sac_flight1_{wind}_"
+                            f"{NAME}_{wind}_"
                             f"{direction}_straight_"
                             f"{mode}_seed{seed}.csv"
                         )
@@ -117,7 +120,7 @@ def save_figure(fig, wind, filename):
 
     folder = (
         FIGURES
-        / f"new_sac_flight1_{wind}"
+        / f"{NAME}_{wind}"
         / "05_wind_direction"
     )
 
@@ -191,7 +194,7 @@ def plot_summary(df, wind):
 
         ax.set_title(
             f"{title} by Wind Direction\n"
-            f"New SAC Flight1 - {WINDS[wind]}"
+            f"{TITLE} - {WINDS[wind]}"
         )
 
         save_figure(
@@ -225,7 +228,7 @@ def plot_outcomes(df, wind):
         ax.set_ylim(0, 120)
 
     fig.suptitle(
-        f"Flight Outcomes - New SAC Flight1\n"
+        f"Flight Outcomes - {TITLE}\n"
         f"{WINDS[wind]}"
     )
 
@@ -270,7 +273,7 @@ def plot_seeds(df, wind):
 
     fig.suptitle(
         f"Paired Seed RMSE Comparison\n"
-        f"New SAC Flight1 - {WINDS[wind]}"
+        f"{TITLE} - {WINDS[wind]}"
     )
 
     save_figure(
@@ -294,7 +297,7 @@ def main():
     ).reset_index()
 
     paired["rmse_reduction_percent"] = (
-        (paired["pid_only"] - paired["pid_sac"])
+        (paired["pid_only"] - paired[RL])
         / paired["pid_only"] * 100
     )
 
@@ -305,7 +308,7 @@ def main():
     ).reset_index()
 
     comparison["rmse_reduction_percent"] = (
-        (comparison["pid_only"] - comparison["pid_sac"])
+        (comparison["pid_only"] - comparison[RL])
         / comparison["pid_only"] * 100
     )
 
@@ -329,7 +332,7 @@ def main():
     print("\n===== SEED WIN COUNTS =====")
 
     paired["sac_better"] = (
-        paired["pid_sac"] < paired["pid_only"]
+        paired[RL] < paired["pid_only"]
     )
 
     print(

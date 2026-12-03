@@ -20,7 +20,8 @@ Every run is an entry in `path_sac_config.TRAIN_RUNS`. Nothing else needs editin
 4. To continue, set `RESUME = "latest"` and run again. It picks the newest model in
    the run's folder that still has its replay buffer. Set it back to `None` after
    the run finishes.
-5. To evaluate, set `PATH_EVAL["run_name"]` to the run and run `eval_path_sac.py`.
+5. To evaluate, set `run_name` (and a new `name`) in `Evaluation_Nate_New/nate_eval_settings.py`
+   and run `Evaluation_Nate_New/eval_path_sac.py`.
 
 | Run | Needs first | Approx. time on an RTX 4070 SUPER |
 | --- | --- | --- |

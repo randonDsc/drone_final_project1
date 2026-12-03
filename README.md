@@ -35,7 +35,7 @@ There are two SAC tasks:
 | Task | Goal | Main scripts |
 | --- | --- | --- |
 | **Hover SAC** | Hold a fixed point in wind | `train_hover_sac.py`, `eval_hover_sac.py` |
-| **Path-following SAC** (main result) | Follow moving references (lines, turns, climbs, circles, figure-eights, and a Dijkstra route through a warehouse) in wind | `train_path_sac.py`, `eval_path_sac.py`, `navigate_path_sac.py` |
+| **Path-following SAC** (main result) | Follow moving references (lines, turns, climbs, circles, figure-eights, and a Dijkstra route through a warehouse) in wind | `train_path_sac.py`, `navigate_path_sac.py`; evaluation in `Evaluation_Nate_New/` |
 
 
 ---
@@ -43,7 +43,7 @@ There are two SAC tasks:
 ## 2. Results
 
 Path-following SAC (`runs/flight_sac/flight1/final_model.zip`, 1.5M training steps), evaluated by
-`eval_path_sac.py` on 10 seeds per scenario. PID-only and PID + SAC fly **the same** routes, start states, and wind
+`Evaluation_Nate_New/eval_path_sac.py` on 10 seeds per scenario. PID-only and PID + SAC fly **the same** routes, start states, and wind
 on each seed. Open-scene numbers are averaged over 6 route types: hover, straight, turns, altitude, circle, and
 figure-eight.
 
@@ -140,7 +140,7 @@ drone_final_project1/
 │   │  ── Entry points (run these) ──
 │   ├── motor_physics.py         Demo: Dijkstra navigation in the warehouse with the Isaac Sim GUI
 │   ├── train_hover_sac.py, eval_hover_sac.py
-│   ├── train_path_sac.py, eval_path_sac.py, navigate_path_sac.py, sweep_path_sac.py
+│   ├── train_path_sac.py, navigate_path_sac.py, sweep_path_sac.py
 │   ├── train_hover_ppo.py, eval_hover_ppo.py, smoke_hover_ppo.py, watch_hover_ppo.py
 │   ├── inspect_sensors.py, check_sensor_assets.py
 │   │
@@ -172,7 +172,8 @@ cd /c/drone_final_project1
 /c/isaacsim/python.bat drone_code/navigate_path_sac.py
 
 # 3. Compare PID-only vs PID + SAC on all evaluation scenarios (headless, about 45 min on an RTX 4070 SUPER)
-/c/isaacsim/python.bat drone_code/eval_path_sac.py
+#    (settings: Evaluation_Nate_New/nate_eval_settings.py)
+/c/isaacsim/python.bat Evaluation_Nate_New/eval_path_sac.py
 ```
 ### Notes: The model is not uploaded to the GitHub, please download it from this link: 
 #### https://huggingface.co/pcldsc/Iris_drone_residual_correction_SAC/tree/main 
@@ -207,7 +208,8 @@ script. Changes take effect the next time the script starts.
 | --- | --- |
 | `motor_physics.py` | `sim_config.py` (`CONTROL_MODE`, `DEMO_WIND`, `HOVER_SAC_MODEL_PATH`); destination inside `motor_physics.py` |
 | `train_hover_sac.py`, `eval_hover_sac.py` | `run_config.py` (`TRAIN_HOVER_SAC`, `EVAL_HOVER_SAC`); learning details in `hover_sac_config.py` |
-| `train_path_sac.py`, `eval_path_sac.py`, `navigate_path_sac.py`, `sweep_path_sac.py` | `path_sac_config.py` (`TRAIN_RUN`, `RESUME`, `PATH_EVAL`, `PATH_NAV`, `PATH_SWEEP`) |
+| `train_path_sac.py`, `navigate_path_sac.py`, `sweep_path_sac.py` | `path_sac_config.py` (`TRAIN_RUN`, `RESUME`, `PATH_NAV`, `PATH_SWEEP`) |
+| `Evaluation_Nate_New/eval_*.py`, `analyze_*.py`, `plot_*.py` | `Evaluation_Nate_New/nate_eval_settings.py` (`EVAL`, `WINDS`) |
 | `train_hover_ppo.py`, `eval_hover_ppo.py`, `smoke_hover_ppo.py` | `run_config.py`; details in `hover_ppo_config.py` |
 | `watch_hover_ppo.py` | `watch_config.py` |
 | `inspect_sensors.py` | `run_config.INSPECT_SENSORS`, `sensor_config.py` |
@@ -330,12 +332,18 @@ is in `path_sac_config.py`.
 **Evaluate** (PID-only vs PID + SAC, the numbers in Section 2)
 
 ```bash
-/c/isaacsim/python.bat drone_code/eval_path_sac.py
+/c/isaacsim/python.bat Evaluation_Nate_New/eval_path_sac.py
 ```
 
-| `path_sac_config.PATH_EVAL` key | Meaning |
+This is experiment 01 of the evaluation in `Evaluation_Nate_New/` (see its README for
+experiments 02-06: error over time, gust and sharp-turn recovery, wind direction, and the
+correction vs the PID's integrals). SAC and TD-MPC2 models both work.
+
+| `nate_eval_settings.EVAL` key | Meaning |
 | --- | --- |
-| `run_name`, `model` | Which model; `None` = `final_model.zip` of the run |
+| `name`, `title` | Output folder prefix and figure title |
+| `algorithm` | `"sac"` or `"tdmpc"` (`planner` chooses MPPI or the policy prior) |
+| `run_name`, `model` | Which model; `None` = `final_model.zip` (or `.pt`) of the run |
 | `pid_only` | `True` = fly the PID baseline only, no model needed |
 | `episodes` | First N of the 10 `EVAL_SEEDS`, or `None` for all |
 | `include_dijkstra` | `False` skips the warehouse route, which loads a second scene |
@@ -350,7 +358,7 @@ Dijkstra route) under each wind profile in `EVAL_WIND_PROFILES`:
 | `unseen_gusts` | Faster, stronger gusts than training ever used |
 | `outside_range` | Mean wind 8–10 m/s, above anything in training |
 
-Outputs go to `runs/flight_sac/<run>/evaluation/<model>/`: `summary.csv` (per scenario × wind × controller),
+Outputs go to `Evaluation_Nate_New/data/<name>_comparison/01_overall_performance/full_v1/`: `summary.csv` (per scenario × wind × controller),
 `flights.csv` (one row per flight), and `results.json`.
 
 **Navigate: fly the warehouse Dijkstra route with path SAC**
@@ -429,9 +437,11 @@ identical routes and wind.
    `drone_code/TRAINING_RUNS.md` records each one's exact settings, history, and results.
 2. Train: `/c/isaacsim/python.bat drone_code/train_path_sac.py`. Our run took about 30 hours on an RTX 4070 SUPER.
    Stop with Ctrl+C (not by closing the window). To resume, set `RESUME = "latest"` and rerun.
-3. Evaluate: in `PATH_EVAL`, set `run_name = "flight1"`, `model = None`, `pid_only = False`, `episodes = None`,
-   `include_dijkstra = True`, then run `/c/isaacsim/python.bat drone_code/eval_path_sac.py`.
-4. Compare your `runs/flight_sac/flight1/evaluation/final_model/summary.csv` with ours.
+3. Evaluate: in `Evaluation_Nate_New/nate_eval_settings.py`, set `EVAL` to `name = "my_flight1"`,
+   `run_name = "flight1"`, `model = None`, `pid_only = False`, `episodes = None`, `include_dijkstra = True`,
+   then run `/c/isaacsim/python.bat Evaluation_Nate_New/eval_path_sac.py`.
+4. Compare your `Evaluation_Nate_New/data/my_flight1_comparison/01_overall_performance/full_v1/summary.csv`
+   with ours.
 5. Watch one flight: in `PATH_NAV`, set `mode = "pid"` and then `"pid_sac"`, both with `wind_profile = "training_range"`,
    `seed = 18`, `gui = True`, then run `navigate_path_sac.py`.
 

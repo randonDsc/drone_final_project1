@@ -1,14 +1,12 @@
-"""Compare PID-only with PID + flight SAC. Run with Isaac Sim's python.bat.
+"""Experiment 02, position error over time: hover, error every decision.
 
-    /c/isaacsim/python.bat drone_code/eval_path_sac.py
+    C:\\isaacsim\\python.bat Evaluation_Nate_New\\eval_timeseries.py
 
-Takes no arguments: set path_sac_config.PATH_EVAL first. The policy is frozen and
-deterministic. Each seed fixes route, start, and wind, and both modes fly it.
-
-The open-scene routes and the Dijkstra route need different scenes, so this script
-launches itself once for each and then merges the results. Writes
-runs/flight_sac/<run_name>/evaluation/<model>/: results.json, flights.csv, and
-summary.csv. Failed flights stay in every number. See PATH_SAC.md for metrics.
+PID-only and PID + the model of nate_eval_settings.EVAL hover in both
+nate_eval_settings.WINDS profiles on every seed, logging the position error and
+the action size at each decision (10 Hz). Summaries go to
+data/<name>_comparison/02_position_error_over_time/, one CSV per flight to
+data/<name>_<wind>/02_position_error_over_time/. plot_timeseries.py plots them.
 """
 import csv
 import json
@@ -17,50 +15,18 @@ import subprocess
 import sys
 from pathlib import Path
 
-# Load shared modules from the new GitHub main.
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DRONE_CODE = PROJECT_ROOT / "drone_code"
-sys.path.insert(0, str(DRONE_CODE))
+# main's project code and Nate's settings (nate_eval_settings.EVAL).
+import nate_common as common
 
-# main's config, with Nate's evaluation settings (nate_eval_settings.py).
-import path_sac_config
-import nate_eval_settings
+import path_sac_config  # noqa: E402  (main's, via nate_common)
 
-nate_eval_settings.apply(path_sac_config)
 from export_timeseries import save_timeseries
 
 PART_VARIABLE = "PATH_SAC_EVAL_PART"
 
-run = path_sac_config.eval_settings()
-
-project_dir = PROJECT_ROOT
-run_dir = project_dir / path_sac_config.RUN_DIR / run["run_name"]
-model_path = project_dir / (run["model"] or run_dir / "final_model.zip")
-output_dir = (
-    PROJECT_ROOT
-    / "Evaluation_Nate_New"
-    / "data"
-    / "new_sac_flight1_comparison"
-    / "02_position_error_over_time"
-    / "timeseries_summary_v1"
-)
-
-if not run["pid_only"]:
-    if not model_path.is_file():
-        raise SystemExit(
-            f"Model not found: {model_path}\n"
-            "Set pid_only in PATH_EVAL for the baseline alone."
-        )
-
-    problem = path_sac_config.incompatibility(model_path, run_name=run["run_name"])
-
-    if problem:
-        raise SystemExit(problem)
-
-seeds = path_sac_config.EVAL_SEEDS
-
-if run["episodes"] is not None:
-    seeds = seeds[:run["episodes"]]
+run = common.run
+seeds = common.seeds
+output_dir = common.comparison_dir("02_position_error_over_time", "timeseries_summary_v1")
 
 
 def write_csv(path, rows):
@@ -77,9 +43,9 @@ def write_csv(path, rows):
 
 def run_parts():
     """Launch each part in its own process; merge what they saved."""
-    output_dir.mkdir(parents=True, exist_ok=True)
+    common.new_output_dir(output_dir)
 
-    parts = ["open"] + (["dijkstra"] if run["include_dijkstra"] else [])
+    parts = ["open"]  # open-scene routes only
     flights = []
 
     for part in parts:
@@ -138,25 +104,14 @@ def run_parts():
     print(f"\nSaved results in {output_dir}", flush=True)
 
 
-def controllers():
-    from path_sac_policy import load_path_policy
-
-    result = {"pid_only": None}
-
-    if not run["pid_only"]:
-        result["pid_sac"] = load_path_policy(model_path)
-
-    return result
-
-
 def run_open_part(simulation_app):
     import numpy as np
 
-    from path_sac_env import make_path_sac_env
-
-    env = make_path_sac_env(simulation_app, render_sim=run["gui"])
+    env = common.make_env(simulation_app)
 
     def fly(seed, scenario, route_type, profile, policy):
+        common.reset_policy(policy, seed)
+
         observation, info = env.reset(seed=seed, options={
             "route_stage": path_sac_config.EVAL_ROUTE_STAGE,
             "route_type": route_type,
@@ -179,7 +134,7 @@ def run_open_part(simulation_app):
                 "scenario": scenario,
                 "wind_profile": profile,
                 "seed": int(seed),
-                "controller": "pid_only" if policy is None else "pid_sac",
+                "controller": "pid_only" if policy is None else common.RL,
                 "time": float(env.core.time),
                 "position_error": step_info["position_error"],
                 "residual_norm": step_info["residual_norm"],
@@ -187,26 +142,18 @@ def run_open_part(simulation_app):
 
             if terminated or truncated:
                 break
-        wind_name = (
-            "old_wind" if profile == "training_range"
-            else "new_wind"
-        )
-
         controller_name = (
-            "pid_only" if policy is None else "pid_sac"
+            "pid_only" if policy is None else common.RL
         )
 
         timeseries_dir = (
-            PROJECT_ROOT
-            / "Evaluation_Nate_New"
-            / "data"
-            / f"new_sac_flight1_{wind_name}"
+            common.wind_dir(profile)
             / "02_position_error_over_time"
             / "timeseries_10seeds_v1"
         )
 
         filename = (
-            f"new_sac_flight1_{wind_name}_"
+            f"{common.timeseries_prefix(profile)}"
             f"{scenario}_{controller_name}_seed{seed}.csv"
         )
 
@@ -232,14 +179,14 @@ def run_open_part(simulation_app):
         }
 
     try:
-        policies = controllers()
+        policies = common.controllers()
         flights = []
 
         for scenario, route_type in path_sac_config.EVAL_SCENARIOS.items():
             if scenario != "hover":
                 continue
 
-            for profile in ("training_range", "gusty_top"):
+            for profile in common.PROFILES:
                 baseline = {}
 
                 for name, policy in policies.items():
@@ -266,56 +213,6 @@ def run_open_part(simulation_app):
         env.close()
 
 
-def run_dijkstra_part(simulation_app):
-    from path_navigation import (
-        draw_wind,
-        fly_route,
-        load_navigation_sim,
-        make_core,
-        plan_route,
-    )
-
-    sim = load_navigation_sim(simulation_app)
-
-    try:
-        route = plan_route(sim, simulation_app)
-        core = make_core(sim)
-        policies = controllers()
-        flights = []
-
-        view = None
-
-        if run["gui"]:
-            from trace_view import TraceView
-
-            view = TraceView()
-
-        for profile_name, profile in path_sac_config.EVAL_WIND_PROFILES.items():
-            for name, policy in policies.items():
-                for seed in seeds:
-                    wind = draw_wind(seed, profile_name)
-
-                    flights.append({
-                        "scenario": "dijkstra",
-                        "wind_profile": profile_name,
-                        "seed": int(seed),
-                        "wind_seed": wind["seed"],
-                        "route_seconds": route.reference.duration,
-                        "controller": name,
-                        **fly_route(
-                            core, route, policy, wind, profile, run["gui"],
-                            view=view,
-                        ),
-                    })
-
-            print(f"Finished dijkstra / {profile_name}", flush=True)
-
-        return flights
-
-    finally:
-        sim.close()
-
-
 part = os.environ.get(PART_VARIABLE)
 
 if part is None:
@@ -328,11 +225,7 @@ from isaacsim import SimulationApp
 simulation_app = SimulationApp({"headless": not run["gui"]})
 
 try:
-    flights = (
-        run_open_part(simulation_app)
-        if part == "open"
-        else run_dijkstra_part(simulation_app)
-    )
+    flights = run_open_part(simulation_app)
 
     (output_dir / f"flights_{part}.json").write_text(
         json.dumps(flights, indent=2),

@@ -4,6 +4,15 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
+import nate_eval_settings as settings
+
+
+# The model and winds of nate_eval_settings.EVAL.
+NAME = settings.EVAL["name"]
+TITLE = settings.EVAL["title"]
+RL = settings.controller_name()
+LABEL = settings.controller_label()
+
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
@@ -11,14 +20,11 @@ FIGURES = ROOT / "figures"
 
 SEEDS = range(300000, 300010)
 
-WINDS = {
-    "old_wind": "Old Wind (2-7 m/s)",
-    "new_wind": "New Wind (18-22 m/s)",
-}
+WINDS = settings.wind_labels()
 
 MODES = {
     "pid_only": ("PID-only", "tab:blue"),
-    "pid_sac": ("PID+SAC", "tab:orange"),
+    RL: (LABEL, "tab:orange"),
 }
 
 CORRECTIONS = {
@@ -51,14 +57,14 @@ def load_flights():
 
                 folder = (
                     DATA
-                    / f"new_sac_flight1_{wind}"
+                    / f"{NAME}_{wind}"
                     / "06_sac_correction"
                     / "crosswind"
                     / "timeseries_10seeds_v1"
                 )
 
                 filename = (
-                    f"new_sac_flight1_{wind}_"
+                    f"{NAME}_{wind}_"
                     f"crosswind_straight_{mode}_seed{seed}.csv"
                 )
 
@@ -117,7 +123,7 @@ def save_csv(df, filename):
 
     folder = (
         DATA
-        / "new_sac_flight1_comparison"
+        / f"{NAME}_comparison"
         / "06_sac_correction"
         / "analysis_v1"
     )
@@ -135,7 +141,7 @@ def save_figure(fig, wind, filename):
 
     folder = (
         FIGURES
-        / f"new_sac_flight1_{wind}"
+        / f"{NAME}_{wind}"
         / "06_sac_correction"
     )
 
@@ -158,7 +164,7 @@ def plot_corrections(data, wind):
 
     df = data[
         (data["wind"] == wind)
-        & (data["controller"] == "pid_sac")
+        & (data["controller"] == RL)
         & (data["seed"] == 300000)
     ]
 
@@ -178,7 +184,7 @@ def plot_corrections(data, wind):
 
     fig.suptitle(
         f"SAC Correction Components - Seed 300000\n"
-        f"New SAC Flight1 - Crosswind - {WINDS[wind]}"
+        f"{TITLE} - Crosswind - {WINDS[wind]}"
     )
 
     save_figure(
@@ -220,7 +226,7 @@ def plot_integrals(data, wind):
 
     fig.suptitle(
         f"PID Integral Comparison - Seed 300000\n"
-        f"New SAC Flight1 - Crosswind - {WINDS[wind]}"
+        f"{TITLE} - Crosswind - {WINDS[wind]}"
     )
 
     save_figure(
@@ -271,7 +277,7 @@ def plot_seed_integrals(metrics, wind):
 
     fig.suptitle(
         f"Paired PID Integral Comparison - 10 Seeds\n"
-        f"New SAC Flight1 - Crosswind - {WINDS[wind]}"
+        f"{TITLE} - Crosswind - {WINDS[wind]}"
     )
 
     save_figure(
@@ -284,7 +290,7 @@ def plot_torque_relationship(data, wind):
 
     df = data[
         (data["wind"] == wind)
-        & (data["controller"] == "pid_sac")
+        & (data["controller"] == RL)
         & (data["seed"] == 300000)
     ]
 
@@ -327,7 +333,7 @@ def plot_torque_relationship(data, wind):
 
 def plot_action_vs_wind(metrics):
 
-    df = metrics[metrics["controller"] == "pid_sac"]
+    df = metrics[metrics["controller"] == RL]
 
     fig, ax = plt.subplots(figsize=(10, 6))
 
@@ -350,7 +356,7 @@ def plot_action_vs_wind(metrics):
     ax.set_ylabel("Mean SAC Action Norm")
     ax.set_title(
         "SAC Action Magnitude vs Wind Speed\n"
-        "New SAC Flight1 - Crosswind"
+        f"{TITLE} - Crosswind"
     )
 
     ax.grid(alpha=0.3)
@@ -377,7 +383,7 @@ def main():
     )
 
     correlations = metrics[
-        metrics["controller"] == "pid_sac"
+        metrics["controller"] == RL
     ][[
         "wind",
         "seed",

@@ -12,7 +12,9 @@ The scripts take no arguments: edit this file, then run them from the project
 folder:
 
     /c/isaacsim/python.bat drone_code/train_path_tdmpc.py
-    /c/isaacsim/python.bat drone_code/eval_path_tdmpc.py
+
+Evaluate with Evaluation_Nate_New/eval_path_sac.py (algorithm "tdmpc" in
+Evaluation_Nate_New/nate_eval_settings.py).
 
 Runs are saved under runs/flight_tdmpc/<run_name>/. Standard library plus
 path_sac_config, so scripts can check settings before Isaac Sim starts.
@@ -172,31 +174,8 @@ TDMPC = {
 
 # ---------- Evaluation ----------
 
-# The SAC workflow's evaluation, unchanged: path_sac_config.EVAL_SEEDS (10),
-# EVAL_SCENARIOS (hover, straight, turns, altitude, circle, figure-eight) and
-# the Dijkstra route, each in all 8 EVAL_WIND_PROFILES: 560 flights per
-# controller, the same realizations the SAC runs were evaluated on.
-PATH_EVAL = {
-    "run_name": "tdmpc_plan_ent3e6",
-
-    # Model .pt, or None for the run's final_model.pt.
-    "model": None,
-
-    # True: fly PID only too, on the same seeds, as eval_path_sac.py does.
-    "include_pid": True,
-
-    # True: act by MPPI planning, as TD-MPC2 does. False: the policy prior's
-    # mean alone, which is faster but not TD-MPC2's controller.
-    "planner": True,
-
-    # Use only the first N of EVAL_SEEDS, or None for all.
-    "episodes": None,
-
-    # False skips the Dijkstra route, which loads a different scene.
-    "include_dijkstra": True,
-
-    "gui": False,
-}
+# Evaluation_Nate_New/eval_path_sac.py evaluates TD-MPC2 models too: set
+# algorithm "tdmpc" in Evaluation_Nate_New/nate_eval_settings.py.
 
 
 # ---------- Derived ----------

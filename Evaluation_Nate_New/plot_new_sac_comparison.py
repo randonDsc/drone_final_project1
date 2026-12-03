@@ -1,38 +1,71 @@
+"""Figures for experiment 01, overall performance.
+
+    python Evaluation_Nate_New/plot_new_sac_comparison.py
+
+Reads the full evaluation of nate_eval_settings.EVAL's model,
+data/<name>_comparison/01_overall_performance/full_v1/flights.csv (every wind
+profile, every route, the Dijkstra route). Figures 01-06 compare the two
+nate_eval_settings.WINDS on the six open-scene routes, as before; figure 07
+covers every wind profile.
+
+Results made before the full evaluation existed (flight1's) are two folders,
+data/<name>_old_wind/ and data/<name>_new_wind/ .../official_10seeds_v1/; they
+are read when there is no full_v1, and figure 07 is then skipped.
+"""
 from pathlib import Path
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 
+import nate_eval_settings as settings
 
-BASE_DIR = Path("Evaluation_Nate_New")
+
+# The model and winds of nate_eval_settings.EVAL.
+NAME = settings.EVAL["name"]
+TITLE = settings.EVAL["title"]
+RL = settings.controller_name()
+LABEL = settings.controller_label()
+WIND_NAMES = settings.wind_names()
+
+BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 FIG_DIR = (
     BASE_DIR
     / "figures"
-    / "new_sac_flight1_comparison"
+    / f"{NAME}_comparison"
     / "01_overall_performance"
 )
 
-FIG_DIR.mkdir(parents=True, exist_ok=True)
-
-RUNS = {
-    "old_wind": (
+FULL_RUN = (
     DATA_DIR
-    / "new_sac_flight1_old_wind"
+    / f"{NAME}_comparison"
     / "01_overall_performance"
-    / "official_10seeds_v1"
-    ),
-    "new_wind": (
+    / "full_v1"
+)
+
+# Before full_v1: one folder per wind.
+RUNS = {
+    wind_name: (
         DATA_DIR
-        / "new_sac_flight1_new_wind"
+        / f"{NAME}_{wind_name}"
         / "01_overall_performance"
         / "official_10seeds_v1"
-    ),
+    )
+    for wind_name in settings.WINDS
 }
+
+def wind_fig_dir(wind_name):
+    """figures/<name>_<wind>/01_overall_performance/, for figures 04 and 05."""
+    folder = BASE_DIR / "figures" / f"{NAME}_{wind_name}" / "01_overall_performance"
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder
+
+
+OPEN_SCENARIOS = ["hover", "straight", "turns", "altitude", "circle", "figure_eight"]
 
 MODE_LABELS = {
     "pid_only": "PID-only",
-    "pid_sac": "PID+SAC",
+    RL: LABEL,
 }
 
 
@@ -44,8 +77,7 @@ def parse_bool(x):
     return str(x).strip().lower() in {"true", "1", "yes"}
 
 
-def load_flights(wind_name, folder):
-    path = folder / "flights.csv"
+def read_flights(path):
     if not path.exists():
         raise FileNotFoundError(f"Missing file: {path}")
 
@@ -57,7 +89,6 @@ def load_flights(wind_name, folder):
     if missing:
         raise ValueError(f"{path} is missing columns: {missing}")
 
-    df["wind_name"] = wind_name
     df["controller_label"] = df["controller"].map(MODE_LABELS).fillna(df["controller"])
 
     df["seed"] = pd.to_numeric(df["seed"], errors="coerce")
@@ -68,10 +99,28 @@ def load_flights(wind_name, folder):
     return df
 
 
-def load_all():
+def load_full():
+    """Every flight of the full evaluation, or None if it was not run."""
+    path = FULL_RUN / "flights.csv"
+
+    return read_flights(path) if path.exists() else None
+
+
+def load_all(full=None):
+    """The two WINDS on the open-scene routes, as figures 01-06 use them."""
+    if full is not None:
+        df = full[
+            full["wind_profile"].isin(WIND_NAMES)
+            & full["scenario"].isin(OPEN_SCENARIOS)
+        ].copy()
+        df["wind_name"] = df["wind_profile"].map(WIND_NAMES)
+        return df
+
     frames = []
     for wind_name, folder in RUNS.items():
-        frames.append(load_flights(wind_name, folder))
+        df = read_flights(folder / "flights.csv")
+        df["wind_name"] = wind_name
+        frames.append(df)
     return pd.concat(frames, ignore_index=True)
 
 
@@ -106,7 +155,7 @@ def plot_mean_rmse(df):
         .reset_index()
     )
 
-    winds = ["old_wind", "new_wind"]
+    winds = list(settings.WINDS)
     x_labels = winds
 
     pid_only_vals = []
@@ -123,7 +172,7 @@ def plot_mean_rmse(df):
         pid_sac_vals.append(
             grouped.loc[
                 (grouped["wind_name"] == wind) &
-                (grouped["controller_label"] == "PID+SAC"),
+                (grouped["controller_label"] == LABEL),
                 "position_rmse"
             ].mean()
         )
@@ -132,9 +181,9 @@ def plot_mean_rmse(df):
         x_labels=x_labels,
         series_dict={
             "PID-only": pid_only_vals,
-            "PID+SAC": pid_sac_vals,
+            LABEL: pid_sac_vals,
         },
-        title="Mean Position RMSE: New SAC under Old vs New Wind",
+        title=f"Mean Position RMSE: {TITLE} under Old vs New Wind",
         ylabel="Position RMSE",
         out_path=FIG_DIR / "01_mean_rmse_comparison.png",
     )
@@ -149,7 +198,7 @@ def plot_completion_failure(df):
         )
     )
 
-    winds = ["old_wind", "new_wind"]
+    winds = list(settings.WINDS)
     x = np.arange(len(winds))
     width = 0.30
 
@@ -167,7 +216,7 @@ def plot_completion_failure(df):
     ]:
         fig, ax = plt.subplots(figsize=(10, 6))
 
-        for i, controller in enumerate(["PID-only", "PID+SAC"]):
+        for i, controller in enumerate(["PID-only", LABEL]):
             values = [
                 summary.loc[(wind, controller), metric] * 100
                 for wind in winds
@@ -188,15 +237,12 @@ def plot_completion_failure(df):
             )
 
         ax.set_xticks(x)
-        ax.set_xticklabels([
-            "Old Wind (2-7 m/s)",
-            "New Wind (18-22 m/s)"
-        ])
+        ax.set_xticklabels([settings.wind_labels()[wind] for wind in winds])
 
         ax.set_ylim(0, 110)
         ax.set_yticks(np.arange(0, 101, 20))
         ax.set_ylabel("Percentage (%)")
-        ax.set_title(title + "\nNew SAC Flight1")
+        ax.set_title(f"{title}\n{TITLE}")
         ax.legend()
         ax.grid(axis="y", alpha=0.3)
 
@@ -222,8 +268,8 @@ def plot_seed_rmse(df, wind_name):
 
     if "PID-only" in pivot.columns:
         ax.plot(pivot["seed"], pivot["PID-only"], marker="o", label="PID-only")
-    if "PID+SAC" in pivot.columns:
-        ax.plot(pivot["seed"], pivot["PID+SAC"], marker="o", label="PID+SAC")
+    if LABEL in pivot.columns:
+        ax.plot(pivot["seed"], pivot[LABEL], marker="o", label=LABEL)
 
     ax.set_title(f"Seed-by-Seed Position RMSE ({wind_name})")
     ax.set_xlabel("Seed")
@@ -232,7 +278,7 @@ def plot_seed_rmse(df, wind_name):
     ax.legend()
 
     plt.tight_layout()
-    plt.savefig(FIG_DIR / f"04_seed_rmse_{wind_name}.png", dpi=200)
+    plt.savefig(wind_fig_dir(wind_name) / f"04_seed_rmse_{wind_name}.png", dpi=200)
     plt.close()
 
 
@@ -243,9 +289,9 @@ def plot_scenario_rmse(df):
         .reset_index()
     )
 
-    scenarios = ["hover", "straight", "turns", "altitude", "circle", "figure_eight"]
+    scenarios = OPEN_SCENARIOS
 
-    for wind_name in ["old_wind", "new_wind"]:
+    for wind_name in settings.WINDS:
         sub = grouped[grouped["wind_name"] == wind_name]
 
         pid_only_vals = []
@@ -262,7 +308,7 @@ def plot_scenario_rmse(df):
             pid_sac_vals.append(
                 sub.loc[
                     (sub["scenario"] == scenario) &
-                    (sub["controller_label"] == "PID+SAC"),
+                    (sub["controller_label"] == LABEL),
                     "position_rmse"
                 ].mean()
             )
@@ -271,17 +317,17 @@ def plot_scenario_rmse(df):
             x_labels=scenarios,
             series_dict={
                 "PID-only": pid_only_vals,
-                "PID+SAC": pid_sac_vals,
+                LABEL: pid_sac_vals,
             },
             title=f"Scenario RMSE Comparison ({wind_name})",
             ylabel="Position RMSE",
-            out_path=FIG_DIR / f"05_scenario_rmse_{wind_name}.png",
+            out_path=wind_fig_dir(wind_name) / f"05_scenario_rmse_{wind_name}.png",
         )
 
 
 def print_quick_summary(df):
     print("\n===== QUICK SUMMARY =====")
-    for wind_name in ["old_wind", "new_wind"]:
+    for wind_name in settings.WINDS:
         sub = df[df["wind_name"] == wind_name]
         print(f"\n{wind_name}")
         print(f"Flights: {len(sub)}")
@@ -306,8 +352,8 @@ def plot_flight_outcomes(df):
     incomplete = []
     failed = []
 
-    for wind in ["old_wind", "new_wind"]:
-        for mode in ["PID-only", "PID+SAC"]:
+    for wind in settings.WINDS:
+        for mode in ["PID-only", LABEL]:
 
             sub = df[
                 (df["wind_name"] == wind) &
@@ -326,10 +372,7 @@ def plot_flight_outcomes(df):
             f = int(sub["failed"].sum())
             u = n - c - f
 
-            wind_label = (
-                "Old Wind" if wind == "old_wind"
-                else "New Wind"
-            )
+            wind_label = settings.wind_labels()[wind].split(" (")[0]
 
             labels.append(f"{wind_label}\n{mode}")
             completed.append(c)
@@ -376,7 +419,7 @@ def plot_flight_outcomes(df):
     ax.set_xticklabels(labels)
     ax.set_ylabel("Number of Flights")
     ax.set_ylim(0, max(c + u + f) * 1.18)
-    ax.set_title("Flight Outcomes: New SAC Flight1")
+    ax.set_title(f"Flight Outcomes: {TITLE}")
     ax.legend(loc="upper center", ncol=3)
     ax.grid(axis="y", alpha=0.2)
 
@@ -387,12 +430,75 @@ def plot_flight_outcomes(df):
     )
     plt.close()
 
+
+def plot_all_winds(full):
+    """Figure 07: every wind profile, all seven routes (with Dijkstra)."""
+    profiles = list(dict.fromkeys(full["wind_profile"]))
+
+    table = (
+        full.groupby(["wind_profile", "controller_label"])
+        .agg(
+            rmse=("position_rmse", "mean"),
+            failures=("failed", "sum"),
+            flights=("failed", "size"),
+        )
+    )
+
+    print("\n===== ALL WIND PROFILES (all routes) =====")
+    print(table.reindex(profiles, level=0).to_string())
+
+    fig, axes = plt.subplots(2, 1, figsize=(12, 9), sharex=True)
+    x = np.arange(len(profiles))
+    width = 0.38
+
+    for i, mode in enumerate(["PID-only", LABEL]):
+        rows = [table.loc[(p, mode)] for p in profiles]
+        offset = (i - 0.5) * width
+        axes[0].bar(x + offset, [r["rmse"] for r in rows], width, label=mode)
+        axes[1].bar(x + offset, [r["failures"] for r in rows], width, label=mode)
+
+    axes[0].set_ylabel("Mean position RMSE [m]")
+    axes[1].set_ylabel("Failed flights")
+    axes[0].set_title(f"Every Wind Profile, All Routes: {TITLE}")
+    axes[1].set_xticks(x)
+    axes[1].set_xticklabels(profiles, rotation=20)
+
+    for ax in axes:
+        ax.legend()
+        ax.grid(axis="y", alpha=0.3)
+
+    plt.tight_layout()
+    plt.savefig(FIG_DIR / "07_all_wind_profiles.png", dpi=300)
+    plt.close()
+
+    overall = full.groupby("controller_label").agg(
+        flights=("failed", "size"),
+        rmse=("position_rmse", "mean"),
+        failures=("failed", "sum"),
+        completion=("completed", "mean"),
+    )
+    print("\n===== ALL FLIGHTS =====")
+    print(overall.to_string())
+
+
 def main():
-    df = load_all()
+    FIG_DIR.mkdir(parents=True, exist_ok=True)
+
+    full = load_full()
+    df = load_all(full)
     print_quick_summary(df)
 
+    plot_mean_rmse(df)
     plot_completion_failure(df)
+    for wind_name in settings.WINDS:
+        plot_seed_rmse(df, wind_name)
+    plot_scenario_rmse(df)
     plot_flight_outcomes(df)
+
+    if full is not None:
+        plot_all_winds(full)
+    else:
+        print(f"\nNo full evaluation in {FULL_RUN}; figure 07 skipped.")
 
     print("\nNew figures saved successfully:")
     print(FIG_DIR.resolve())
