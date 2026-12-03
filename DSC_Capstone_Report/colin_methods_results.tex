@@ -1,0 +1,49 @@
+\section{Methods}
+\subsection{Residual SAC and controlled wind evaluation}
+This section describes the Isaac Sim wind-event experiments and entropy-target comparison conducted on the updated PID configuration. These experiments are distinct from the team's earlier controller versions, PPO experiments, and MuJoCo evaluations; their numerical results are not pooled here.
+
+The control system combines a conventional cascaded PID controller with a bounded residual policy trained using Soft Actor-Critic (SAC). The PID controller operates at 120 Hz, while the policy supplies thrust and torque corrections at 10 Hz. Observations comprise four stacked frames of tracking errors, reference motion, vehicle state, PID commands, and previous policy actions. The experiments described here use simulator state rather than a camera-, LiDAR-, or IMU-based state-estimation pipeline. Sensor collection elsewhere in the project should therefore be distinguished from the inputs used in these control experiments.
+
+The updated training configuration includes tuned PID gains, shared thrust constraints, revised motor mixing, and updated failure conditions. Training uses a curriculum that increases both trajectory complexity and wind intensity. The mean-wind ranges progress from 10--14 m/s to 12--17, 14--20, and 16--22 m/s at approximately 150,000, 400,000, and 800,000 training steps. A fresh reference SAC run completed 1.5 million steps. Training completion alone was not treated as evidence of improved tracking.
+
+\subsection{Entropy-target experiment}
+To investigate whether increased exploration improves residual control, we trained two fresh SAC models with identical network architecture, training seed, reward, PID controller, and curriculum. Each actor and critic used two hidden layers of 256 units. Both runs used automatic entropy-coefficient tuning, a learning rate of $3\times10^{-4}$, batch size 256, discount factor 0.99, and one gradient update per environment step following a 5,000-step warm-up. The only intended configuration difference was the target entropy: $-4$ for the control and $-2$ for the experimental model. Each model completed a 5,500-step pilot followed by training to 100,000 total steps.
+
+The less-negative target requests higher differential entropy in the normalized continuous-action distribution. This differs from imposing a minimum entropy coefficient. Neither model used an entropy floor or continual backpropagation. The coefficient $\alpha$ weights the entropy term in SAC's objective; a small coefficient does not, by itself, demonstrate policy collapse. We recorded training error, losses, and coefficient trajectories, and added replay-state estimates of policy entropy and action spread. Training curves were interpreted in the context of the changing curriculum, rather than as fixed-task performance measurements.
+
+\subsection{Matched evaluation and metrics}
+Evaluation crossed three reference trajectories (hover, straight, and waypoints), five wind conditions (unchanged wind, 90-degree and 180-degree direction changes, and increases and decreases in mean speed), and five environment seeds. The angle and speed changes refer to wind, not commanded drone motion. These moderate-wind events use approximately 2--6 m/s mean wind and do not cover the complete stronger-wind training curriculum.
+
+For each SAC model, we evaluated PID-only and PID-plus-SAC under matched seeds and reference conditions. The two-model experiment therefore contains 300 flight records, including repeated PID checks, and 75 matched SAC-to-SAC comparisons. Repeating PID for the second model provides a reproducibility check rather than additional independent samples. The evaluations use fixed-duration segments configured for 20 seconds; they do not establish full-route or delivery completion.
+
+For each flight, position error was summarized as
+\begin{equation}
+\mathrm{RMSE}=\sqrt{\frac{1}{N}\sum_{t=1}^{N}\|\mathbf{p}_t-\mathbf{p}^{\mathrm{ref}}_t\|_2^2}.
+\end{equation}
+We also recorded failures, post-event peak error, and recovery metrics. Timing, wind events, and recomputed metrics were checked by the evaluation pipeline. Reported route-level means average flight-level RMSE over the five conditions and five seeds. Per-condition paired bootstrap intervals used 50,000 resamples of the five environment-seed pairs. These intervals are descriptive and are not adjusted for multiple comparisons. One training seed per setting does not characterize variability across independent training runs.
+
+\section{Results}
+\subsection{Preliminary evaluation of the updated controller}
+A separate 150-flight experiment evaluated a 60,000-step checkpoint against the updated PID. Mean RMSE for PID versus PID-plus-SAC was 0.03279 versus 0.03180 m in hover, 0.03666 versus 0.03875 m in straight flight, and 0.03598 versus 0.03944 m on waypoints. Thus, the early policy slightly improved hover tracking but did not improve moving-flight tracking. These results concern the early checkpoint and must not be attributed to the completed 1.5-million-step model.
+
+\subsection{Effect of changing the entropy target}
+Table~\ref{tab:colin-entropy} summarizes the completed 100,000-step comparison. Raising the target entropy reduced mean RMSE relative to standard SAC by approximately 6.2\% in straight flight and 0.6\% on waypoints, while increasing hover RMSE by approximately 2.4\%. All 300 flight records reported zero failures and zero invalid flights.
+
+\begin{table}[htbp]
+\centering
+\caption{Mean flight-level position RMSE in meters under moderate wind. Lower is better. Both SAC policies were evaluated at 100,000 training steps using the same PID configuration.}
+\label{tab:colin-entropy}
+\begin{tabular}{lrrr}
+\hline
+Trajectory & PID only & SAC ($-4$) & SAC ($-2$) \\
+\hline
+Hover & 0.03279 & 0.03112 & 0.03186 \\
+Straight & 0.03666 & 0.03971 & 0.03725 \\
+Waypoints & 0.03598 & 0.03879 & 0.03856 \\
+\hline
+\end{tabular}
+\end{table}
+
+The tuned policy improved some moving-flight results relative to standard SAC, but PID alone retained the lowest moving-flight error. The observed straight-flight reduction was approximately 2.46 mm in absolute RMSE. Most per-condition bootstrap intervals included zero; two straight-flight intervals favored the tuned policy, while two hover intervals favored the control. Because these intervals were not multiplicity-adjusted, they do not establish a general statistically significant benefit.
+
+These results support a mixed, task-dependent effect rather than an overall advantage from increased exploration. The experiment covered only the first training stage and moderate evaluation wind, with a single training seed. Further comparisons should evaluate matched checkpoints through harder stages, stronger disturbances, and independently trained seeds before concluding that the entropy change improves robustness. Likewise, zero failures in this finite test set does not establish a zero underlying failure probability.
