@@ -79,5 +79,33 @@ class SampleWindExtrasTest(unittest.TestCase):
         self.assertEqual(calm["swing_std"], 0.0)
 
 
+class TrainingWindTest(unittest.TestCase):
+    """The 2026-11-19 training wind: 10-22 m/s, never calm, gusts scaled with
+    the wind speed and a swinging direction, in every stage and for planned
+    routes."""
+
+    def winds(self):
+        import path_sac_config
+
+        for name in ("base", "base_planned"):
+            for stage in path_sac_config.CURRICULA[name]:
+                yield f"{name}/{stage['name']}", stage["wind"]
+
+                if "planned_wind" in stage:
+                    yield f"{name}/{stage['name']}/planned", stage["planned_wind"]
+
+    def test_every_stage_uses_the_new_wind(self):
+        for label, wind in self.winds():
+            with self.subTest(stage=label):
+                self.assertEqual(wind["no_wind_probability"], 0.0)
+                self.assertGreaterEqual(wind["mean_speed_range"][0], 10.0)
+                self.assertLessEqual(wind["mean_speed_range"][1], 22.0)
+                # Fixed-size gusts and a slowly turning wind are the old setup.
+                self.assertEqual(tuple(wind["gust_scale_range"]), (0.0, 0.0))
+                self.assertEqual(tuple(wind["direction_rate_range"]), (0.0, 0.0))
+                self.assertGreater(wind["turbulence_intensity_range"][0], 0.0)
+                self.assertGreater(wind["swing_degrees_range"][0], 0.0)
+
+
 if __name__ == "__main__":
     unittest.main()

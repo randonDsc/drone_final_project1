@@ -250,18 +250,36 @@ class Presets(unittest.TestCase):
             self.assertEqual(path_sac_config.stage_for_step(10**9)["name"], "full")
 
     def test_saved_runs_match_their_presets(self):
-        """The presets reproduce what flight1 and flight2 were trained with."""
-        for name in ("flight1", "flight2"):
+        """The presets reproduce what the new-PID runs were trained with.
+
+        flight2 is left out: it was trained with the old PID (2026-11-10), which
+        the config has refused on purpose since 2026-11-19.
+        """
+        names = (
+            "flight1",
+            "flight6_cbp",
+            "flight1_entfloor_dist_rp",
+            "flight1_entfloor_dist_rp_cbp_plan",
+            "flight1_light",
+        )
+        found = 0
+
+        for name in names:
             model = PROJECT / path_sac_config.RUN_DIR / name / "final_model.zip"
 
             if not model.is_file():
-                self.skipTest(f"{name} is not on this machine")
+                continue
 
-            with using_run(name):
+            found += 1
+
+            with self.subTest(run=name), using_run(name):
                 self.assertIsNone(
                     path_sac_config.incompatibility(model, check_training=True),
                     name,
                 )
+
+        if not found:
+            self.skipTest("no trained runs on this machine")
 
     def test_a_cbp_model_is_refused_without_cbp(self):
         with using_run("flight6_cbp"):

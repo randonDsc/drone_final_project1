@@ -108,9 +108,10 @@ class AreaPartition(unittest.TestCase):
         self.assertAlmostEqual(many.areas.sum(), AREA)
 
     def test_configured_points_sum_to_effective_area(self):
+        # sim_config.WIND's mean wind is only the hover demo's default; training
+        # and evaluation set their own every episode, so it is not checked here.
         wind = GustingWind(**sim_config.WIND)
         self.assertAlmostEqual(wind.areas.sum(), sim_config.WIND["effective_area"])
-        np.testing.assert_allclose(sim_config.WIND["mean_wind"], [10, 0, 0])
 
     def test_drag_is_quadratic(self):
         f1 = drag_forces([[2.0, 0, 0]], [1.0], 1.0, 1.0)
