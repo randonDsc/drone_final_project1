@@ -40,6 +40,8 @@ VERSION = 1
 #   total_timesteps: decisions to reach, 10 per simulated second.
 #   continual_backprop: True runs path_sac_config.CONTINUAL_BACKPROP on every
 #       hidden layer of the world model and policy; optional, False otherwise.
+#   tdmpc: optional overrides of TDMPC below for this run only, so earlier runs
+#       keep their own settings and stay resumable.
 TRAIN_RUNS = {
     # TD-MPC2 on flight1_entfloor_dist_rp_cbp_plan's setup, set up 2026-11-26:
     # curriculum "base_planned" (base stages plus Dijkstra routes from the route
@@ -66,9 +68,26 @@ TRAIN_RUNS = {
         "total_timesteps": 2_000_000,
         "continual_backprop": False,
     },
+
+    # tdmpc_plan with a 33x smaller entropy coefficient for the policy prior,
+    # set up 2026-11-30. In tdmpc_plan the prior's log-std climbed steadily
+    # (-1.2 at 100k, +0.45 at 990k, +1.10 at 1.63M; the cap is +2): Q is
+    # divided by its running scale, and one residual action barely moves a
+    # whole flight's return, so the entropy term outweighed Q's pull on the
+    # action. Training error stopped improving from about 1.2M (about 0.24 m
+    # while SAC cbp_plan reached 0.22-0.23), plausibly because the planner
+    # values each plan's end with an action sampled from that near-random
+    # prior. tdmpc_plan was halted at about 1.63M. Only entropy_coef differs.
+    "tdmpc_plan_ent3e6": {
+        "mode": "fresh",
+        "setup": "flight1_entfloor_dist_rp_cbp_plan",
+        "total_timesteps": 2_000_000,
+        "continual_backprop": False,
+        "tdmpc": {"entropy_coef": 3e-6},
+    },
 }
 
-TRAIN_RUN = "tdmpc_plan"
+TRAIN_RUN = "tdmpc_plan_ent3e6"
 
 # To continue TRAIN_RUN after a stop: "latest" picks the newest of its
 # interrupted_*, crashed_*, final_*, and checkpoints that still has a replay
@@ -76,7 +95,7 @@ TRAIN_RUN = "tdmpc_plan"
 # "runs/flight_tdmpc/tdmpc_cbp_plan/checkpoints/tdmpc_400000_steps.pt".
 # None starts TRAIN_RUN fresh. Stop training with Ctrl+C, which saves
 # interrupted_*.
-RESUME = None
+RESUME = "latest"
 
 TRAIN_COMMON = {
     # True: resume with an empty replay buffer if its .npz is missing. The
@@ -158,7 +177,7 @@ TDMPC = {
 # the Dijkstra route, each in all 8 EVAL_WIND_PROFILES: 560 flights per
 # controller, the same realizations the SAC runs were evaluated on.
 PATH_EVAL = {
-    "run_name": "tdmpc_plan",
+    "run_name": "tdmpc_plan_ent3e6",
 
     # Model .pt, or None for the run's final_model.pt.
     "model": None,
@@ -219,8 +238,9 @@ def activate(run_name=None):
     return setup
 
 
-def tdmpc_settings():
-    return dict(TDMPC)
+def tdmpc_settings(run_name=None):
+    """TDMPC with the run's own "tdmpc" overrides applied."""
+    return {**TDMPC, **run_entry(run_name).get("tdmpc", {})}
 
 
 def continual_backprop_settings(run_name=None):
@@ -279,7 +299,7 @@ def training_contract(run_name=None):
         "failure": path_sac_config.FAILURE,
         "episode": path_sac_config.EPISODE,
         "curriculum": path_sac_config.curriculum(),
-        "tdmpc": tdmpc_settings(),
+        "tdmpc": tdmpc_settings(run_name),
     }
     cbp = continual_backprop_settings(run_name)
 

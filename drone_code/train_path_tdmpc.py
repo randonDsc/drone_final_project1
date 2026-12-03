@@ -96,7 +96,7 @@ def main():
     from path_sac_env import make_path_sac_env
     from path_tdmpc_agent import TDMPC2, SegmentBuffer, resolve_device
 
-    settings = config.tdmpc_settings()
+    settings = config.tdmpc_settings(run["run_name"])
     cbp_settings = config.continual_backprop_settings(run["run_name"])
     device = resolve_device(settings["device"])
 
