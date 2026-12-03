@@ -21,9 +21,12 @@ Observation frame, normalized by path_sac_config.OBSERVATION_SCALES and clipped:
     21:24  angular velocity, body frame
     24:28  PID command: thrust minus hover thrust, then roll/pitch/yaw torque
     28:32  previous normalized action, the one applied up to this frame
+    32:35  only for runs with disturbance_observation: estimated external force,
+           world frame (DisturbanceEstimator)
 
 The observation is the last HISTORY_LENGTH frames, oldest first, one per decision.
-The first frame of an episode fills the whole history. Wind is never observed.
+The first frame of an episode fills the whole history. The simulator's wind is
+never observed; the estimate is computed from motion and rotor thrust alone.
 
 NumPy only apart from loading a model. Needs no running simulator: PathCore takes
 any object with DroneSim's methods.
@@ -42,6 +45,14 @@ from wind import DirectionSwing, quaternion_to_matrix
 
 FRAME_SIZE = 32
 OBSERVATION_SIZE = FRAME_SIZE * path_sac_config.HISTORY_LENGTH
+DISTURBANCE_SIZE = 3
+
+
+def observation_size(disturbance=None):
+    """Observation length, with or without the disturbance estimate."""
+    frame = FRAME_SIZE + (DISTURBANCE_SIZE if disturbance is not None else 0)
+
+    return frame * path_sac_config.HISTORY_LENGTH
 
 
 def wrap_angle(angle):
@@ -224,13 +235,77 @@ class ReferencePID:
         return bool(limits["xy_capped"] or limits["vertical_capped"])
 
 
+class DisturbanceEstimator:
+    """External force on the drone from its motion and its rotor thrust.
+
+    Per physics step, world frame, with g = (0, 0, -9.81):
+
+        m * dv/dt = R * (0, 0, T) + m * g + d
+        d = m * dv/dt - R * (0, 0, T) - m * g
+
+    dv/dt is the velocity change over the step (an accelerometer's job on a real
+    drone); T is the rotor thrust actually applied. The raw value is low-pass
+    filtered with time_constant. record() stores the pre-step values; the next
+    update() completes the difference with the post-step velocity.
+    """
+
+    def __init__(self, mass, time_constant):
+        self.mass = float(mass)
+        self.time_constant = float(time_constant)
+        self.reset()
+
+    def reset(self):
+        self.force = np.zeros(3)
+        self.pending = None
+
+    def record(self, state, total_thrust, dt):
+        """Before a physics step: its state, applied thrust, and length."""
+        self.pending = (
+            np.array(state["linear_velocity"], dtype=float),
+            quaternion_to_matrix(state["orientation"]),
+            float(total_thrust),
+            float(dt),
+        )
+
+    def update(self, state):
+        """After a physics step: fold its measurement into the estimate."""
+        if self.pending is None:
+            return self.force
+
+        velocity, R, thrust, dt = self.pending
+        self.pending = None
+
+        acceleration = (
+            np.asarray(state["linear_velocity"], dtype=float) - velocity
+        ) / dt
+
+        raw = (
+            self.mass * acceleration
+            - R[:, 2] * thrust
+            + np.array([0.0, 0.0, self.mass * hover_task.GRAVITY])
+        )
+
+        if np.all(np.isfinite(raw)):
+            share = 1.0 - np.exp(-dt / self.time_constant)
+            self.force = self.force + share * (raw - self.force)
+
+        return self.force
+
+
 def build_frame(state, sample, desired_attitude_angles, pid_command, hover_thrust,
-                previous_action):
-    """One observation frame. See the module docstring for its layout."""
+                previous_action, disturbance_force=None, disturbance_scale=1.0):
+    """One observation frame. See the module docstring for its layout.
+    disturbance_force is appended, divided by disturbance_scale, if given."""
     scales = path_sac_config.OBSERVATION_SCALES
     R = quaternion_to_matrix(state["orientation"])
 
     desired = hover_task.euler_to_quaternion(*desired_attitude_angles)
+
+    extra = (
+        []
+        if disturbance_force is None
+        else [np.asarray(disturbance_force, dtype=float) / disturbance_scale]
+    )
 
     frame = np.concatenate([
         (sample.position - state["position"]) / scales["position_error"],
@@ -247,6 +322,7 @@ def build_frame(state, sample, desired_attitude_angles, pid_command, hover_thrus
         [(pid_command[0] - hover_thrust) / scales["pid_thrust"]],
         np.asarray(pid_command[1:]) / scales["pid_torque"],
         previous_action,
+        *extra,
     ])
 
     return np.clip(
@@ -397,7 +473,11 @@ class PathCore:
     rate; the correction is held between decisions.
     """
 
-    def __init__(self, sim, log=print):
+    def __init__(self, sim, log=print, disturbance=None, residual_limits=None):
+        """disturbance: path_sac_config.disturbance_settings() of the run being
+        flown, or None for the observation without the estimate.
+        residual_limits: path_sac_config.residual_limits() of that run, or None
+        for RESIDUAL_LIMITS."""
         self.sim = sim
         self.decimation = path_sac_config.physics_steps_per_decision()
 
@@ -408,6 +488,8 @@ class PathCore:
 
         self.limits = hover_task.residual_limits_array(
             path_sac_config.RESIDUAL_LIMITS
+            if residual_limits is None
+            else residual_limits
         )
         self.check_residual_budget(log)
 
@@ -417,6 +499,17 @@ class PathCore:
         )
 
         self.pid = ReferencePID(sim.base_target(), sim.total_mass)
+
+        self.disturbance = None if disturbance is None else dict(disturbance)
+        self.estimator = (
+            None
+            if disturbance is None
+            else DisturbanceEstimator(
+                sim.total_mass, disturbance["time_constant"]
+            )
+        )
+        self.observation_size = observation_size(disturbance)
+
         self.frames = deque(maxlen=path_sac_config.HISTORY_LENGTH)
         self.completion = CompletionTracker()
 
@@ -450,7 +543,7 @@ class PathCore:
 
         if np.any(bound > budget):
             raise ValueError(
-                "path_sac_config.RESIDUAL_LIMITS exceed the rotor correction "
+                "The residual limits exceed the rotor correction "
                 f"budget: {np.round(bound, 3)} N against {budget:.3f} N."
             )
 
@@ -474,6 +567,9 @@ class PathCore:
         self.frames.clear()
         self.completion.reset()
         self.clear()
+
+        if self.estimator is not None:
+            self.estimator.reset()
 
     def apply_wind(self, wind, profile):
         """Start one episode's wind, from hover_task.sample_stage_wind."""
@@ -525,6 +621,14 @@ class PathCore:
         Also refreshes omega_ref: how fast the PID's own desired attitude is moving,
         which is what the reward's rate term compares against.
         """
+        extra = {}
+
+        if self.estimator is not None:
+            extra = {
+                "disturbance_force": self.estimator.update(state),
+                "disturbance_scale": self.disturbance["scale"],
+            }
+
         sample = self.sample()
         command = self.pid.read(state, sample, self.saturated)
         desired = self.pid.desired_attitude(state, command)
@@ -548,6 +652,7 @@ class PathCore:
             command,
             self.hover_thrust,
             self.action,
+            **extra,
         )
 
         if not self.frames:
@@ -570,6 +675,10 @@ class PathCore:
     def step(self, state, render=False):
         """One physics step; returns whether the mixer clipped a rotor."""
         sim = self.sim
+
+        # This state is the result of the previous physics step.
+        if self.estimator is not None:
+            self.estimator.update(state)
 
         if self.swing is not None:
             # Swing around the central direction; gusts fluctuate on top.
@@ -598,7 +707,11 @@ class PathCore:
         # u_final = u_PID + delta_u_SAC, added once, before the mixer.
         final = command + self.correction
 
-        _, saturated, _, _ = sim.step_command(state, *final, render=render)
+        speeds, saturated, _, _ = sim.step_command(state, *final, render=render)
+
+        if self.estimator is not None:
+            thrusts, _ = sim.motors.calculate(speeds)
+            self.estimator.record(state, np.sum(thrusts), sim.dt)
 
         self.saturated = bool(saturated)
         self.time += sim.dt

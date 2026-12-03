@@ -87,22 +87,29 @@ Four values in [-1, 1], multiplied by `RESIDUAL_LIMITS`:
 
 | Action | At +-1 |
 | --- | --- |
-| Thrust correction | +-0.8 N |
-| Roll torque correction | +-0.05 N m |
-| Pitch torque correction | +-0.03 N m |
-| Yaw torque correction | +-0.02 N m |
+| Thrust correction | +-3 N |
+| Roll torque correction | +-0.3 N m |
+| Pitch torque correction | +-0.3 N m |
+| Yaw torque correction | +-0.1 N m |
 
-The reference method bounds each rotor by `0.02 * T_lim`, with `T_lim = 1.5 m g`: 0.48 N
-here. That is a per-rotor limit, so it does not map directly onto these four axes. A
+These were raised about 8x on 2026-11-19 (from 0.8 N, 0.05 / 0.03 / 0.02 N m). The
+correction is added after the PID, and the pole-placement attitude loop (kp about
+3.3 N m/rad) pushes back on it, so a held torque is worth only `torque / kp` of tilt:
+about 0.5 degree with the old limits, which left SAC unable to beat random actions
+in 150k steps. 0.3 N m is about 5 degrees.
+
+Each rotor is bounded by `ROTOR_CORRECTION_FRACTION * T_lim`, with `T_lim = 1.5 m g`.
+A related method used a fraction of 0.02 (0.48 N here); it is now 0.1 (2.38 N). That
+is a per-rotor limit, so it does not map directly onto these four axes. A
 correction of `delta` gives rotors `inverse(A) * S * delta`, where `A` is the mixer's
 allocation matrix and `S` adds the torque the mixer shifts for the COM offset. The worst
 case over all sign combinations is the sum of absolute values, per rotor:
 
-    0.8/4 + 0.05/(4 * 0.21) + 0.03/(4 * 0.13) + 0.02/(4 * 0.06)  =  about 0.40 N
+    3/4 + 0.3/(4 * 0.21) + 0.3/(4 * 0.13) + 0.1/(4 * 0.06)  =  about 2.1 N
 
 The arms and yaw ratio there are rounded. `PathCore` computes this exactly from the real
 matrix, measured mass, and COM at startup, prints it, and refuses to run if a rotor could
-exceed 0.48 N. Rotors have about 3.1 N of headroom at hover.
+exceed 2.38 N. Rotors have about 3.1 N of headroom above hover and 3.97 N below it.
 
 Two different limits apply:
 
@@ -136,6 +143,22 @@ SAC replays old data, and fixed scales keep it valid.
 Frames are sampled at 10 Hz. Neither representation of attitude wraps: R columns have no
 jump, and the rotation vector goes the short way around. Ground truth only; wind is never
 observed. The hover model's 1 m cap on position error is not used: the clip passes +-10 m.
+
+**Disturbance estimate** (runs with `disturbance_observation`, such as
+`flight1_entfloor_dist_rp`). Each frame gains 3 values, 35 per frame and 140 in all:
+
+| Index | Meaning | Frame | Scale |
+| --- | --- | --- | --- |
+| 32:35 | Estimated external force `d` | World | 5 N |
+
+    d = m * dv/dt - R (0, 0, T_rotors) + m g (0, 0, 1)
+
+`dv/dt` is the velocity change over each physics step (an accelerometer on a real drone)
+and `T_rotors` the thrust the motors actually gave, after the mixer's clipping. It is
+low-pass filtered with a 0.05 s time constant (`path_sac_policy.DisturbanceEstimator`).
+In calm hover it reads zero; in wind it is the drag, about 9 N at 22 m/s. The simulator's
+wind force is never read. Without the option the frame stays at 32 values, and saved
+contracts of older runs still match.
 
 ## Reward
 
@@ -213,6 +236,21 @@ and corners add turns. Corners may be sharp, which nearly stops the drone there,
 Yaw stays at 0, as in the existing navigation. "Turns" change the direction of travel, not
 the heading.
 
+### Planned (Dijkstra) routes: curriculum `base_planned`
+
+`build_route_bank.py` (Isaac Sim, run once) plans random start -> goal routes in the
+warehouse and forest with the unchanged navigation planner and writes
+`drone_code/route_bank.json` (settings: `ROUTE_BANK`). Route type `"planned"` flies one in
+the open scene: moved to the episode start, turned and possibly mirrored about the
+vertical, fitted into the height range (`path_reference.place_planned`). The shape is the
+planner's exactly.
+
+`base_planned` is `base` plus planned routes: 15% of `turns`, 25% of `climbs_loops`, 30%
+of `full`, at speeds up to 2 m/s and accelerations up to 1.2 m/s^2 (the planner's limits).
+In the two strong stages they fly in their own 12-17 m/s wind (`PLANNED_WIND`). The
+bank's hash is part of the training contract. `base` is unchanged. Used by
+`flight1_entfloor_dist_rp_cbp_plan`.
+
 ## SAC
 
 stable-baselines3 SAC. Separate optimizations:
@@ -238,6 +276,20 @@ stable-baselines3 SAC. Separate optimizations:
 | Policy rate | 10 Hz | |
 | Total steps | 1,500,000 | About 24 hours at 17 steps per second |
 | Checkpoints | Every 50,000 | About 50 minutes |
+
+**Entropy floor.** A run with `ent_coef_min` keeps automatic tuning but clamps `alpha` to
+at least that value after every update (`entropy_floor.EntropyFloorSAC`). flight1's
+`alpha` fell to about 0.0006 in `short_slow` and recovered to 0.002-0.005 by itself later.
+`flight1_entfloor_dist_rp` uses 0.003: about 0.012 of entropy bonus per decision at the
+target entropy, a third of `short_slow`'s cost per decision (about 0.037) and under a
+tenth of `full`'s (about 0.14).
+
+**Per-run residual limits.** A run's `residual_limits` replaces the table above.
+`flight1_entfloor_dist_rp` uses roll/pitch +-0.45 N m (about 8 degrees of held tilt
+against the attitude loop) and yaw +-0.05 N m, thrust unchanged, because flight1's
+final replay buffer had pitch beyond 0.9 of its limit 22% of the time and roll 18%,
+yaw only 7%. Its worst rotor correction is 2.31-2.41 N, so the budget fraction is
+0.11 (2.62 N).
 
 These are project defaults, not published values. On this PC, 32 GB of RAM fits the buffer.
 Disk is the tighter limit at 51 GB free, so only the 2 newest buffers are kept.

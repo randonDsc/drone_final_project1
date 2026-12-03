@@ -360,12 +360,43 @@ def _route_points(rng, kind, start, heading, route, spacing):
     ])
 
 
-def sample_reference(rng, route, episode, route_type=None):
+def place_planned(rng, points, start_xy, height_range):
+    """A bank route moved to start_xy, turned and possibly mirrored about the
+    vertical through its first point, and moved into height_range.
+
+    Turning and mirroring keep every distance, corner, and climb, so the
+    reference flies the same shape the planner made.
+    """
+    points = np.asarray(points, dtype=float).reshape(-1, 3)
+    local = points - points[0]
+
+    if rng.random() < 0.5:
+        local[:, 1] = -local[:, 1]
+
+    angle = float(rng.uniform(-np.pi, np.pi))
+    c, s = np.cos(angle), np.sin(angle)
+    x = c * local[:, 0] - s * local[:, 1]
+    y = s * local[:, 0] + c * local[:, 1]
+
+    low, high = height_range
+    z = points[:, 2].copy()
+
+    # Anywhere inside the range the route fits; a route taller than the range
+    # keeps its bottom at low.
+    room = max((high - low) - (z.max() - z.min()), 0.0)
+    z += low + float(rng.uniform(0.0, room)) - z.min()
+
+    return np.column_stack([start_xy[0] + x, start_xy[1] + y, z])
+
+
+def sample_reference(rng, route, episode, route_type=None, bank=None):
     """Draw one route from a curriculum entry; return (kind, TimedReference).
 
     route: a stage's "route" settings. episode: path_sac_config.EPISODE.
     route_type: a name to always use, for evaluation. It draws nothing from
     weights, so a seed still fixes everything else.
+    bank: for route type "planned", a function returning the planned routes (a
+    list of point lists). Called only when a planned route is drawn.
     """
     kinds = list(route["weights"])
     weights = np.array([route["weights"][kind] for kind in kinds], dtype=float)
@@ -385,6 +416,30 @@ def sample_reference(rng, route, episode, route_type=None):
     speed = float(rng.uniform(*route["speed_range"]))
     acceleration = float(rng.uniform(*route["acceleration_range"]))
     hover_seconds = float(rng.uniform(*route["hover_seconds_range"]))
+
+    if kind == "planned":
+        if bank is None:
+            raise ValueError('Route type "planned" needs a route bank.')
+
+        routes = bank()
+        planned = route["planned"]
+        points = place_planned(
+            rng,
+            routes[int(rng.integers(len(routes)))],
+            start[:2],
+            (low, high),
+        )
+
+        return kind, TimedReference(
+            points,
+            float(rng.uniform(*planned["speed_range"])),
+            float(rng.uniform(*planned["acceleration_range"])),
+            planned["lateral_acceleration"],
+            planned["vertical_speed"],
+            start_hold=0.5,
+            end_hold=episode["settle_seconds"],
+            spacing=episode["spacing"],
+        )
 
     points = _route_points(
         rng, kind, start, heading, route, episode["spacing"]

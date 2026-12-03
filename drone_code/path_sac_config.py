@@ -43,11 +43,21 @@ VERSION = 1
 #       the model it started from).
 #   net_arch: hidden layer sizes; optional, SAC's policy_kwargs otherwise.
 #   continual_backprop: True runs CONTINUAL_BACKPROP; optional, False otherwise.
+#   disturbance_observation: True adds DISTURBANCE_OBSERVATION's estimated
+#       external force to every observation frame; optional, False otherwise.
+#   ent_coef_min: lower limit on SAC's automatic entropy coefficient; optional,
+#       none otherwise.
+#   residual_limits: replaces RESIDUAL_LIMITS for this run; optional.
 #
 # The folder is runs/flight_sac/<name>/. To train a second copy beside an
 # existing one, copy its entry under a new name.
 TRAIN_RUNS = {
-    # Path following in 0 to 7 m/s wind. Trained 2026-11-01 to 11-03.
+    # Path following with the pole-placement PID, thrust envelope, swinging gusty
+    # 10-22 m/s wind, and the 2026-11-19 failure limits. Same algorithm and
+    # schedule as the original flight1 (0-7 m/s, old PID, trained 2026-11-01 to
+    # 11-03), whose files were moved to runs/flight_sac/archive/flight1_oldpid.
+    # A first 150k-step attempt with the old, too small residual limits is in
+    # archive/flight1_smallresidual (flight6_cbp's in flight6_cbp_smallresidual).
     "flight1": {
         "mode": "fresh",
         "resume_model": None,
@@ -66,7 +76,8 @@ TRAIN_RUNS = {
     },
 
     # flight1's wind and schedule, with different layer sizes and Continual
-    # Backprop. Not trained yet.
+    # Backprop. Retrained 2026-11-19 with the new PID, wind, and failure limits;
+    # the old-PID run is in runs/flight_sac/archive/flight6_cbp_oldpid.
     "flight6_cbp": {
         "mode": "fresh",
         "resume_model": None,
@@ -77,7 +88,8 @@ TRAIN_RUNS = {
     },
 
     # flight6_cbp without Continual Backprop: the control for it. Comparing the
-    # two separates the effect of CBP from the effect of the layer sizes.
+    # two separates the effect of CBP from the effect of the layer sizes. The
+    # old-PID run is in runs/flight_sac/archive/flight6_nocbp_oldpid.
     "flight6_nocbp": {
         "mode": "fresh",
         "resume_model": None,
@@ -86,9 +98,78 @@ TRAIN_RUNS = {
         "net_arch": {"pi": [64, 128, 256, 64], "qf": [128, 256, 256, 128]},
         "continual_backprop": False,
     },
+
+    # flight1 plus three changes, set up 2026-11-21:
+    #   disturbance_observation: the policy sees the estimated external (wind)
+    #       force directly, instead of inferring it from four frames.
+    #   ent_coef_min 0.003: flight1's automatic coefficient fell to about 0.0006
+    #       in short_slow (100k-300k steps) and recovered to 0.002-0.005 by itself
+    #       in the later stages. 0.003 keeps stage 1 exploring. At the target
+    #       entropy of -4 it is worth about 0.012 per decision, a third of
+    #       short_slow's cost per decision (about 0.037) and under a tenth of
+    #       full's (about 0.14). 0.01 would outweigh short_slow's cost.
+    #   residual_limits: roll/pitch 0.3 -> 0.45 N m (about 5 -> 8 degrees of held
+    #       tilt against the attitude loop), yaw 0.1 -> 0.05. In flight1's final
+    #       replay buffer pitch was beyond 0.9 of its limit 22% of the time and
+    #       roll 18%, yaw only 7%. Thrust unchanged.
+    # And 2,000,000 steps instead of 1,500,000: 1.2M of them in "full".
+    # All change at once, so a gain against flight1 cannot be split between them.
+    "flight1_entfloor_dist_rp": {
+        "mode": "fresh",
+        "resume_model": None,
+        "curriculum": "base",
+        "total_timesteps": 2_000_000,
+        "disturbance_observation": True,
+        "ent_coef_min": 0.003,
+        "residual_limits": {
+            "thrust": 3.0,             # [N]
+            "roll_torque": 0.45,       # [N m]
+            "pitch_torque": 0.45,      # [N m]
+            "yaw_torque": 0.05,        # [N m]
+        },
+    },
+
+    # flight1_entfloor_dist_rp plus two changes, set up 2026-11-22:
+    #   continual_backprop: on flight1's own 256-256 network. The dormant-neuron
+    #       analysis found 27% (actor) / 32% (critics) of flight1's hidden units
+    #       dormant by the end, rising through training; the entfloor run is on the
+    #       same path. CBP kept them at about 5% / 13% in flight6_cbp.
+    #   curriculum "base_planned": the base stages plus Dijkstra routes from
+    #       ROUTE_BANK (planned offline in the warehouse and forest, flown in the
+    #       open scene), at the planner's speeds and accelerations. Navigation
+    #       flies those; base training never did (0.6 vs 1.2 m/s^2).
+    # Against flight1_entfloor_dist_rp, the gain cannot be split between the two.
+    "flight1_entfloor_dist_rp_cbp_plan": {
+        "mode": "fresh",
+        "resume_model": None,
+        "curriculum": "base_planned",
+        "total_timesteps": 2_000_000,
+        "continual_backprop": True,
+        "disturbance_observation": True,
+        "ent_coef_min": 0.003,
+        "residual_limits": {
+            "thrust": 3.0,             # [N]
+            "roll_torque": 0.45,       # [N m]
+            "pitch_torque": 0.45,      # [N m]
+            "yaw_torque": 0.05,        # [N m]
+        },
+    },
+
+    # flight1 fine-tuned on light wind: curriculum "light", the original flight1's
+    # 0-7 m/s speeds with the current gusts and swinging direction. Starts from
+    # flight1's final model and replay buffer at 1.5M steps, so it goes straight
+    # into the light "full" stage (2-7 m/s, 10% calm); the earlier stages are
+    # skipped. The buffer's strong-wind transitions are replaced as it fills.
+    # Set up 2026-11-24.
+    "flight1_light": {
+        "mode": "finetune",
+        "resume_model": "runs/flight_sac/flight1/final_model.zip",
+        "curriculum": "light",
+        "total_timesteps": 2_000_000,
+    },
 }
 
-TRAIN_RUN = "flight6_cbp"
+TRAIN_RUN = "flight1_light"
 
 # To continue TRAIN_RUN after a stop: "latest" picks the newest of its
 # interrupted_*, crashed_*, final_*, and checkpoints that still has a replay
@@ -97,7 +178,7 @@ TRAIN_RUN = "flight6_cbp"
 # None starts TRAIN_RUN as its entry says. A resume must match the run's saved
 # contract exactly. Stop training with Ctrl+C, which saves interrupted_*;
 # closing the window loses everything since the last checkpoint.
-RESUME = "latest"
+RESUME = None
 
 # The same for every run.
 TRAIN_COMMON = {
@@ -116,7 +197,7 @@ TRAIN_COMMON = {
 
 # eval_path_sac.py
 PATH_EVAL = {
-    "run_name": "flight1",
+    "run_name": "flight1_light",
 
     # Model .zip, or None for the run's final_model.zip.
     "model": None,
@@ -135,20 +216,51 @@ PATH_EVAL = {
 
 # navigate_path_sac.py
 PATH_NAV = {
-    # "pid" or "pid_sac". pid_sac stops with an error if the model is missing or
-    # incompatible; it never quietly flies PID only.
-    "mode": "pid",
+    # Lists of equal length, one entry per approach, flown in order on the same
+    # route and wind; the traces stay on screen in one color per approach.
+    # mode: "pid" or "pid_sac". pid_sac stops with an error if the model is
+    # missing or incompatible; it never quietly flies PID only. "pid" ignores
+    # run_name and model (use None). model: a .zip, or None for the run's
+    # final_model.zip. A single value instead of a list is one approach.
+    "mode": ["pid", "pid_sac", "pid_sac", "pid_sac", "pid_sac", "pid_sac"],
+    "run_name": [None, "flight1", "flight6_cbp", "flight1_entfloor_dist_rp",
+                 "flight1_entfloor_dist_rp_cbp_plan", "flight1_light"],
+    "model": [None, None, None, None, None, None],
 
-    "run_name": "flight1",
+    # A name from EVAL_WIND_PROFILES or NAV_WIND_PROFILES.
+    "wind_profile": "gusty_20",
+    "seed": 8,
 
-    # Model .zip, or None for the run's final_model.zip.
-    "model": None,
+    # True skips the takeoff: start where the launch ends, hovering on the
+    # reference with the motors spinning, as every training episode starts, with
+    # the residual on from the first step. False starts on the pad, motors off,
+    # PID only until the launch ends. Saved results get an "_airborne" suffix.
+    "airborne_start": True,
+
+    "gui": True,
+}
+
+# watch_path_sac.py: fly several approaches one after another on the same route,
+# start, and wind, with every trace kept on screen in its approach's color.
+# mode, run_name, and model are lists of equal length, one entry per approach,
+# flown in order. mode "pid" ignores run_name and model; "pid_sac" uses the run's
+# observation and its model .zip, or the run's final_model.zip for None.
+# A failure is marked and printed, but the flight keeps going to the route's end.
+PATH_WATCH = {
+    "mode": ["pid", "pid_sac"],
+    "run_name": [None, "flight1"],
+    "model": [None, None],
+
+    # "open": a route of route_type from route_stage in the open scene, starting
+    # airborne at hover, as in training. "dijkstra": the warehouse route of
+    # PATH_NAV, from the launch pad; the residual starts after the launch.
+    "scene": "open",
+    "route_type": "figure_eight",   # a value of EVAL_SCENARIOS, for "open"
+    "route_stage": "full",          # a curriculum stage name, for "open"
 
     # A name from EVAL_WIND_PROFILES or NAV_WIND_PROFILES.
     "wind_profile": "gusty_top",
     "seed": 8,
-
-    "gui": True,
 }
 
 # sweep_path_sac.py. Each variant is a separately trained model, in its own
@@ -185,25 +297,41 @@ RL_RATE_HZ = 10
 
 # ---------- Residual ----------
 
-# Reference scale from a related method, per rotor: |delta_T_i| <= 0.02 * T_lim,
-# with T_lim = 1.5 * m * g. For this 1.62 kg drone that is 0.48 N per rotor. It is
-# used here only as the budget for the check below.
-ROTOR_CORRECTION_FRACTION = 0.02
+# Per-rotor budget: |delta_T_i| <= ROTOR_CORRECTION_FRACTION * T_lim, with
+# T_lim = 1.5 * m * g. A related method used 0.02 (0.48 N per rotor here); that was
+# sized for a soft PID. Raised to 0.1 (2.38 N per rotor) on 2026-11-19 with the
+# limits below. Hover is 3.97 N per rotor and the rotor maximum 7.07 N, so even
+# the worst case stays between 1.9 and 6.1 N. Raised to 0.11 (2.62 N) on
+# 2026-11-21 for flight1_entfloor_dist_rp's larger roll/pitch limits (worst case
+# 2.31-2.41 N, so every rotor stays between 1.5 and 6.4 N). Only this startup
+# check reads it; no saved contract does.
+ROTOR_CORRECTION_FRACTION = 0.11
 ROTOR_LIMIT_MASS_FACTOR = 1.5
 
-# Correction at action = +-1, before the mixer. One rotor receives approximately
+# Correction at action = +-1, added after the PID, before the mixer.
+#
+# The pole-placement attitude loop (kp about 3.3 N m/rad roll/pitch, 0.75 yaw)
+# pushes back on any added torque, so a held correction is worth only
+# torque / kp of tilt. The old limits (0.05 / 0.03 / 0.02 N m, 0.8 N) were worth
+# about 0.5 degree, too little to change the reward: flight1 and flight6_cbp
+# trained 150k steps on them (2026-11-19) without improving on random actions.
+# Raised about 8x: 0.3 N m is about 5 degrees roll/pitch, 0.1 N m about 8 degrees
+# yaw, 3 N about 1.9 m/s^2.
+#
+# One rotor receives approximately
 #
 #     thrust / 4  +  roll / (4 * 0.21)  +  pitch / (4 * 0.13)  +  yaw / (4 * 0.06)
 #
-# with all four at their limits: 0.20 + 0.06 + 0.06 + 0.08 = 0.40 N. That leaves
-# margin below 0.48 N for the uneven arms and COM shift. path_sac_policy checks the
-# exact sum against the real allocation matrix at startup, and refuses to run if
-# any rotor can exceed the budget.
+# with all four at their limits: 0.75 + 0.36 + 0.58 + 0.42 = 2.1 N. path_sac_policy
+# checks the exact sum against the real allocation matrix at startup, and refuses
+# to run if any rotor can exceed the budget.
+#
+# A TRAIN_RUNS entry may replace these with its own residual_limits.
 RESIDUAL_LIMITS = {
-    "thrust": 0.8,             # [N]
-    "roll_torque": 0.05,       # [N m]
-    "pitch_torque": 0.03,      # [N m]
-    "yaw_torque": 0.02,        # [N m]
+    "thrust": 3.0,             # [N]
+    "roll_torque": 0.3,        # [N m]
+    "pitch_torque": 0.3,       # [N m]
+    "yaw_torque": 0.1,         # [N m]
 }
 
 # ---------- Observation ----------
@@ -226,6 +354,24 @@ OBSERVATION_SCALES = {
 }
 
 OBSERVATION_CLIP = 10.0
+
+# For runs with disturbance_observation. The external force, world frame:
+#
+#     d = m * a_measured - R * (0, 0, T_rotors) + m * g * (0, 0, 1)
+#
+# a_measured is the change in velocity over each physics step, standing in for an
+# accelerometer; T_rotors is the thrust the motors actually gave after the mixer's
+# clipping, not the PID's command. In calm air d is about zero; in wind it is the
+# drag. Low-pass filtered, then divided by scale and appended to every frame.
+# Real drones can compute this from their IMU and motor speeds. The simulator's
+# wind force itself is never observed.
+#
+# Holding 22 m/s takes about 9 N, so a 5 N scale keeps it near 2.
+# Kept out of OBSERVATION_SCALES so runs without it keep their saved contracts.
+DISTURBANCE_OBSERVATION = {
+    "scale": 5.0,            # [N]
+    "time_constant": 0.05,   # [s], first-order low-pass, about 3 Hz
+}
 
 # ---------- Reward ----------
 
@@ -353,7 +499,7 @@ BASE_WIND = {
 # models trained on them are refused by the PID contract anyway.
 #
 # A stage applies until the total training step reaches until_step.
-# Route limits of the last three stages, which differ only in wind.
+# Route limits of the "full" stage.
 FULL_ROUTE = {
     "weights": {
         "hover": 0.05, "straight": 0.15, "altitude": 0.15,
@@ -479,11 +625,127 @@ STAGES = (
     },
 )
 
+# ---------- Planned (Dijkstra) routes ----------
+
+# build_route_bank.py plans random start -> goal routes with the navigation
+# planner (navigation.plan_flight on the scene's occupancy grid, corners rounded as
+# in path_navigation.plan_route) and saves their polylines here. Training flies them
+# in the open scene as route type "planned": moved to the episode's start, turned
+# and possibly mirrored about the vertical, and fitted into EPISODE's height range.
+ROUTE_BANK = {
+    "file": "drone_code/route_bank.json",
+    "scenes": ("original", "forest"),       # names in NAVIGATION_SCENES
+    "routes_per_scene": 150,
+    "seed": 0,
+
+    # Random start and goal: free cells at these heights [m], this far apart
+    # horizontally [m]. Kept only if the planned route is this long [m], climbs
+    # through at most max_height_span (so it fits EPISODE's height range), and
+    # has at least one corner.
+    "height_range": (1.2, 4.4),
+    "distance_range": (6.0, 30.0),
+    "length_range": (6.0, 40.0),
+    "max_height_span": 3.4,
+    "min_waypoints": 3,
+
+    # navigation's own corner rounding radius, checked against the grid [m].
+    "corner_radius": 0.4,
+}
+
+
+def _with_planned(stage, weight, planned, wind=None):
+    """A copy of a stage that also flies planned routes, weight of the time.
+
+    The other route types keep their proportions. planned: speed_range,
+    acceleration_range, lateral_acceleration, vertical_speed for those routes.
+    wind: a profile used instead of the stage's for planned routes only.
+    """
+    route = dict(stage["route"])
+    route["weights"] = {
+        **{name: value * (1.0 - weight) for name, value in route["weights"].items()},
+        "planned": weight,
+    }
+    route["planned"] = planned
+    result = dict(stage, route=route)
+
+    if wind is not None:
+        result["planned_wind"] = wind
+
+    return result
+
+
+# The planner's limits are 2 m/s and 1.2 m/s^2 (NAVIGATION). Holding 20 m/s of
+# wind already takes about 5 m/s^2 of the thrust envelope, so planned routes at the
+# full limits fly in at most 12-17 m/s (the turns stage's wind) instead.
+PLANNED_WIND = {
+    "no_wind_probability": 0.0,
+    "mean_speed_range": (12.0, 17.0),
+    "gust_scale_range": (0.0, 0.0),
+    "direction_rate_range": (0.0, 0.0),
+    "turbulence_intensity_range": (0.15, 0.25),
+    "swing_degrees_range": (10.0, 25.0),
+    "swing_timescale_range": (0.3, 1.0),
+}
+
+PLANNED_STAGES = (
+    STAGES[0],
+    _with_planned(STAGES[1], 0.15, {
+        "speed_range": (0.8, 1.2),
+        "acceleration_range": (0.4, 0.6),
+        "lateral_acceleration": 0.6,
+        "vertical_speed": 0.6,
+    }),
+    _with_planned(STAGES[2], 0.25, {
+        "speed_range": (1.2, 1.8),
+        "acceleration_range": (0.6, 1.0),
+        "lateral_acceleration": 0.9,
+        "vertical_speed": 1.0,
+    }, PLANNED_WIND),
+    _with_planned(STAGES[3], 0.3, {
+        "speed_range": (1.5, 2.0),
+        "acceleration_range": (0.8, 1.2),
+        "lateral_acceleration": 1.2,
+        "vertical_speed": 1.2,
+    }, PLANNED_WIND),
+)
+
+# ---------- Light wind (added 2026-11-24) ----------
+
+# Every model trained on STAGES flies light wind worse than PID only (about 2x the
+# RMSE below 10 m/s), since training starts at 10 m/s. LIGHT_STAGES are STAGES
+# with each stage's mean wind speed and calm share put back to the original
+# flight1 curriculum's (old PID, before 2026-11-19; values from git history).
+# Everything else is the current one: routes, speed-scaled gusts
+# (turbulence_intensity) and the swinging direction. At 2-7 m/s, 15-25% gusts give
+# about 0.3-1.75 m/s std, close to the old fixed 0.5-1.0 m/s.
+# (calm share, mean wind speed [m/s]) per stage, in STAGES order.
+OLD_WIND_SPEEDS = (
+    (0.5, (0.0, 2.0)),      # short_slow
+    (0.2, (0.0, 4.0)),      # turns
+    (0.1, (1.0, 6.0)),      # climbs_loops
+    (0.1, (2.0, 7.0)),      # full
+)
+
+LIGHT_STAGES = tuple(
+    dict(stage, wind={
+        **stage["wind"],
+        "no_wind_probability": calm,
+        "mean_speed_range": speeds,
+    })
+    for stage, (calm, speeds) in zip(STAGES, OLD_WIND_SPEEDS)
+)
+
 # Named in TRAIN_RUNS. Saved contracts store the stages in full, so changing one
 # here makes resuming a run trained on it refuse; add a new curriculum instead.
 CURRICULA = {
     # The four stages above; "full" never ends.
     "base": STAGES,
+
+    # base, with planned routes from turns on (15%, 25%, 30%).
+    "base_planned": PLANNED_STAGES,
+
+    # base in light wind: see LIGHT_STAGES.
+    "light": LIGHT_STAGES,
 }
 
 # ---------- SAC ----------
@@ -656,7 +918,18 @@ NAV_WIND_PROFILES = {
         "swing_degrees_range": (20.0, 20.0),
         "swing_timescale_range": (1.5, 1.5),
     },
-    # The same at 15 m/s: gusts 3 m/s std.
+    # 12-17 m/s, the "turns" stage's wind: 15-20% gusts, swinging 10-20 degrees
+    # every 0.5-1.2 s.
+    "gusty_12_17": {
+        "no_wind_probability": 0.0,
+        "mean_speed_range": (12.0, 17.0),
+        "gust_scale_range": (0.0, 0.0),
+        "direction_rate_range": (0.0, 0.0),
+        "turbulence_intensity_range": (0.15, 0.2),
+        "swing_degrees_range": (10.0, 20.0),
+        "swing_timescale_range": (0.5, 1.2),
+    },
+    # gusty_10 at 15 m/s: gusts 3 m/s std.
     "gusty_15": {
         "no_wind_probability": 0.0,
         "mean_speed_range": (15.0, 15.0),
@@ -665,6 +938,26 @@ NAV_WIND_PROFILES = {
         "turbulence_intensity_range": (0.2, 0.2),
         "swing_degrees_range": (20.0, 20.0),
         "swing_timescale_range": (1.5, 1.5),
+    },
+    # Exactly 20 m/s, otherwise the `full` stage's wind (as gusty_top): gusts
+    # 15-25% of the wind speed (3-5 m/s std), swinging 10-25 degrees every
+    # 0.3-0.8 s.
+    "gusty_20": {
+        "no_wind_probability": 0.0,
+        "mean_speed_range": (20.0, 20.0),
+        "gust_scale_range": (0.0, 0.0),
+        "direction_rate_range": (0.0, 0.0),
+        "turbulence_intensity_range": (0.15, 0.25),
+        "swing_degrees_range": (10.0, 25.0),
+        "swing_timescale_range": (0.3, 0.8),
+    },
+    # The old (pre-curriculum) wind at its top speed: exactly 7 m/s mean, normal
+    # gusts, direction turning slowly (training_range's style).
+    "old_7": {
+        "no_wind_probability": 0.0,
+        "mean_speed_range": (7.0, 7.0),
+        "gust_scale_range": (0.5, 1.0),
+        "direction_rate_range": (0.0, 0.2),
     },
 }
 
@@ -782,6 +1075,84 @@ def continual_backprop_settings():
         return dict(CONTINUAL_BACKPROP)
 
     return None
+
+
+def run_entry(run_name=None):
+    """The TRAIN_RUNS entry for a run folder name; None is the active run.
+
+    Sweep variants use PATH_SWEEP's train_run. Names that are not listed, such
+    as archived runs, get an empty entry: the default observation.
+    """
+    if run_name is None:
+        return TRAIN_RUNS[train_run()]
+
+    if run_name in TRAIN_RUNS:
+        return TRAIN_RUNS[run_name]
+
+    if run_name.startswith(f"{PATH_SWEEP['base_run_name']}_"):
+        return TRAIN_RUNS[PATH_SWEEP["train_run"]]
+
+    return {}
+
+
+def disturbance_settings(run_name=None):
+    """DISTURBANCE_OBSERVATION if the run observes it, otherwise None."""
+    if run_entry(run_name).get("disturbance_observation", False):
+        return dict(DISTURBANCE_OBSERVATION)
+
+    return None
+
+
+def entropy_floor():
+    """The active run's lower limit on the entropy coefficient, or None."""
+    return run_entry().get("ent_coef_min")
+
+
+def residual_limits(run_name=None):
+    """The run's residual limits: its own, or RESIDUAL_LIMITS."""
+    return dict(run_entry(run_name).get("residual_limits", RESIDUAL_LIMITS))
+
+
+def uses_planned_routes():
+    """Whether the active run's curriculum flies planned routes."""
+    return any(
+        stage["route"]["weights"].get("planned", 0.0) > 0.0
+        for stage in curriculum()
+    )
+
+
+_route_bank = None
+
+
+def route_bank():
+    """ROUTE_BANK's routes, loaded once: a list of (N, 3) point lists."""
+    global _route_bank
+
+    if _route_bank is None:
+        path = Path(__file__).resolve().parents[1] / ROUTE_BANK["file"]
+
+        if not path.is_file():
+            raise FileNotFoundError(
+                f"{path} is missing. Build it first with "
+                "drone_code/build_route_bank.py."
+            )
+
+        data = json.loads(path.read_text(encoding="utf-8"))
+        _route_bank = [route["points"] for route in data["routes"]]
+
+    return _route_bank
+
+
+def route_bank_digest():
+    """A hash of the route bank file, so a resume notices a rebuilt bank."""
+    import hashlib
+
+    path = Path(__file__).resolve().parents[1] / ROUTE_BANK["file"]
+
+    if not path.is_file():
+        return None
+
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def stage_by_name(name):
@@ -907,9 +1278,14 @@ def reward_settings():
     return reward
 
 
-def policy_contract():
-    """What a saved policy needs in order to fly. Any change needs a new model."""
-    return {
+def policy_contract(run_name=None):
+    """What a saved policy needs in order to fly. Any change needs a new model.
+
+    run_name picks whose observation (see run_entry); None is the active run. A
+    run without the disturbance observation has no "disturbance_observation"
+    entry, so contracts saved before it existed still match.
+    """
+    contract = {
         "workflow": "flight_sac",
         "version": VERSION,
         "rl_rate_hz": RL_RATE_HZ,
@@ -917,9 +1293,15 @@ def policy_contract():
         "history_length": HISTORY_LENGTH,
         "observation_scales": OBSERVATION_SCALES,
         "observation_clip": OBSERVATION_CLIP,
-        "residual_limits": RESIDUAL_LIMITS,
+        "residual_limits": residual_limits(run_name),
         "pid": sim_config.PID,
     }
+    disturbance = disturbance_settings(run_name)
+
+    if disturbance is not None:
+        contract["disturbance_observation"] = disturbance
+
+    return contract
 
 
 def training_contract():
@@ -938,6 +1320,14 @@ def training_contract():
     if cbp is not None:
         contract["continual_backprop"] = cbp
 
+    floor = entropy_floor()
+
+    if floor is not None:
+        contract["ent_coef_min"] = floor
+
+    if uses_planned_routes():
+        contract["route_bank"] = route_bank_digest()
+
     return contract
 
 
@@ -951,8 +1341,9 @@ def write_contract(run_dir):
     )
 
 
-def incompatibility(model_path, check_training=False):
-    """Why this model cannot be used here, or None if it can."""
+def incompatibility(model_path, check_training=False, run_name=None):
+    """Why this model cannot be used here, or None if it can. run_name picks
+    whose observation to expect (see run_entry); None is the active run."""
     path = model_contract.run_folder(model_path) / CONTRACT_FILE
 
     if not path.is_file():
@@ -963,7 +1354,7 @@ def incompatibility(model_path, check_training=False):
         )
 
     saved = json.loads(path.read_text(encoding="utf-8"))
-    groups = [("policy", policy_contract())]
+    groups = [("policy", policy_contract(run_name))]
 
     if check_training:
         groups.append(("training", training_contract()))

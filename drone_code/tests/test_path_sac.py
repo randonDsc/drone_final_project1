@@ -12,10 +12,13 @@ import hover_task
 import sim_config
 
 from path_sac_policy import (
+    FRAME_SIZE,
+    DisturbanceEstimator,
     ReferencePID,
     attitude_error,
     failure_penalty,
     huber,
+    observation_size,
     rotor_correction_bound,
 )
 from path_reference import (
@@ -112,6 +115,88 @@ class ReferenceTests(unittest.TestCase):
 
         self.assertEqual(first[0], second[0])
         np.testing.assert_array_equal(first[1].path, second[1].path)
+
+
+class PlannedRouteTests(unittest.TestCase):
+    # An L with a climb, like a short planner route.
+    bank_route = [(5.0, 5.0, 1.5), (9.0, 5.0, 1.5), (9.0, 8.0, 3.0)]
+
+    def bank(self):
+        return [self.bank_route]
+
+    def stage(self):
+        return path_sac_config.CURRICULA["base_planned"][-1]
+
+    def test_shape_is_kept_and_fits_the_height_range(self):
+        from path_reference import place_planned
+
+        original = np.array(self.bank_route)
+        low, high = path_sac_config.EPISODE["height_range"]
+
+        for seed in range(20):
+            points = place_planned(
+                np.random.default_rng(seed), original, (1.0, -2.0), (low, high)
+            )
+
+            np.testing.assert_allclose(points[0, :2], (1.0, -2.0))
+            # Turning and mirroring keep every segment length and the climb.
+            np.testing.assert_allclose(
+                np.linalg.norm(np.diff(points, axis=0), axis=1),
+                np.linalg.norm(np.diff(original, axis=0), axis=1),
+            )
+            np.testing.assert_allclose(np.diff(points[:, 2]), np.diff(original[:, 2]))
+            self.assertGreaterEqual(points[:, 2].min(), low - 1e-9)
+            self.assertLessEqual(points[:, 2].max(), high + 1e-9)
+
+    def test_planned_reference_respects_its_limits(self):
+        stage = self.stage()
+        planned = stage["route"]["planned"]
+
+        _, reference = sample_reference(
+            np.random.default_rng(1), stage["route"], path_sac_config.EPISODE,
+            "planned", bank=self.bank,
+        )
+        speeds = np.linalg.norm(reference.velocities, axis=1)
+
+        self.assertLessEqual(speeds.max(), planned["speed_range"][1] + 1e-9)
+        self.assertEqual(speeds[0], 0.0)
+        self.assertEqual(speeds[-1], 0.0)
+
+    def test_planned_needs_a_bank(self):
+        with self.assertRaises(ValueError):
+            sample_reference(
+                np.random.default_rng(0), self.stage()["route"],
+                path_sac_config.EPISODE, "planned",
+            )
+
+    def test_weights_still_sum_to_one(self):
+        for stage in path_sac_config.CURRICULA["base_planned"]:
+            self.assertAlmostEqual(sum(stage["route"]["weights"].values()), 1.0)
+
+    def test_base_curriculum_is_untouched(self):
+        # Runs trained on "base" must keep resuming.
+        for stage in path_sac_config.CURRICULA["base"]:
+            self.assertNotIn("planned", stage["route"]["weights"])
+            self.assertNotIn("planned_wind", stage)
+
+    def test_base_draws_do_not_change(self):
+        # Same seed, same route as before planned routes existed: the bank is
+        # never asked for.
+        def no_bank():
+            raise AssertionError("bank used")
+
+        stage = path_sac_config.CURRICULA["base"][-1]
+
+        for seed in range(30):
+            first = sample_reference(
+                np.random.default_rng(seed), stage["route"], path_sac_config.EPISODE
+            )
+            second = sample_reference(
+                np.random.default_rng(seed), stage["route"], path_sac_config.EPISODE,
+                bank=no_bank,
+            )
+            self.assertEqual(first[0], second[0])
+            np.testing.assert_array_equal(first[1].path, second[1].path)
 
 
 class CornerTests(unittest.TestCase):
@@ -235,15 +320,117 @@ class ResidualTests(unittest.TestCase):
             * motor["torque_coefficient"] / motor["thrust_coefficient"],
         ])
 
-        bound = rotor_correction_bound(
-            allocation,
-            hover_task.residual_limits_array(path_sac_config.RESIDUAL_LIMITS),
-            np.zeros(3),
+        budget = (
+            path_sac_config.ROTOR_CORRECTION_FRACTION
+            * path_sac_config.ROTOR_LIMIT_MASS_FACTOR * 1.62 * 9.81
+        )
+        rotor_max = motor["thrust_coefficient"] * motor["max_speed"] ** 2
+        hover = 1.62 * 9.81 / 4
+
+        # Every run's limits, with the small COM offset the real drone has.
+        for name in path_sac_config.TRAIN_RUNS:
+            with self.subTest(run=name):
+                bound = rotor_correction_bound(
+                    allocation,
+                    hover_task.residual_limits_array(
+                        path_sac_config.residual_limits(name)
+                    ),
+                    np.array([0.005, 0.005, 0.0]),
+                )
+
+                # Even the worst correction leaves every rotor between off
+                # and full.
+                self.assertTrue(np.all(hover - bound > 0.0), bound)
+                self.assertTrue(np.all(hover + bound < rotor_max), bound)
+
+                self.assertTrue(np.all(bound <= budget), bound)
+
+    def test_only_the_new_run_changes_its_limits(self):
+        for name in ("flight1", "flight6_cbp", "flight6_nocbp"):
+            self.assertEqual(
+                path_sac_config.policy_contract(name)["residual_limits"],
+                path_sac_config.RESIDUAL_LIMITS,
+            )
+
+        limits = path_sac_config.residual_limits("flight1_entfloor_dist_rp")
+        self.assertEqual(limits["roll_torque"], 0.45)
+        self.assertEqual(limits["yaw_torque"], 0.05)
+
+
+class DisturbanceTests(unittest.TestCase):
+    mass = 1.62
+    dt = 1.0 / 120.0
+
+    def fly(self, estimator, force, thrust, steps, tilt=0.0):
+        """Integrate m dv/dt = R (0,0,T) + m g + force, feeding the estimator."""
+        from wind import quaternion_to_matrix
+
+        orientation = hover_task.euler_to_quaternion(tilt, 0.0, 0.0)
+        R = quaternion_to_matrix(orientation)
+
+        state = level_state()
+        state["orientation"] = orientation
+
+        for _ in range(steps):
+            estimator.update(state)
+            estimator.record(state, thrust, self.dt)
+
+            acceleration = (
+                R[:, 2] * thrust + np.asarray(force)
+            ) / self.mass + np.array([0.0, 0.0, -hover_task.GRAVITY])
+
+            state = dict(state)
+            state["linear_velocity"] = (
+                state["linear_velocity"] + acceleration * self.dt
+            )
+
+        return estimator.update(state)
+
+    def test_hover_in_calm_air_reads_zero(self):
+        estimator = DisturbanceEstimator(self.mass, 0.05)
+        force = self.fly(estimator, np.zeros(3), self.mass * 9.81, 60)
+
+        np.testing.assert_allclose(force, np.zeros(3), atol=1e-9)
+
+    def test_steady_push_is_recovered_while_tilted(self):
+        push = np.array([-6.0, 2.0, -1.0])
+        estimator = DisturbanceEstimator(self.mass, 0.05)
+        force = self.fly(estimator, push, 18.0, 120, tilt=0.3)
+
+        # One second is 20 time constants: fully settled.
+        np.testing.assert_allclose(force, push, atol=1e-6)
+
+    def test_reset_forgets(self):
+        estimator = DisturbanceEstimator(self.mass, 0.05)
+        self.fly(estimator, np.array([5.0, 0.0, 0.0]), 16.0, 30)
+        estimator.reset()
+
+        np.testing.assert_array_equal(estimator.force, np.zeros(3))
+        self.assertIsNone(estimator.pending)
+
+
+class ObservationContractTests(unittest.TestCase):
+    def test_size_grows_only_with_the_estimate(self):
+        history = path_sac_config.HISTORY_LENGTH
+
+        self.assertEqual(observation_size(None), FRAME_SIZE * history)
+        self.assertEqual(
+            observation_size(path_sac_config.DISTURBANCE_OBSERVATION),
+            (FRAME_SIZE + 3) * history,
         )
 
-        budget = 0.02 * 1.5 * 1.62 * 9.81
+    def test_older_runs_keep_their_contract(self):
+        for name in ("flight1", "flight6_cbp", "flight6_nocbp"):
+            contract = path_sac_config.policy_contract(name)
+            self.assertNotIn("disturbance_observation", contract)
 
-        self.assertTrue(np.all(bound <= budget), bound)
+        contract = path_sac_config.policy_contract("flight1_entfloor_dist_rp")
+        self.assertIn("disturbance_observation", contract)
+
+    def test_unlisted_run_gets_the_default_observation(self):
+        self.assertIsNone(
+            path_sac_config.disturbance_settings("archive/flight1_oldpid")
+        )
 
 
 if __name__ == "__main__":
