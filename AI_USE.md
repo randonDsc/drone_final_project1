@@ -10418,6 +10418,206 @@ ChatGPT supported conceptual understanding, candidate code, debugging procedures
 The student defined the research direction and comparison questions, ran or commissioned the experiments in the local environment, supplied error logs and observed behavior, chose which results were useful, and determined which code to retain or share. Observed simulator results are not interchangeable with deployment validation.
 
 
+## Colin Tran — Post-checkpoint continuation (compiled December 4, 2026)
+
+**Tool:** OpenAI Codex, with conversational explanations, repository inspection, code editing, command execution, and web research where indicated.
+
+**Coverage and provenance:** This continuation follows Colin's November 6 checkpoint entries above and covers subsequent project-related messages available in this conversation through December 4. It is a selected prompt record, not an exhaustive account export. Quoted prompts below are original user wording; explanatory paragraphs are summaries of the assistance and outcomes. Individual message dates are not reconstructed when unavailable. The compilation date is not the date of every prompt. Earlier entries and other contributors' records are preserved unchanged. The preceding progress table describes the earlier checkpoint only.
+
+### 22. Selecting the wind-evaluation task and inspecting the shared code
+
+**Original user prompts:**
+
+> doing #2
+
+> how do i provide access to my repository --> can you pull the most recent changes to the local repo we have on our desktop and analyze it
+
+> ok can we start on working to develop task #2 now? -- give checkpoint updates to me as to what is changing and occurring
+
+**AI assistance:** Helped identify Colin's assigned task as evaluation of sudden wind-direction and mean-speed changes. Inspected the shared project and explained the relationship between PID, residual SAC, simulator configuration, and saved policies. Assisted with Git synchronization and commands for the local checkout.
+
+**Outcome and limitations:** This work moved beyond the earlier Isaac Lab PID/Lee baseline contribution into the group's Isaac Sim residual-SAC workflow. These are different configurations and should not be described as one unchanged experiment.
+
+### 23. Simulator startup and matched disturbance tests
+
+**Original user prompts:**
+
+> resolve simulator startup, validate PID results, then run the matched SAC comparison.
+
+> expand to new seeds, then test wind changes during moving trajectories. Repeating the same seeds confirms reproducibility; it doesn’t increase our independent sample size.
+
+**AI assistance:** Helped implement and debug the wind-event evaluation and validation scripts, expand tests from hovering to straight and waypoint motion, and preserve separate output directories. Explained wind-direction changes versus drone turns and wind-speed changes versus commanded flight speed.
+
+**Outcome and evidence:** Evaluation records and summaries were produced using matched conditions and environment seeds. Scripts include `drone_code/eval_wind_events.py` and `drone_code/summarize_wind_events.py`. Validation checked timing, wind-event definitions, and recomputed metrics; a timing-convention issue was corrected. Repeated seeds were not presented as additional independent samples.
+
+### 24. Adaptation training and replay-buffer explanations
+
+**Original user prompts:**
+
+> have we complteted task#2: evaluate Sudden direction changes and Changes in mean speed, if bad, add this to training. (Colin)
+
+> how do we start training it
+
+> what do you mean by replay buffer
+
+> ok i extracted it all, now can we start on the training runs?
+
+**AI assistance:** Explained off-policy learning and replay buffers, inspected supplied model artifacts, and helped implement the earlier wind-adaptation training workflow with checkpointing and resume support.
+
+**Outcome and limitations:** The earlier `flight3` adaptation experiment belonged to the older PID configuration. Later fresh training with the updated PID was a separate experiment. Continuing SAC training was not treated as proof of continual-learning performance or prevention of forgetting.
+
+### 25. Comparing original and adapted checkpoints
+
+**Original user prompts:**
+
+> how can we compare the newly trained and adapted checkpoint against the original SAC checkpoint?
+
+> can you begin this comparison for me by using identical seeds and the same conditions across both to measure if our training has helped?
+
+> can you also generate plots / a report on the difference between old SAC and newly adapted SAC model (with the fast movement speed changes, sudden turns, etc)
+
+**AI assistance:** Implemented matched checkpoint comparisons and generated tables, figures, and a report. Distinguished wind events from changes in reference trajectory and separated model performance from training completion.
+
+**Outcome and evidence:** The older-PID comparison covered 300 flight records and 75 SAC checkpoint pairs across routes, wind events, and five environment seeds. Aggregate mean flight-level RMSE decreased from approximately 0.06861 m to 0.06385 m (about 6.9%); improvements were not uniform. Results are stored under `runs/flight_sac/flight3/evaluation/checkpoint_comparison_20261116_01`. Five seeds reused across conditions do not become 75 independent seeds.
+
+### 26. Reusable evaluation pipeline and visualization
+
+**Original user prompts:**
+
+> want to have a pipeline that generates evaluations
+
+> can we do this comparison and see the plots for the two models we have right now?
+
+> also give me commands to open the comparison plots and etc
+
+> can we make the view of the simulation capture the drone in a good angle so that it is easily understandable?
+
+**AI assistance:** Developed `run_evaluation_suite.py`, saved model/configuration provenance, report generation, and resumable evaluation handling. Added a following camera, route overview, playback pacing, and recorded PID trace overlay.
+
+**Outcome and limitations:** PID runs before SAC; the overlay is a spatial comparison, not simultaneous or time-synchronized two-drone flight. GUI commands do not automatically produce video files. The standard suite uses moderate scripted wind events and is not a complete test of the stronger training curriculum.
+
+### 27. Integrating the updated PID and wind curriculum
+
+**Original user prompts:**
+
+> can we begin on these next steps to start training on the new model
+
+> is the new pid actually pid?
+
+> are we using the new wind profiles developed by my group member?
+
+**AI assistance:** Reviewed and integrated the team's updated PID, wind, thrust-envelope, motor-mixing, and failure settings. Added a separate fresh SAC preset, policy compatibility checks, preflight validation, and reproducible launch commands. Explained that retraining used the same SAC algorithm rather than introducing PPO.
+
+**Outcome and evidence:** `colin_sac_new_pid_v1` used two 256-unit hidden layers in actor/critics, no CBP, and the updated 10–22 m/s wind curriculum. The model completed 1.5 million steps; this was verified from saved model metadata. A separate 150-flight evaluation concerned the early 60,000-step checkpoint, not the final model. It showed slightly better hover tracking with SAC but better moving-flight tracking with PID.
+
+### 28. Training-status diagnosis and correction
+
+**Original user prompts:**
+
+> has it completed trainign
+
+> why did it stop at 99,498 steps?
+
+> ok my training finished what to do next?
+
+**AI assistance:** Inspected logs, checkpoints, and process information. Explained recovery from saved model and replay-buffer files. Later corrected an outdated progress assessment after discovering newer checkpoints beyond the end of the original console log.
+
+**Outcome and limitations:** An earlier run stopped near 99,498 logged steps; its exact termination cause was not established. Training resumed from 90,000 steps and ultimately reached 1.5 million. A stale log was not reliable evidence of current progress. The final model's completion was checked directly rather than inferred from filenames alone.
+
+### 29. SAC entropy research and controlled tuning
+
+**Original user prompts:**
+
+> can you explain what it means to be true SAC behavior and start to implement some change to see if there is any possible change?
+
+> can you run these next steps in order
+
+> how exactly did we tune sac? what was the reason for this? and did this tuning end up working?
+
+**AI assistance:** Consulted SAC and Stable-Baselines3 documentation, inspected the implementation and training logs, and explained why similar curriculum-error curves do not establish incorrect SAC behavior. Added isolated fresh presets changing only target entropy from -4 to -2, plus policy-entropy/action-spread logging and diagnostic plots. Tested configuration isolation and verified that the diagnostic probe produced finite values without perturbing NumPy/Torch RNG state in the test.
+
+**Outcome and evidence:** Both presets completed 5,500-step pilots with 500 updates, then 100,000 steps. Codex launched the sequential experiment and matched 300-flight evaluation. The completed result under `runs/experiments/entropy_screen_20261130` showed approximately 6.2% lower straight-flight RMSE and 0.6% lower waypoint RMSE for target -2 versus -4, but 2.4% higher hover RMSE. PID remained better on moving routes. No failures were reported. This was one training seed and moderate evaluation wind, not proof of general superiority. Commit: `31d9ff7`.
+
+### 30. Extending the entropy experiment and checkpoint comparisons
+
+**Original user prompts:**
+
+> how can we train this same 1.5 million step on the new edited entropy paramter model? would it be wise to train it for this long? should we even train it if some aspects didn't improve?
+
+> no we finsihed the 300k training models
+
+**AI assistance:** Recommended equal-budget staged continuation, provided resume commands, and explained the difference between a controlled entropy comparison and comparing checkpoints with different training durations/seeds. Updated three-model evaluation commands to label the two extended models as 300k rather than 100k.
+
+**Outcome and limitations:** Colin reported that both models completed 300,000 steps. That report was acknowledged, but the conversation did not establish a verified 300k comparison result. The earlier 100k performance percentages must not be relabeled as 300k results. The completed original 1.5M model used a different training seed.
+
+### 31. Git commits and documentation preferences
+
+**Original user prompts:**
+
+> automatically commit the complete changes after different milestones and let me know in a small summary what changes were made and what has been accomplished.
+
+> wait i apologize, i don't want this as an add on within our repo, i want it as pastable text that i can review, remove this commit basically
+
+**AI assistance:** Generated commit messages, committed completed code milestones, and prepared summaries. A later methodology draft was initially added to the repository, then reverted at Colin's request.
+
+**Outcome and evidence:** Report-only commit `3483858` was reversed by `f6390b0`; the draft was subsequently provided in chat. This was a reversal of an AI-assisted edit, not an accepted final report change. Git pushes and merges were not implied by merely committing a change.
+
+### 32. Report writing, branch review, and attribution
+
+**Original user prompts:**
+
+> can you make two versions, one focusing on my contributions and one combining methodlogies for the entire group? if possible for the entire group can we analyze the repo to see what types of methods we used to better inform the methodology section?
+
+> ok can we simplify this version while taking in the notes you said about it?
+
+> can we keep this same sort of tone thats present already within the report?
+
+**AI assistance:** Read the supplied report and inspected teammate branches to draft individual and group methodology sections. Explained SAC/PPO, entropy targets versus coefficient floors, CBP, disturbance estimates, route training, MuJoCo adaptations, and evaluation limitations in a more accessible report style.
+
+**Outcome and limitations:** Text was supplied for human review rather than treated as verified final authorship. Team documentation sometimes described implemented but untrained experiments; those were distinguished from completed results. Teammate-reported numerical findings were not independently recomputed during that review. Sensor collection was distinguished from simulator-state-driven control. No teammate branch was merged as part of the report review.
+
+### 33. Q2 research brainstorming and presentation drafting
+
+**Original user prompts:**
+
+> can we go back on potential quarter 2 projects --> give me more
+
+> can you generate some points for elevator pitch
+
+> can you expand on the baseline we are comparing to ?
+
+> can you organize a small script for that elevator pitch that we were doing earlier
+
+**AI assistance:** Brainstormed LLM-assisted delivery and rescue tasks, reviewed related research, drafted a project schedule and pitch, and explained a rule-based replanning baseline using Dijkstra. Distinguished mission decisions from low-level stabilization and clarified that DFS does not generally find a shortest path.
+
+**Outcome and limitations:** The proposed Q2 study compares mission planners under disruptions using matched information, tools, and actions. These were planning and writing activities, not implemented LLM flight control or demonstrated delivery results. Colin requested that brainstorming remain outside the project repository.
+
+### 34. Model sharing and Hugging Face troubleshooting
+
+**Original user prompts:**
+
+> how cani upload the model ive trained to hugging facen including hisotry and training history log
+
+> how can i reupload but includ checkpoints
+
+> my usernmae ofr hugging face is cot005
+
+**AI assistance:** Identified model, configuration, CSV/TensorBoard logs, replay buffers, and checkpoints to share. Provided organization-repository upload commands and explained that logs and conversation history are different artifacts. Diagnosed repeated 403 responses and checked account/token metadata without printing credentials.
+
+**Outcome and limitations:** The active account was confirmed as `cot005` with a fine-grained token and organization membership. Successful upload was not verified after the reported permission failures. The record should not claim that model publication completed. Tokens and credential values are not included here.
+
+### 35. Updating this disclosure
+
+**Original user prompt:**
+
+> can we update the ai use md file for colin's section compiling our prompts from the past weeks since our checkpoint?
+
+**AI assistance:** Located the prior checkpoint boundary, selected directly available prompts, and compiled this continuation with separate assistance/outcome notes. Preserved the preceding records and other contributors' sections.
+
+**Human and AI roles:** Colin selected the research tasks, supplied observations and logs, requested experiments, corrected status assumptions, and reviewed what should be retained or shared. Codex contributed explanations, code changes, debugging, experiment execution, analysis scripts, writing drafts, and repository operations as described above. These contributions are disclosed rather than presented as entirely manual student work. Proposed work, user-reported progress, verified artifacts, and simulation-only findings are distinguished throughout.
+
+---
+
 ## Claire (please replace with official name you use in class)
 
 <!-- Add AI-use prompts here. -->
