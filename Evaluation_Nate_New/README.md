@@ -483,17 +483,17 @@ Recommended figures for the final report:
 
 ### Expected Model Location
 
-The evaluation configuration currently expects:
+The evaluation configuration currently expects the run's final model (`"model": None`):
 
 ```text
-models_new_sac_nate/
-└── new_sac/
+runs/
+└── flight_sac/
     └── flight1/
         ├── final_model.zip
         └── flight_contract.json
 ```
 
-The model directory is relative to the project root and is separate from Evaluation_Nate_New.
+The model directory is relative to the project root and is separate from Evaluation_Nate_New. `runs/` is not in git, so download it first.
 
 The trained model is available from the team's Hugging Face repository:
 

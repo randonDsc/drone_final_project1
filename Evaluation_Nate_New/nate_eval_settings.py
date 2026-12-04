@@ -28,7 +28,7 @@ EVAL = {
 
     # Model file, relative to the project root. None: the run's final model,
     # runs/flight_sac/<run_name>/final_model.zip (or runs/flight_tdmpc/... .pt).
-    "model": "models_new_sac_nate/new_sac/flight1/final_model.zip",
+    "model": None,
 
     # TD-MPC2 only: True plans with MPPI, False flies the policy prior alone.
     "planner": True,
