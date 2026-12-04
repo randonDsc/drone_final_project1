@@ -4,3 +4,4 @@ drone_code/test_visits.py
 drone_code.zip
 __pycache__/
 *.pyc
+/models_new_sac_nate/**/*.zip
