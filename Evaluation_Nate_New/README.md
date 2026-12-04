@@ -435,11 +435,25 @@ models_new_sac_nate/
 
 The model directory is relative to the project root and is separate from Evaluation_Nate_New.
 
-The trained model is available from the team's Hugging Face repository:
+
+### Model Availability
+
+The trained SAC model weights are hosted on Hugging Face rather than GitHub.
+
+Download `final_model.zip` from `runs/flight_sac/flight1/` in the team's Hugging Face repository:
 
 https://huggingface.co/capstone2026d17A/Iris_drone_residual_correction_SAC
 
-Use the Flight1 model and its corresponding contract. Model-specific settings must match the saved policy contract.
+Place the downloaded model at:
+
+`models_new_sac_nate/new_sac/flight1/final_model.zip`
+
+The corresponding `flight_contract.json` is retained in the GitHub repository for configuration and compatibility verification.
+
+Model-specific settings must match the saved policy contract.
+
+The model weights are excluded from Git tracking through `.gitignore`. All evaluation scripts, experimental data, and figures remain available in this repository.
+
 
 ### Running Evaluation Scripts
 
