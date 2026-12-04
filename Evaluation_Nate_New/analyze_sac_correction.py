@@ -12,6 +12,8 @@ NAME = settings.EVAL["name"]
 TITLE = settings.EVAL["title"]
 RL = settings.controller_name()
 LABEL = settings.controller_label()
+# The model's algorithm in figure text: "SAC" or "TD-MPC2".
+ALGORITHM = {"tdmpc": "TD-MPC2", "ppo": "PPO"}.get(settings.EVAL["algorithm"], "SAC")
 
 
 ROOT = Path(__file__).resolve().parent
@@ -183,7 +185,7 @@ def plot_corrections(data, wind):
     axes[-1].set_xlabel("Time (s)")
 
     fig.suptitle(
-        f"SAC Correction Components - Seed 300000\n"
+        f"{ALGORITHM} Correction Components - Seed 300000\n"
         f"{TITLE} - Crosswind - {WINDS[wind]}"
     )
 
@@ -301,7 +303,7 @@ def plot_torque_relationship(data, wind):
         ax.plot(
             df["time"],
             df[f"correction_{axis}"],
-            label="SAC Correction",
+            label=f"{ALGORITHM} Correction",
             color="tab:orange"
         )
 
@@ -321,7 +323,7 @@ def plot_torque_relationship(data, wind):
     axes[-1].set_xlabel("Time (s)")
 
     fig.suptitle(
-        f"SAC Torque and PID Attitude Integral\n"
+        f"{ALGORITHM} Torque and PID Attitude Integral\n"
         f"Seed 300000 - Crosswind - {WINDS[wind]}"
     )
 
@@ -353,9 +355,9 @@ def plot_action_vs_wind(metrics):
         )
 
     ax.set_xlabel("Mean Wind Speed (m/s)")
-    ax.set_ylabel("Mean SAC Action Norm")
+    ax.set_ylabel(f"Mean {ALGORITHM} Action Norm")
     ax.set_title(
-        "SAC Action Magnitude vs Wind Speed\n"
+        f"{ALGORITHM} Action Magnitude vs Wind Speed\n"
         f"{TITLE} - Crosswind"
     )
 

@@ -31,8 +31,10 @@ def _settings():
             pid_only=False, include_dijkstra=False,
         )
 
-    if run["algorithm"] not in ("sac", "tdmpc"):
-        raise SystemExit(f"Unknown algorithm {run['algorithm']!r}: use 'sac' or 'tdmpc'.")
+    if run["algorithm"] not in ("sac", "tdmpc", "ppo"):
+        raise SystemExit(
+            f"Unknown algorithm {run['algorithm']!r}: use 'sac', 'tdmpc' or 'ppo'."
+        )
 
     return run
 
@@ -40,6 +42,7 @@ def _settings():
 run = _settings()
 NAME = run["name"]
 TDMPC = run["algorithm"] == "tdmpc"
+PPO = run["algorithm"] == "ppo"
 
 # The model's controller name in results ("pid_sac", "pid_tdmpc", ...).
 RL = settings.controller_name(run)
@@ -127,12 +130,28 @@ def controllers():
         from path_tdmpc_agent import TDMPCPolicy
 
         result[RL] = TDMPCPolicy(model_path, use_planner=run["planner"])
+    elif PPO:
+        result[RL] = _load_ppo(model_path)
     else:
         from path_sac_policy import load_path_policy
 
         result[RL] = load_path_policy(model_path)
 
     return result
+
+
+def _load_ppo(path):
+    """A stable-baselines3 PPO model (Claire's), frozen and deterministic: the
+    mean action, clipped to [-1, 1] by predict."""
+    from stable_baselines3 import PPO as PPOModel
+
+    model = PPOModel.load(str(path), device="cpu")
+
+    def policy(observation):
+        action, _ = model.predict(observation, deterministic=True)
+        return action
+
+    return policy
 
 
 def reset_policy(policy, seed):

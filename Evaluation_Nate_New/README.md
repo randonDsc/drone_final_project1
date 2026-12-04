@@ -26,7 +26,8 @@ This is the team's main evaluation. It replaced `drone_code/eval_path_sac.py` an
 Everything is driven by one file, `nate_eval_settings.py`:
 
 1. **Choose the model.** Edit `EVAL`: `name` (folder prefix), `title` (figure titles),
-   `algorithm` (`"sac"` or `"tdmpc"`), `run_name` (its `TRAIN_RUNS` entry, which sets the
+   `algorithm` (`"sac"`, `"tdmpc"`, or `"ppo"` for a stable-baselines3 PPO model checked
+   against the `ppo_contract.json` next to it, such as Claire's), `run_name` (its `TRAIN_RUNS` entry, which sets the
    model's observation and residual limits) and `model` (a file, or `None` for the run's
    final model). `EXAMPLES` has ready entries for cbp_plan and a TD-MPC2 run.
 2. **Fly the experiments**, from the project root with Isaac Sim's Python:
@@ -298,6 +299,25 @@ Important analysis files include:
 - sac_correction_summary.csv
 - sac_pid_torque_correlations.csv
 
+### 07_statistics
+
+Alan's paired statistics (ported from branch `alan/mujoco`, `analysis/`), run on experiment 01's flights. No new flights: `analyze_statistics.py` pairs each model flight with the baseline's flight on the same route, wind and seed (PID only by default, or another model) and gives, per route × wind:
+
+- the mean paired difference with a pointwise 95% BCa bootstrap interval
+- two-sided Wilcoxon signed-rank and exact sign tests, Holm-adjusted per wind (7 routes) and, as a sensitivity column, over all 56 conditions
+- exact McNemar tests for completion, failure and collision
+- the same RMSE comparison over pairs where neither flight failed and both were equally long
+- seed-block benchmarks (all flights, open air, Dijkstra, each wind, light and strong wind), which average within each seed and resample the 10 seeds
+
+Before any statistics, the script checks that everything is main's current setup and stops otherwise:
+- Each model's flight contract must match main's settings for its run, both the policy (PID gains, residual limits) and the training (wind curriculum, reward, failure limits).
+- The routes, wind profiles and seeds must be main's, and every flight's mean wind must lie inside its profile's range.
+- Every PID-only flight must be identical across all evaluated models. PID-only flights depend only on the setup, not on the model, so data flown with an older PID or wind would differ.
+
+Settings are `STATISTICS` in `nate_eval_settings.py`; set `NATE_STATS_BASELINE=pid` or a model name to change the baseline for one command. Results: `data/<name>_comparison/07_statistics/vs_<baseline>_v1/`, figures in `figures/<name>_comparison/07_statistics/vs_<baseline>/`. Methods: `nate_statistics.py`. Tests: `drone_code/tests/test_statistics.py`.
+
+With 10 seeds, the smallest possible exact p is 2/2^10 = 0.00195. So a single Holm family over all 56 conditions (threshold 0.05/56 = 0.00089) can never reject anything, and the 13 seed-block benchmarks can at best reach a Holm-adjusted p of 0.025.
+
 ## 6. Python Script Reference
 
 ### Evaluation Scripts
@@ -331,12 +351,13 @@ Important analysis files include:
 | analyze_sharp_turn_recovery.py | Calculates turn-event tracking and recovery metrics |
 | analyze_wind_direction.py | Compares performance across wind directions |
 | analyze_sac_correction.py | Analyzes SAC correction magnitude and PID integral relationships |
+| analyze_statistics.py | Paired statistics on experiment 01 (Alan's methods; see 07_statistics) |
 
 ### Configuration
 
 | Script | Purpose |
 |---|---|
-| nate_eval_settings.py | What is evaluated: the model (`EVAL`) and the two winds of experiments 02-06 (`WINDS`). Everything else (PID, residual limits, wind profiles, seeds) comes from main's `drone_code/path_sac_config.py` |
+| nate_eval_settings.py | What is evaluated: the model (`EVAL`) and the two winds of experiments 02-06 (`WINDS`) and the statistics settings (`STATISTICS`). Everything else (PID, residual limits, wind profiles, seeds) comes from main's `drone_code/path_sac_config.py` |
 | nate_common.py | Shared by the eval scripts: loads and checks the model, builds the environment with the run's observation and limits, and names the output folders |
 
 ## 7. Evaluation Metrics
@@ -512,6 +533,8 @@ Existing results are already included in the data and figures directories. Runni
 To evaluate another model, follow "How to Evaluate a Model" above: only `nate_eval_settings.py` changes. Existing results are never overwritten.
 
 ## 11. Statistical Analysis Handoff
+
+The statistics now run in the pipeline: see 07_statistics above. The original handoff is kept below.
 
 The handoff_alan_v1 directory contains 15 selected CSV files, including individual flight records, paired seed-level metrics, and aggregated summaries.
 

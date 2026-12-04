@@ -167,6 +167,44 @@ TRAIN_RUNS = {
         "curriculum": "light",
         "total_timesteps": 2_000_000,
     },
+
+    # Colin's run, trained on his colin_training branch (new PID, curriculum
+    # base, seed 730000, 1.5M steps) and published on Hugging Face as
+    # capstone2026d17A/colin-drone-sac-new-pid. Listed here so it can be
+    # evaluated: it was trained with that branch's smaller residual limits.
+    "colin_sac_new_pid_v1": {
+        "mode": "fresh",
+        "resume_model": None,
+        "curriculum": "base",
+        "total_timesteps": 1_500_000,
+        "residual_limits": {
+            "thrust": 0.8,             # [N]
+            "roll_torque": 0.05,       # [N m]
+            "pitch_torque": 0.03,      # [N m]
+            "yaw_torque": 0.02,        # [N m]
+        },
+    },
+
+    # Claire's PID + PPO residual, trained on her claire/drone-simulation
+    # branch (new PID, curriculum base, seed 0, 1.5M decisions) with her own
+    # residual limits and rotor budget (her A12 amendment). Its model and
+    # ppo_contract.json are in models/residual_ppo_newpid/; listed here so it
+    # can be evaluated. Her budget fraction (0.04) is only recorded: these
+    # limits also pass main's larger ROTOR_CORRECTION_FRACTION.
+    "claire_ppo_newpid_s0_1p5m": {
+        "algorithm": "ppo",
+        "mode": "fresh",
+        "resume_model": None,
+        "curriculum": "base",
+        "total_timesteps": 1_500_000,
+        "residual_limits": {
+            "thrust": 2.0134,          # [N]
+            "roll_torque": 0.0665,     # [N m]
+            "pitch_torque": 0.065,     # [N m]
+            "yaw_torque": 0.0327,      # [N m]
+        },
+        "rotor_correction_fraction": 0.04,
+    },
 }
 
 TRAIN_RUN = "flight1_light"
@@ -1270,6 +1308,12 @@ def policy_contract(run_name=None):
     if disturbance is not None:
         contract["disturbance_observation"] = disturbance
 
+    # Only runs that record their own rotor budget (Claire's PPO) have it.
+    fraction = run_entry(run_name).get("rotor_correction_fraction")
+
+    if fraction is not None:
+        contract["rotor_correction_fraction"] = fraction
+
     return contract
 
 
@@ -1310,29 +1354,68 @@ def write_contract(run_dir):
     )
 
 
+PPO_CONTRACT_FILE = "ppo_contract.json"
+
+# Training settings a PPO run shares with main's SAC runs; the rest of a PPO
+# contract (its algorithm settings) has no SAC counterpart.
+PPO_SHARED_TRAINING = ("reward", "failure", "episode", "curriculum")
+
+
 def incompatibility(model_path, check_training=False, run_name=None):
     """Why this model cannot be used here, or None if it can. run_name picks
-    whose observation to expect (see run_entry); None is the active run."""
-    path = model_contract.run_folder(model_path) / CONTRACT_FILE
+    whose observation to expect (see run_entry); None is the active run.
+
+    A run whose TRAIN_RUNS entry has "algorithm": "ppo" (Claire's) is checked
+    against the ppo_contract.json next to its model, and its training against
+    PPO_SHARED_TRAINING only."""
+    ppo = run_entry(run_name).get("algorithm") == "ppo"
+    path = (
+        Path(model_path).parent / PPO_CONTRACT_FILE
+        if ppo
+        else model_contract.run_folder(model_path) / CONTRACT_FILE
+    )
 
     if not path.is_file():
         return (
             f"{model_path}\n"
-            f"has no {CONTRACT_FILE} in its run folder, so it is not a flight "
+            f"has no {path.name} in its run folder, so it is not a flight "
             "model from train_path_sac.py. Hover SAC and PPO models are refused."
         )
 
     saved = json.loads(path.read_text(encoding="utf-8"))
     groups = [("policy", policy_contract(run_name))]
 
+    if ppo:
+        # Its algorithm and network, not settings to compare with main's.
+        saved = {
+            "policy": saved.get("policy", {}),
+            "training": {
+                name: value
+                for name, value in saved.get("training", {}).items()
+                if name in PPO_SHARED_TRAINING
+            },
+        }
+
     if check_training:
-        groups.append(("training", training_contract()))
+        training = training_contract()
+
+        if ppo:
+            training = {name: training[name] for name in PPO_SHARED_TRAINING}
+
+        groups.append(("training", training))
 
     different = []
 
     for group, expected in groups:
         expected = json.loads(json.dumps(expected))
         stored = saved.get(group, {})
+
+        # Models from the colin_training branch also record the thrust
+        # envelope; it must then equal the current one.
+        if group == "policy" and "thrust_envelope" in stored:
+            expected["thrust_envelope"] = json.loads(
+                json.dumps(sim_config.THRUST_ENVELOPE)
+            )
 
         # Both ways, so a setting the model has and the config lacks (such as
         # continual_backprop) also counts.
