@@ -6311,6 +6311,8 @@ AI assistant: Claude. Contributor: Po-Chen Lin.
 
 Source: `drone_project_prompts.md`. The supplied export contains 129 prompts; its original session order, timestamps, and expanded pasted text are retained below. Profanity has been removed.
 
+Prompts 130–579 (2026-11-06 to 2026-12-04) were added on 2026-12-04 from the Claude Code session transcripts, in the same format: Po-Chen Lin's own prompts only, local time (America/Los_Angeles), pasted text expanded where the transcript kept it. Profanity has been removed.
+
 **All Prompts - drone_final_project1**
 
 Exported 2026-11-06 12:42 - 129 prompts, oldest first. Pasted text is expanded under each prompt.
@@ -9663,6 +9665,8945 @@ can u retrieve my past prompt in past session?
 ##### 129. [2026-11-06 12:41]
 
 give me all of the prompt for this project, and export to the txt md file and put to download
+
+##### 130. [2026-11-06 14:38]
+
+in the read me, add setup(package, version, isaac-sim version, etc), and directory stucture and commands to run my code, the parameters in config(like how to use my codebase to reproduce the result). By how to use it teach them how to use training, evaluation, and motor_physics.py to view the drone fly, how to use train hover, /c/isaacsim/python.bat drone_code/navigate_path_sac.py, etc, and add space for brief description of AI usage. Also, imrpove my readme.md's organization
+
+##### 131. [2026-11-06 14:43]
+
+any tool like overleaf to edit md file easier?
+
+##### 132. [2026-11-06 14:47]
+
+use VS Code with the side-by-side preview. The preview looks almost exactly like the README on
+ GitHub. how
+
+##### 133. [2026-11-06 14:48]
+
+error loading wbeview prvided by...
+
+##### 134. [2026-11-06 14:50]
+
+An unexpected error occurred while restoring the Markdown preview.
+
+##### 135. [2026-11-06 14:54]
+
+what is completed and Failed again?
+
+##### 136. [2026-11-06 14:56]
+
+add the data about the wind above
+
+**Pasted text:**
+
+~~~~text
+| Scene | Wind profile | Controller | Position RMSE [m] | Max deviation [m] | Completed | Failed |
+| --- | --- | --- | --- | --- | --- | --- |
+| Open | training range (2–7 m/s) | PID only | 0.502 | 1.77 | 5% | 0% |
+| Open | training range (2–7 m/s) | **PID + SAC** | **0.082** | **0.27** | **100%** | 0% |
+| Open | unseen gusts | PID only | 0.497 | 1.51 | 5% | 0% |
+~~~~
+
+.
+
+##### 137. [2026-11-06 14:56]
+
+did i upload the model to the github?
+
+##### 138. [2026-11-06 15:06]
+
+where are my models
+
+##### 139. [2026-11-06 15:09]
+
+add push_huggins.py to gitignore, and put the correct file path for both model in that python file
+
+##### 140. [2026-11-06 15:10]
+
+how the u know my hugging face id
+
+##### 141. [2026-11-06 15:10]
+
+remove the midway model, only final model
+
+##### 142. [2026-11-06 15:11]
+
+**Pasted text:**
+
+~~~~text
+Traceback (most recent call last):
+ File "C:\drone_final_project1\drone_code\push_huggins.py", line 15, in <module>
+ from huggingface_hub import login, upload_file
+ModuleNotFoundError: No module named 'huggingface_hub'
+~~~~
+
+how to install
+
+##### 143. [2026-11-06 15:13]
+
+**Pasted text:**
+
+~~~~text
+$ python -m pip install huggingface_hub
+Collecting huggingface_hub
+ Downloading huggingface_hub-2.4.0-py3-none-any.whl.metadata (16 kB)
+Requirement already satisfied: click<9.0.0,>=8.4.2 in c:\users\poche\appdata\local\programs\python\python312\lib\site-packages (from huggingface_hub) (8.5.0)
+Requirement already satisfied: filelock>=3.10.0 in c:\users\poche\appdata\local\programs\python\python312\lib\site-packages (from huggingface_hub) (3.20.0)
+Requirement already satisfied: fsspec>=2023.5.0 in c:\users\poche\appdata\local\programs\python\python312\lib\site-packages (from huggingface_hub) (2025.12.0)
+Collecting hf-xet<2.0.0,>=1.6.0 (from huggingface_hub)
+ Downloading hf_xet-1.8.0-cp38-abi3-win_amd64.whl.metadata (4.9 kB)
+Collecting httpx2<3,>=2.0.0 (from huggingface_hub)
+ Downloading httpx2-2.16.0-py3-none-any.whl.metadata (10 kB)
+Requirement already satisfied: packaging>=20.9 in c:\users\poche\appdata\local\programs\python\python312\lib\site-packages (from huggingface_hub) (24.2)
+Requirement already satisfied: pyyaml>=5.1 in c:\users\poche\appdata\local\programs\python\python312\lib\site-packages (from huggingface_hub) (6.0.2)
+Requirement already satisfied: tqdm>=4.42.1 in c:\users\poche\appdata\local\programs\python\python312\lib\site-packages (from huggingface_hub) (4.67.1)
+Requirement already satisfied: typing-extensions>=4.1.0 in c:\users\poche\appdata\local\programs\python\python312\lib\site-packages (from huggingface_hub) (4.16.0)
+Collecting anyio>=4.10 (from httpx2<3,>=2.0.0->huggingface_hub)
+ Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+Collecting httpcore2==2.16.0 (from httpx2<3,>=2.0.0->huggingface_hub)
+ Downloading httpcore2-2.16.0-py3-none-any.whl.metadata (27 kB)
+Collecting idna>=3.18 (from httpx2<3,>=2.0.0->huggingface_hub)
+ Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+Collecting truststore>=0.10 (from httpx2<3,>=2.0.0->huggingface_hub)
+ Downloading truststore-0.10.5-py3-none-any.whl.metadata (4.5 kB)
+Collecting h11>=0.16 (from httpcore2==2.16.0->httpx2<3,>=2.0.0->huggingface_hub)
+ Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+Requirement already satisfied: colorama in c:\users\poche\appdata\local\programs\python\python312\lib\site-packages (from tqdm>=4.42.1->huggingface_hub) (0.4.6)
+Downloading huggingface_hub-2.4.0-py3-none-any.whl (857 kB)
+ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 857.0/857.0 kB 19.2 MB/s eta 0:00:00
+Downloading hf_xet-1.8.0-cp38-abi3-win_amd64.whl (3.9 MB)
+ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 77.6 MB/s eta 0:00:00
+Downloading httpx2-2.16.0-py3-none-any.whl (97 kB)
+Downloading httpcore2-2.16.0-py3-none-any.whl (85 kB)
+Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+Downloading idna-3.20-py3-none-any.whl (69 kB)
+Downloading truststore-0.10.5-py3-none-any.whl (19 kB)
+Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Installing collected packages: truststore, idna, hf-xet, h11, httpcore2, anyio, httpx2, huggingface_hub
+ Attempting uninstall: idna
+ Found existing installation: idna 3.10
+ Uninstalling idna-3.10:
+ Successfully uninstalled idna-3.10
+ Attempting uninstall: h11
+ Found existing installation: h11 0.14.0
+ Uninstalling h11-0.14.0:
+ Successfully uninstalled h11-0.14.0
+ Attempting uninstall: anyio
+ Found existing installation: anyio 4.8.0
+ Uninstalling anyio-4.8.0:
+ Successfully uninstalled anyio-4.8.0
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+httpcore 1.0.7 requires h11<0.15,>=0.13, but you have h11 0.16.0 which is incompatible.
+Successfully installed anyio-4.16.0 h11-0.16.0 hf-xet-1.8.0 httpcore2-2.16.0 httpx2-2.16.0 huggingface_hub-2.4.0 idna-3.20 truststore-0.10.5
+
+[notice] A new release of pip is available: 25.0.1 -> 26.3
+[notice] To update, run: python.exe -m pip install --upgrade pip
+~~~~
+
+wtf it uninstall
+
+##### 144. [2026-11-06 15:15]
+
+forget about the hover final model
+
+##### 145. [2026-11-06 15:16]
+
+check my repo, did i include everything i should not upload in gitignore?
+
+##### 146. [2026-11-06 15:19]
+
+test_visits.py add this one to ignore and untrack it for me pleaseTT.
+
+##### 147. [2026-11-06 15:22]
+
+u still didn't upload the hover's model to the huggling face
+
+##### 148. [2026-11-06 15:26]
+
+**Pasted text:**
+
+~~~~text
+## 5. Quick Start
+
+```bash
+cd /c/drone_final_project1
+
+# 1. Watch the drone plan a path and fly through the warehouse on PID (opens the Isaac Sim window)
+/c/isaacsim/python.bat drone_code/motor_physics.py
+
+# 2. Fly the same warehouse route with PID + trained path SAC, in wind
+# (settings: path_sac_config.PATH_NAV; needs runs/flight_sac/flight1/final_model.zip)
+/c/isaacsim/python.bat drone_code/navigate_path_sac.py
+
+# 3. Compare PID-only vs PID + SAC on all evaluation scenarios (headless, about 45 min on an RTX 4070 SUPER)
+/c/isaacsim/python.bat drone_code/eval_path_sac.py
+```
+### Notes: The model is not uploaded to the GitHub, please download it from this link: 
+#### https://huggingface.co/pcldsc/Iris_drone_residual_correction_SAC/tree/main 
+~~~~
+
+i add this and delete some, tell them where to put the model in the dir in a simple way below ti
+
+##### 149. [2026-11-06 15:32]
+
+i hate vs code, so confusing. especially when comes to git. unlike sublime, quite, simple, nice boy
+
+##### 150. [2026-11-06 16:10]
+
+**Pasted text:**
+
+~~~~text
+### Haoshuo Bi
+I used ChatGPT to help understand Isaac Lab, troubleshoot simulation errors, and modify Python scripts for drone sensors, wind disturbances, navigation, and CSV data logging. ChatGPT also helped me understand the simulation results and organize the experimental data.
+Human Contribution:
+I installed and configured Isaac Lab on Windows, modified and tested the drone simulation scripts, collected RGB, Depth, LiDAR, and IMU data, and compared drone behavior under 0 N and 0.1 N external forces. I also tested 2 m, 10 m, and 100 m navigation and verified the results using terminal outputs and CSV files.
+~~~~
+
+how to change line
+
+##### 151. [2026-11-06 19:12]
+
+untrack that drone_code.zip and add to git_igore
+
+##### 152. [2026-11-06 23:24]
+
+when repo is public, everyone can see all the branch right?
+
+##### 153. [2026-11-06 23:25]
+
+git pull
+
+---
+#### Session 71c37776-c40e-4d84-941e-253b248b0111
+
+##### 154. [2026-11-08 21:43]
+
+how many parameters are in my model
+
+##### 155. [2026-11-08 21:51]
+
+i remember i had a pdf reporting the result somewherre, find it for me
+
+##### 156. [2026-11-08 21:54]
+
+can u create another scene, mostly flat, with some tree and branches, and all real collision and physics. like a forest. no need to be too complicate.
+
+##### 157. [2026-11-08 21:58]
+
+drone_code/hover_ppo_config.py add options to the other configs that needs it too
+
+##### 158. [2026-11-08 23:00]
+
+let's continue to train that model we have to even stronger wind, up to 35m/s
+
+##### 159. [2026-11-08 23:01]
+
+wait. how to make a new branch
+
+##### 160. [2026-11-08 23:02]
+
+in new branch now, now do prev steps
+
+##### 161. [2026-11-08 23:04]
+
+quick question, is the motor limit the true config of the iris drone?
+
+##### 162. [2026-11-08 23:05]
+
+can u find the real value?
+
+##### 163. [2026-11-08 23:08]
+
+so motor limit match?
+
+##### 164. [2026-11-08 23:09]
+
+so what is the stongest wind u think i can try
+
+##### 165. [2026-11-08 23:10]
+
+keep training your current model → train up to about 14 m/s. no need to start training, just adjust the code
+
+##### 166. [2026-11-08 23:13]
+
+saves these config value and reward function and any related(not the drone's stat) training stats to a pdf file and put it to drone_exp, u can find it in c.
+
+##### 167. [2026-11-09 02:36]
+
+do u think it is worth it to try out wind that changes directio? like the mean wind will change direction. cause we don't have that right now right?
+
+##### 168. [2026-11-09 02:41]
+
+not yet, i will distribute the task to others. now let's discuss about model evaluation. is there anything i can do to deeper analyze the model instead of just looking at position error. like is it useful to analyze the error drop in each steps, etc
+
+##### 169. [2026-11-09 02:51]
+
+i didn't see u define the layer or NN anywhere. is there a way to shrink the layers or number of nodes in each layer
+
+##### 170. [2026-11-09 17:03]
+
+i exit and want to restart training, edit config for me
+
+##### 171. [2026-11-09 21:08]
+
+HOW TO SWITCH TO MAIN AGAIN
+
+##### 172. [2026-11-09 21:16]
+
+how many epoch did i run before training for stronger
+
+##### 173. [2026-11-10 00:34]
+
+i pause again now cannot restart
+
+##### 174. [2026-11-10 08:54]
+
+**Pasted text:**
+
+~~~~text
+Checkpoint saved at 2500000 steps.
+Saved final model in C:\drone_final_project1\runs\flight_sac\flight2
+2026-11-10T10:42:53Z [3,607,873ms] [Error] [omni.rtx] StreamingStatusManager : Streaming client gpu.foundation.TextureStreaming timed out
+[3608.759s] Simulation App Shutting Down
+~~~~
+
+##### 175. [2026-11-10 08:56]
+
+what are every stage, detail about wind
+
+##### 176. [2026-11-10 08:57]
+
+i remember there were more type of wind when we do stage 1
+
+##### 177. [2026-11-11 01:03]
+
+with SB3, is it possibe to Pick a neuron. During training, they track how much each neuron activates and how strong its outgoing weights are. A neuron that rarely activates or sends a weak signal tends to get a low score. Each neuron gets 50 training updates to mature before it becomes eligible for replacement.
+Randomize its incoming weights. These determine what pattern makes the neuron activate. Fresh weights give it a different starting point.
+Set its outgoing weights to zero. Its new random activation initially contributes zero to the next layer. They also reset its age and usefulness score.
+
+##### 178. [2026-11-11 01:05]
+
+what are the wind stages that the flight1 sac was training on again
+
+##### 179. [2026-11-11 01:06]
+
+u gave me the wrong answer
+
+##### 180. [2026-11-11 01:06]
+
+u gave me the wrong answer earlier. i was like, nahhhh, this can't be it and that is what i send to my teamate, u
+
+##### 181. [2026-11-11 01:09]
+
+i got two critique and 1 actor right?
+
+##### 182. [2026-11-11 01:11]
+
+the second model, what are the wind
+
+##### 183. [2026-11-11 01:27]
+
+**Pasted text:**
+
+~~~~text
+┌────────────────────┬───────┬───────────────────────────────────────┬────────────────────────────────────────────┬───────────────────┐
+ │ Network │ Count │ Layers │ Trained how │ Used in flight? │
+ ├────────────────────┼───────┼───────────────────────────────────────┼────────────────────────────────────────────┼───────────────────┤
+ │ Actor (policy) │ 1 │ 128 → 256 → 256 → 4 means + 4 log-std │ gradient │ yes, the only one │
+ ├────────────────────┼───────┼───────────────────────────────────────┼────────────────────────────────────────────┼───────────────────┤
+ │ Critic (Q-network) │ 2 │ (128 + 4) → 256 → 256 → 1 │ gradient │ no │
+ ├────────────────────┼───────┼───────────────────────────────────────┼────────────────────────────────────────────┼───────────────────┤
+ │ Target critic │ 2 │ same as the critics │ slow copy, τ = 0.005 per step, no gradient │ no │
+ └────────────────────┴───────┴───────────────────────────────────────┴────────────────────────────────────────────┴───────────────────┘
+~~~~
+
+i had 100,872 weights in my actor right?
+
+##### 184. [2026-11-11 01:28]
+
+same for flight1?
+
+##### 185. [2026-11-11 01:28]
+
+how about two critiques
+
+##### 186. [2026-11-11 01:33]
+
+now using sac do CBP with actor being 64 → 128 → 256 → 64 and both critique will be 128 → 256 → 256 → 128, and still trained on the same wind as flight 1(short slow to full). no implementation yet. would it be possible?
+
+##### 187. [2026-11-11 01:39]
+
+record the config of flight 1 and flight 2 to a MD. and now do the implementation, no need to run. if u can just change config then just change it, if requires big structural change then new file. the principals is that the other users can use this codebase to replicate all of the model training and evaluations, etc without having to rewrite the code.
+
+##### 188. [2026-11-11 01:41]
+
+shoot, now on po-chen_training now. almost make big mistake. now do what i said above
+
+##### 189. [2026-11-11 01:56]
+
+why 148865?
+
+**Pasted text:**
+
+~~~~text
+36 → 128 4,608
+128 → 256 32,768
+256 → 256 65,536
+256 → 128 32,768
+128 → 1 128
+~~~~
+
+##### 190. [2026-11-11 01:59]
+
+you may want to leave them out of the commit can u do it for me
+
+##### 191. [2026-11-11 02:00]
+
+The README's flight2 instructions assume a copy of flight1's model. flight2 fine-tunes from runs/flight_sac/flight1/final_model.zip, and runs/ isn't in git, so a teammate needs that file and its replay buffer, or has to train flight1 first. I cannot just give them the flight2 model for them to do the eval? i did upload the flight1 to huggingface though
+
+##### 192. [2026-11-11 02:07]
+
+btw, add pyc to git ignore just for this branch now. too lazy to further organize
+
+##### 193. [2026-11-11 02:08]
+
+also, don't name it fly3, name it 6. i give 3 and 4 to my teamate so when merge not too complicate
+
+##### 194. [2026-11-11 02:16]
+
+git status
+
+##### 195. [2026-11-11 02:17]
+
+just verify again, this run of training will only do 4 stages of wind like flight1 right/
+
+##### 196. [2026-11-11 02:18]
+
+fantastic. Do u think it is worth it to encorporate isaaclab for paralel in multiple env right now?
+
+##### 197. [2026-11-11 02:21]
+
+alright, especially i distribute other training and eval to teamates, i won't run both cbp and no cbp though. i only have 32 gb and i am going to play game while training lol
+
+##### 198. [2026-11-11 02:22]
+
+shut up, i've been working all day. time to rest
+
+##### 199. [2026-11-11 02:23]
+
+/c/isaacsim/python.bat drone_code/train_flight_sac.py is the command right?
+
+##### 200. [2026-11-11 02:24]
+
+u rename it? or i told u to rename it lol, or another file
+
+##### 201. [2026-11-11 02:25]
+
+so eval also changedd to /c/isaacsim/python.bat drone_code/eval_path_sac.py? in both main and this branch?
+
+##### 202. [2026-11-11 02:26]
+
+so now i can run this /c/isaacsim/python.bat drone_code/train_path_sac.py
+
+##### 203. [2026-11-11 02:26]
+
+if i want to do both training when i sleep, just another branch and change config right/
+
+##### 204. [2026-11-11 03:50]
+
+why start with strong???
+
+##### 205. [2026-11-11 03:51]
+
+ohhh, i am blind, change config to resume
+
+##### 206. [2026-11-11 03:53]
+
+now to no cbp, i am going to run both together
+
+##### 207. [2026-11-11 03:56]
+
+**Pasted text:**
+
+~~~~text
+train/ | |
+| actor_loss | -3.17 |
+| critic_loss | 0.000971 |
+| ent_coef | 0.000494 |
+| ent_coef_loss | -1.45 |
+| learning_rate | 0.0003 |
+| n_update
+~~~~
+
+why this one didn't print out these
+
+##### 208. [2026-11-11 14:33]
+
+change to resume mode
+
+##### 209. [2026-11-11 19:42]
+
+now change to cbp resume
+
+##### 210. [2026-11-12 23:44]
+
+wait, so if i have a 9800x3d then it is worth tryin isaac lab
+
+##### 211. [2026-11-13 00:55]
+
+verify that both model saves correctly
+
+##### 212. [2026-11-13 18:14]
+
+do you know how many decisions the SAC model was trained for? do they mean weights?
+
+##### 213. [2026-11-13 18:24]
+
+sorry, flight 1
+
+##### 214. [2026-11-13 18:27]
+
+both flight6's layer again
+
+##### 215. [2026-11-13 18:27]
+
+make a graph, like what u did earlier
+
+##### 216. [2026-11-13 18:31]
+
+didn't i told u to do 64 128 256 64
+
+##### 217. [2026-11-13 18:53]
+
+can u conduct similar evaluation like what u did in flight1 with this two model, but add the chart for comparison of three. do things like what u did in the flight1/runs/final_model/evaluation
+
+##### 218. [2026-11-13 19:01]
+
+in the prompt for flight 1, what reward did u use, did i specify the input? and reward function/
+
+##### 219. [2026-11-13 19:07]
+
+**Pasted text:**
+
+~~~~text
+Read *SAC-Assisted Hybrid Control for Quadrotor Path Following under Wind Disturbances* and inspect our current Isaac Sim code. Can we faithfully reproduce the paper’s controller and experiment in our project? For now, assess feasibility only. Do not edit code or start training.
+
+Check these details against the paper and cite the relevant equations or sections:
+
+- **Observation (Eq. 5):** Exactly 12 values from the current step: 3 position errors, 3 velocity errors, 3 Euler angles, and 3 body angular rates. Our current model uses 32 values per frame stacked across four frames, for 128 inputs. Identify what has to change to match the paper.
+- **Controller and action (Eqs. 1–3, 6–8):** A cascaded P–PD controller produces baseline rotor thrusts. SAC adds four bounded thrust corrections directly to the individual rotors **after** the mixer. Check what our implementation does and whether Isaac Sim can reproduce the paper’s thrust limits.
+- **Reward and protocol (Eqs. 9–16, Sec. III):** Check whether we can implement the same Huber reward, train on hover with OU wind, and evaluate the same trained policy on hover, line, circle, and figure-eight without retraining.
+
+Give me two separate answers: **Can we reproduce the controller design?** and **Can we reproduce the reported experiment and meaningfully compare RMSE?** For each, tell me what already matches, what needs to change, and which details the paper leaves unspecified, including network widths or training settings. Cite the relevant code files and lines. Label any assumptions you would need to make for an Isaac Sim reproduction.
+~~~~
+
+##### 220. [2026-11-13 19:16]
+
+is our current flight 1 better than theirs?
+
+##### 221. [2026-11-13 19:19]
+
+SAC-Assisted Hybrid Control for Quadrotor Path
+Following under Wind Disturbances 
+wait, this is the paper right
+
+##### 222. [2026-11-13 19:19]
+
+interesting, they train on hover only.
+
+##### 223. [2026-11-13 19:26]
+
+btw, is the pdf ready
+
+##### 224. [2026-11-13 19:30]
+
+give me some number i can report so far.
+
+---
+#### Session 2457739f-0a01-4045-af1d-9fa87b045a87
+
+##### 225. [2026-11-15 17:36]
+
+i want this branch's paper directory to be same as main, how
+
+##### 226. [2026-11-15 17:39]
+
+Trajectory Tracking Controller.pdf can u see this paper now? I want my teamate to copy this paper's method, of course, not full so it is easier to do comparison. here is the conversation:
+
+**Pasted text:**
+
+~~~~text
+hi claire, I saw your respond on slack. just a quick clarification. the model u should train is PPO taking direct control, output the desired velocities directly instead of PPO residual correction. here is where u can find the paper:
+/drone_final_project1/papers/Trajectory Tracking Controller 
+especially the Continual Backpropagation, resetting the neurons that are less used so they can learn new pattern
+here is the NN structure u can use since our setup involves more input:
+128 -> 64 -> 128 -> 256 -> 64 -> 4(mean head)
+ -> 4(log std head)
+this is the actor
+for critic NN, u can try:
+128 -> 128 -> 256 -> 256 -> 128 -> 1
+or even smaller 128 -> 256 -> 256 -> 128 -> 1 
+sorry, not thrust, desired velocities
+Claire 2 — 昨天 下午 11:19
+Oh, thanks, I think I have a better idea now
+Thanks for the clarification 
+
+I was going for the PPO + PID control since I thought your SAC control was also with PID, therefore doing so would make a fairer comparison. I am at the last stage of training that model and it should de done tonight. I will work on the PPO taking direct control model after this one is trained before the continual PPO control
+
+Do you think that would work?
+unk9487 — 昨天 下午 11:20
+yes, that would work. keep your residual PPO too. it will be fun to see the comparison
+thank you so much
+Claire 2 — 昨天 下午 11:21
+of course, Ill update the group about my progress after this model
+unk9487 — 昨天 下午 11:22
+another reminder is that try to stick with the naming convention mentioned in the discord server so easier to merge later
+Claire 2 — 昨天 下午 11:22
+Thanks, I'll keep that in mind and see what I can do
+Claire 2 — 昨天 下午 11:37
+I have a few questions about the model that I want to cleaify 
+Desired velocities: world frame or body frame? What are the bounds (what does an action of +1 correspond to in m/s), and is the 4th output yaw rate? And I'm assuming the existing velocity/attitude/rate controller stays underneath and the policy only replaces the position loop is that right?
+
+The log std head: SB3's PPO uses a single state-independent log_std rather than a head, so matching your diagram means a custom policy class. Is the state-dependent head a requirement, or is it just mirroring how SAC's actor works? 
+
+I just wanted to ask because I think its best to align some basics so that if we are to compare performances between models it would be more accurate.
+Thank you so much for helping out!
+Excuse me for asking so many questions 
+~~~~
+
+how should i answer
+
+##### 227. [2026-11-15 18:02]
+
+1. Frame: World frame. The paper's action is u = [vx, vy, vz, ψ], with velocities in the inertial frame (Sec. 2.1). is my previous model using the world frame too? body frame vs world frame
+
+##### 228. [2026-11-15 18:05]
+
+what is world frame and what is body frame
+
+##### 229. [2026-11-15 18:06]
+
+, if world frame hard to make it into physical world
+
+##### 230. [2026-11-15 18:08]
+
+3. Bounds: The paper doesn't give any, so let's use these: action +1 → ±3 m/s horizontal, ±1.5 m/s vertical, yaw ±π.
+ Our routes go up to 2 m/s and the failure limit is 7 m/s, so this leaves room to fight wind without encouraging crazy
+ commands. what is bounds?
+
+##### 231. [2026-11-15 18:10]
+
+i remember somewhere in the config i setted the maximum velocoty or thrust right? and since we are using iris drone, i remmber somewhere around 12m/s. other bound can u search/
+
+##### 232. [2026-11-15 18:14]
+
+change the PID caps velocities to 10, and failure limit to 12. and adjust other accordingly
+
+##### 233. [2026-11-15 18:18]
+
+give me the reasonable bounds for the setup again
+
+##### 234. [2026-11-15 18:22]
+
+Log std head but mine has one right?
+
+##### 235. [2026-11-15 18:23]
+
+that's valid, i was thinking copying the structure of SAC cause our inputs are different lol
+
+##### 236. [2026-11-15 18:23]
+
+give another reasonable structure instead of what i told her, but still fit our setup
+
+##### 237. [2026-11-15 18:26]
+
+we do have a custom policy class for log std head right
+
+##### 238. [2026-11-15 18:27]
+
+SB3's PPO uses a single state-independent log_std. so they have different for PPO and SAC?
+
+##### 239. [2026-11-15 18:28]
+
+paper didn't give structure right?
+
+##### 240. [2026-11-15 18:29]
+
+do u think we should try to stick it similar with SAC and only change std head? or narrow funnel u give
+
+##### 241. [2026-11-15 18:31]
+
+I'd stick with the same structure as your SAC (the paper's shapes) and change only the std. i don't think it is the paper's shape, i remember mind is 128 -> 128 -> 256 -> 256 -> 128 -> 1 and 128 -> 64 -> 128 -> 256 -> 64 -> 4(mean head)
+ -> 4(log std head)
+ lol. so still need to explain what is change
+
+##### 242. [2026-11-15 20:45]
+
+where was that comparison report i told u to output
+
+##### 243. [2026-11-15 21:49]
+
+my input is 4 frame and they have 8 right
+
+##### 244. [2026-11-15 22:22]
+
+3. In your work, identify one choice that you made in your investigation. Why did you make this choice? Were there other choices you could’ve made that would be reasonable? For example, this may be a choice in sub-population to study, or a choice in parameter for a model. what was one choice i made
+
+##### 245. [2026-11-15 22:22]
+
+nah, only this week
+
+##### 246. [2026-11-15 22:40]
+
+1e-4 of eligible neurons per update, 10× the paper's 1e-5, why make this choice
+
+##### 247. [2026-11-18 08:32]
+
+give me the key parameters i use to train CBP sac
+
+##### 248. [2026-11-18 08:32]
+
+give me the key parameters i use to train CBP sac, and reward function, saved to a pdf in download
+
+##### 249. [2026-11-18 19:56]
+
+quick question, how do u get the k for PID, and also, is it correct that PID output thrust, and then my model output delta thrust, add it on top of PID's thrust
+
+##### 250. [2026-11-18 20:00]
+
+if i add integral on top of roll and pitch in PID, do u think it is going to impact model performance
+
+##### 251. [2026-11-18 20:03]
+
+what is in between velocities input to PID and Dijkstra waypoints
+
+##### 252. [2026-11-18 20:06]
+
+generate a pdf in download to explain the full pipeline of drone control pls. in detail
+
+##### 253. [2026-11-18 20:20]
+
+redo it, i also want to see the inputs of each part. In addition, for those mathematical symbols, I need u to explain their names and what they mean
+
+##### 254. [2026-11-18 20:29]
+
+ehhhh, many things show up as block, examine and fix
+
+##### 255. [2026-11-18 20:36]
+
+p_ref is position?
+
+##### 256. [2026-11-18 20:39]
+
+i and using git bash. adjust the config, i want to see fly with pid only, in forest scene with wind no direction change in wind.
+
+##### 257. [2026-11-18 20:41]
+
+explain again about the tilt. so if i use pid only right now it cannot addjust the tilt/yaw angle?
+
+##### 258. [2026-11-18 20:47]
+
+a bit more detail explanation about this: horizontal loop says those gains can handle about 10 m/s of steady wind under the drag model
+
+##### 259. [2026-11-18 20:48]
+
+what do u mean by horizontal loop
+
+##### 260. [2026-11-18 20:52]
+
+roll and pitch have no integral because the horizontal loop already removes their steady error. detail explanation, is this what most PID do/
+
+##### 261. [2026-11-18 20:54]
+
+roll and pitch have no integral because the horizontal loop already removes their steady error. detail explanation, is this what most PID do
+
+##### 262. [2026-11-18 20:57]
+
+ohhhhh, i misunderstand this, i thought that means models hanle it lmao
+
+##### 263. [2026-11-18 20:58]
+
+[T, τx, τy, τz] what is the big T again
+
+##### 264. [2026-11-18 21:15]
+
+why not move to isaac lab again
+
+##### 265. [2026-11-18 21:49]
+
+for a fair baseline, let's tune the PID and retrain everything. let's start with tuning. use Ziegler–Nichols method or other method.
+
+##### 266. [2026-11-18 21:58]
+
+how did u tune?
+
+##### 267. [2026-11-19 10:37]
+
+Your GPU is busy with Battlefield 6 right now do not include somehting like this when i export the prompt. anyways, run step tests and a PID-only evaluation in Isaac Sim. no need to report old vs new for me. just let me see if it can fly stably at least wind 6m/s
+
+##### 268. [2026-11-19 10:56]
+
+wait, why oldd model will be refuse. ony ks are changedd right?
+
+##### 269. [2026-11-19 10:57]
+
+k. before retrain. i also want to examine the limit. give me all of the limitations on the drone. by limitation, i mean speed, torque, max torque, etc
+
+##### 270. [2026-11-19 11:15]
+
+what is the total mass of the drone again?
+
+##### 271. [2026-11-19 11:22]
+
+no vertical acceleration?
+
+##### 272. [2026-11-19 11:26]
+
+do u think i can rise horizontal speed to 35, vertical climb speed to 26, horizontal acceleration to 14.5. but of course, since the thrust resources is limited, draw a line of limitation. like when max of horizontal speed, then climb must be 0. something like that
+
+##### 273. [2026-11-19 12:07]
+
+just a quick question, are these limit at time reference level or just training where it will count as failure
+
+##### 274. [2026-11-19 12:12]
+
+if i use your limit, if in a case that all are to the max, then there will be possibility that the thrust output reach the limit right?
+
+##### 275. [2026-11-19 12:13]
+
+so i am thinking about setting it dynamically. that means, one change, other's limit change
+
+##### 276. [2026-11-19 12:15]
+
+ok. put this dynamic limit to the controller first, including the planning stage. nothing about training yet.
+
+##### 277. [2026-11-19 16:46]
+
+hmmm, should it be decrease a bit, so model have room to adjust
+
+##### 278. [2026-11-19 16:49]
+
+what is the cap for planner now
+
+##### 279. [2026-11-19 16:50]
+
+ehhhh, give me all, the cap for planner and 80% max
+
+##### 280. [2026-11-19 16:52]
+
+nice, file:///C:/Users/poche/Downloads/drone_control_pipeline.pdf rewrite this pdf so include this and explaination about these caps and limitation in detail
+
+##### 281. [2026-11-19 17:18]
+
+despite planner also have limit, PID is able to surpass planner for correctoin right?
+
+##### 282. [2026-11-19 17:21]
+
+i saw that my teamate make a video where there are traces when viewing the drone flight, the optimal trace and the actual trace, are u able to do that]
+
+##### 283. [2026-11-19 17:22]
+
+yes, build it now
+
+##### 284. [2026-11-19 17:29]
+
+now adjust config to PID only, at wind set at 4m/s
+
+##### 285. [2026-11-19 17:32]
+
+maybe increase the cap on planner a bit.
+
+##### 286. [2026-11-19 17:35]
+
+a bit more, probably to 2. increase acceleration and vertical speed too. should i re tune the PID?
+
+##### 287. [2026-11-19 17:39]
+
+change scene to factory
+
+##### 288. [2026-11-19 17:41]
+
+next time i tell u about changes like this, no need to actually run it
+
+##### 289. [2026-11-19 17:42]
+
+what is the wind speed now?
+
+##### 290. [2026-11-19 17:43]
+
+now let's use the wind we had before, those with gust and changes direction.
+
+##### 291. [2026-11-19 17:44]
+
+what is the wind speed of this
+
+##### 292. [2026-11-19 17:45]
+
+faster
+
+##### 293. [2026-11-19 17:46]
+
+hey, how fast is the wind changing direction
+
+##### 294. [2026-11-19 17:47]
+
+now with the correct PID, I think we should adjust the training wind input. cause even outside range PID alone is doing very good lol
+
+##### 295. [2026-11-19 17:51]
+
+nonono, don't name it flight7. don't get to that yet. cause i am going to replace all of the model I've trained.
+
+##### 296. [2026-11-19 17:52]
+
+use one of the wind seed that has 10m/s wind. i wanna see how pid does
+
+##### 297. [2026-11-19 17:54]
+
+still quite good. i thought PID cannot handle wind that changes direction
+
+##### 298. [2026-11-19 17:58]
+
+we need stronger gust. and for the wind changing direction. we need new design. can u make the wind with stronger gust and instead of changing direction full cycle, make the wind has a central direction, and changes left and right fast. u know, more realistic
+
+##### 299. [2026-11-19 18:03]
+
+now change the wind to a 15 m/s wind and let me see. in addition, meaningless to train on 3 - 6 s changes. likely too weak to need a RL model. and 0-6 m/s wind also too weak to even train
+
+##### 300. [2026-11-19 18:05]
+
+tuned_pid no need to call this. i am going to replace everything alright? so just replace the original instead of calling it tuned_pid. reduce confusion
+
+##### 301. [2026-11-19 18:09]
+
+how is the wind changing direction now
+
+##### 302. [2026-11-19 18:10]
+
+so not just like sudden change right? continuous random move?
+
+##### 303. [2026-11-19 18:11]
+
+good. but increase every stage's wind speed even more, and changes in direction in every stage should also be faster, fast u know
+
+##### 304. [2026-11-19 18:13]
+
+what is the theoratical max wind the drone can withstand
+
+##### 305. [2026-11-19 18:14]
+
+now let me see one of the new wind
+
+##### 306. [2026-11-19 18:17]
+
+here we go. now let's discuss what count as failure. since we increase the cap, i think what should count as failure is that request thrust pass the limit line. but i am not so sure which line to count as fail
+
+##### 307. [2026-11-19 18:18]
+
+**Pasted text:**
+
+~~~~text
+ │ Failure │ Proposed │ Now │ Why │
+ ├─────────────────────────┼────────────────────────────────────────┼──────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ Lost track │ position error > 3 m (training), 1 m │ same │ keep │
+ │ │ (navigation) │ │ │
+ ├─────────────────────────┼────────────────────────────────────────┼──────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ Hit the ground │ height < 0.5 m │ same │ keep │
+ ├─────────────────────────┼────────────────────────────────────────┼──────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ Lost attitude │ tilt > 60° │ 45° │ the controller may now command up to 45°, so 45° fails good flights. Past 60° is beyond its cap and beyond what holds height │
+ │ │ │ │ (55.8°), which means it's no longer controlled │
+ ├─────────────────────────┼────────────────────────────────────────┼──────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ Tumbling │ spin rate > 6 rad/s │ same │ keep │
+ ├─────────────────────────┼────────────────────────────────────────┼──────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ Too fast │ remove, or > reference speed + 5 m/s │ 7 │ the error limit already catches being blown away; a fixed 7 m/s doesn't relate to anything now │
+ │ │ │ m/s │ │
+ ├─────────────────────────┼────────────────────────────────────────┼──────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ Out of control │ mixer can't fit the torque for > 0.5 s │ none │ the physical line, crossed for a sustained stretch │
+ │ authority (new) │ in a row │ │ │
+ ├─────────────────────────┼────────────────────────────────────────┼──────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ Touching the 80% cap │ cost only, not failure │ cost │ normal in gusts │
+ └─────────────────────────┴────────────────────────────────────────┴──────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+~~~~
+
+compare to the old one
+
+##### 308. [2026-11-19 18:19]
+
+fantastic. use your plan
+
+##### 309. [2026-11-19 18:24]
+
+can u help me to update these changes to main? like everything in main have to change
+
+##### 310. [2026-11-19 18:26]
+
+wait, but po-chen branch is still there right?
+
+##### 311. [2026-11-19 18:29]
+
+now i want to retrain same way as flight1, just same algorithm, with these newly designed wind, PID, and failure.
+
+##### 312. [2026-11-19 18:31]
+
+nah, just name it flight1, the old name, and replace everything with new.
+
+##### 313. [2026-11-19 18:33]
+
+what was the command to train again?
+
+##### 314. [2026-11-19 18:34]
+
+it is running now, now change the config to the way flight6_cbp is train. i want to train two at the same time
+
+##### 315. [2026-11-19 18:36]
+
+old files are move aside too right?
+
+##### 316. [2026-11-19 18:38]
+
+while they are training, rewrite all of the pdf in c/drone_exp. so everything is up to day
+
+##### 317. [2026-11-19 21:11]
+
+wait. are the updated one into main and push yet?
+
+##### 318. [2026-11-19 22:33]
+
+examine the temp result now. i don't think we are training enough for the first stage
+
+##### 319. [2026-11-19 22:37]
+
+wait, i thought policy add action after PID's output, why is PID fight it? i think my current output for both are thrust right?
+
+##### 320. [2026-11-19 22:40]
+
+wait, why the PID views correction as error? I thought PID's error is from plan path, and correction help it get closer
+
+##### 321. [2026-11-19 22:42]
+
+let's just scale up the. this option: raise the torque limits about 8–10× (roll/pitch about 0.3 N·m, yaw about 0.1 N·m, thrust about 3 N). A full correction would then be worth about 5° of tilt. for both, remmber to do the same for no-cbp too. and set config to brand new flight1 again
+
+##### 322. [2026-11-19 22:45]
+
+now cbp
+
+##### 323. [2026-11-19 22:46]
+
+do u tgubj u can train three at the same time?
+
+##### 324. [2026-11-19 22:47]
+
+i got this three years ago, when dram still cheap. i should've go for 64 or 128. myself
+
+##### 325. [2026-11-19 22:48]
+
+i was thinking i have a budget, spent most on gpu, and upgrade later as needed. fuk openai. and u too. jk. love u
+
+##### 326. [2026-11-19 22:49]
+
+i hate that i cannot run this on school dsmlp cause i don't think u can install isaacsim like other packages
+
+##### 327. [2026-11-19 22:52]
+
+**Pasted text:**
+
+~~~~text
+Node Status GPU Type GPU Class GPU CPU Memory # Pods Creation Time Partition
+ctrl1 Online N/A N/A N/A 1/24 1/14 3 2026-04-13 None
+ctrl2 Online N/A N/A N/A 1/24 1/14 3 2026-04-13 None
+ctrl3 Online N/A N/A N/A 1/24 1/14 3 2026-04-13 None
+n02 Unschedulable N/A N/A 0/8 1/40 1/378 1 2025-01-22 student
+n03 Online b24gb medium 2/16 9/64 41/504 5 2026-07-21 student
+n04 Online N/A N/A N/A 20/40 39/252 22 2026-08-31 student
+n05 Online 1080ti small 8/8 31/40 81/378 12 2026-07-23 student
+n06 Online 1080ti small 8/8 33/40 121/252 12 2026-07-21 student
+n19 Online N/A N/A N/A 65/128 129/252 66 2026-10-02 student
+n20 Online N/A N/A N/A 63/128 125/252 66 2026-07-23 student
+n22 Online 2080ti N/A 0/8 39/80 93/377 36 2026-10-21 student
+n23 Unschedulable rtxtitan small 0/4 1/80 1/378 3 2026-08-17 student
+n25 Online N/A N/A N/A 22/128 43/252 22 2026-07-23 student
+n26 Online N/A N/A N/A 50/256 141/1008 29 2026-07-24 student
+n27 Online N/A N/A N/A 46/256 132/1008 36 2026-07-24 student
+n28 Online N/A N/A N/A 42/256 150/1008 27 2026-07-24 student
+n29 Unschedulable 1080 N/A 0/8 1/32 1/126 3 2026-07-16 student
+n30 Online a5000 medium 0/8 1/32 1/504 3 2026-09-18 student
+n33 Unschedulable h100 medium 0/7 2/192 5/1512 4 2026-11-19 student
+n34 Online h100 N/A 4/4 98/128 595/1008 48 2026-11-13 its-ai
+n35 Online h100 N/A 4/4 98/128 803/1007 82 2024-02-01 its-ai
+n36 Online h100 N/A 8/8 181/224 1391/2015 80 2024-05-22 its-ai
+n41 Online a30 N/A 3/3 52/64 528/1008 31 2026-02-20 its-ai
+n48 Online h100 N/A 4/4 57/64 339/1008 28 2026-02-03 its-ai
+n49 Online l40s large 2/4 5/64 33/504 4 2026-07-20 student
+n50 Online l40s large 4/4 5/64 33/504 4 2026-07-20 student
+n51 Online a30 N/A 2/3 52/64 463/1008 34 2026-02-20 its-ai
+n52 Online h100 N/A 4/4 50/64 385/1008 25 2026-02-20 its-ai
+n53 Unschedulable b24gb medium 0/16 1/64 1/504 2 2026-09-29 student
+n54 Online b24gb medium 2/16 9/64 17/504 5 2026-10-01 student
+n55 Online b96gb xlarge 2/4 9/64 65/504 4 2026-09-30 student
+n56 Online a30 medium 2/8 9/64 17/377 5 2026-10-16 student
+n57 Online a30 small 0/16 1/80 1/377 2 2026-09-29 student
+p3inf-02 Online N/A N/A N/A 1/2 1/3 3 2026-06-18 None
+~~~~
+
+##### 328. [2026-11-19 22:53]
+
+, they use all h100
+
+##### 329. [2026-11-19 22:56]
+
+rtx3050?
+
+##### 330. [2026-11-19 22:57]
+
+that one i only know is a i7
+
+##### 331. [2026-11-19 22:57]
+
+too lazy to turn on that machine
+
+##### 332. [2026-11-19 23:54]
+
+**Pasted text:**
+
+~~~~text
+-----------------------------------------
+| cost/ | |
+| action | 0.00654 |
+| action_rate | 0.0504 |
+| attitude | 0.0811 |
+| direction | 0.0055 |
+| persistent_saturation | 0 |
+| position | 0.209 |
+| rate | 0.0607 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0664 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.145 |
+| residual_norm | 1.11 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 78 |
+| ep_rew_mean | -3.74 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 4 |
+| fps | 18 |
+| time_elapsed | 16 |
+| total_timesteps | 312 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00684 |
+| action_rate | 0.053 |
+| attitude | 0.0762 |
+| direction | 0.00498 |
+| persistent_saturation | 0 |
+| position | 0.248 |
+| rate | 0.0642 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0706 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.152 |
+| residual_norm | 1.14 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 87.5 |
+| ep_rew_mean | -4.41 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 8 |
+| fps | 17 |
+| time_elapsed | 39 |
+| total_timesteps | 700 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.0065 |
+| action_rate | 0.0519 |
+| attitude | 0.0633 |
+| direction | 0.0133 |
+| persistent_saturation | 0 |
+| position | 0.195 |
+| rate | 0.0595 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0772 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.133 |
+| residual_norm | 1.11 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 87.1 |
+| ep_rew_mean | -4.28 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 12 |
+| fps | 18 |
+| time_elapsed | 56 |
+| total_timesteps | 1045 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00688 |
+| action_rate | 0.0566 |
+| attitude | 0.0729 |
+| direction | 0.000595 |
+| persistent_saturation | 0 |
+| position | 0.382 |
+| rate | 0.0654 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.125 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.183 |
+| residual_norm | 1.14 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 85.7 |
+| ep_rew_mean | -4.66 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| time/ | |
+| episodes | 16 |
+| fps | 18 |
+| time_elapsed | 73 |
+| total_timesteps | 1371 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00674 |
+| action_rate | 0.0546 |
+| attitude | 0.076 |
+| direction | 0.00517 |
+| persistent_saturation | 0 |
+| position | 0.362 |
+| rate | 0.0628 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0964 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.181 |
+| residual_norm | 1.13 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.2 |
+| ep_rew_mean | -4.63 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 20 |
+| fps | 18 |
+| time_elapsed | 87 |
+| total_timesteps | 1645 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00672 |
+| action_rate | 0.055 |
+| attitude | 0.0689 |
+| direction | 0.00891 |
+| persistent_saturation | 0 |
+| position | 0.158 |
+| rate | 0.0606 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0514 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.125 |
+| residual_norm | 1.13 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83.2 |
+| ep_rew_mean | -4.46 |
+| route_failure/ | |
+| straight | 0 |
+| time/ | |
+| episodes | 24 |
+| fps | 18 |
+| time_elapsed | 105 |
+| total_timesteps | 1998 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00667 |
+| action_rate | 0.0521 |
+| attitude | 0.0675 |
+| direction | 0.00673 |
+| persistent_saturation | 0 |
+| position | 0.253 |
+| rate | 0.064 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0681 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.155 |
+| residual_norm | 1.12 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83.1 |
+| ep_rew_mean | -4.43 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 28 |
+| fps | 19 |
+| time_elapsed | 122 |
+| total_timesteps | 2326 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00651 |
+| action_rate | 0.0518 |
+| attitude | 0.0704 |
+| direction | 0.000305 |
+| persistent_saturation | 0 |
+| position | 0.236 |
+| rate | 0.0601 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.103 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.147 |
+| residual_norm | 1.11 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.8 |
+| ep_rew_mean | -4.52 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 32 |
+| fps | 19 |
+| time_elapsed | 141 |
+| total_timesteps | 2715 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00669 |
+| action_rate | 0.0528 |
+| attitude | 0.0727 |
+| direction | 0.00171 |
+| persistent_saturation | 0 |
+| position | 0.245 |
+| rate | 0.0642 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.103 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.5 |
+| failure_rate | 0 |
+| position_error | 0.155 |
+| residual_norm | 1.12 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.3 |
+| ep_rew_mean | -4.51 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| time/ | |
+| episodes | 36 |
+| fps | 19 |
+| time_elapsed | 158 |
+| total_timesteps | 3036 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00681 |
+| action_rate | 0.0564 |
+| attitude | 0.0702 |
+| direction | 0.0038 |
+| persistent_saturation | 0 |
+| position | 0.204 |
+| rate | 0.0619 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.074 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.139 |
+| residual_norm | 1.13 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83.2 |
+| ep_rew_mean | -4.4 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 40 |
+| fps | 19 |
+| time_elapsed | 173 |
+| total_timesteps | 3326 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00654 |
+| action_rate | 0.0518 |
+| attitude | 0.0715 |
+| direction | 0.00377 |
+| persistent_saturation | 0 |
+| position | 0.363 |
+| rate | 0.0611 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0998 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.5 |
+| failure_rate | 0 |
+| position_error | 0.189 |
+| residual_norm | 1.11 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.8 |
+| ep_rew_mean | -4.48 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 44 |
+| fps | 19 |
+| time_elapsed | 189 |
+| total_timesteps | 3644 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00643 |
+| action_rate | 0.0477 |
+| attitude | 0.0744 |
+| direction | 0.00107 |
+| persistent_saturation | 0 |
+| position | 0.382 |
+| rate | 0.0619 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.138 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.5 |
+| failure_rate | 0 |
+| position_error | 0.188 |
+| residual_norm | 1.11 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.8 |
+| ep_rew_mean | -4.59 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 48 |
+| fps | 19 |
+| time_elapsed | 206 |
+| total_timesteps | 3974 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00651 |
+| action_rate | 0.052 |
+| attitude | 0.0758 |
+| direction | 0.0106 |
+| persistent_saturation | 0 |
+| position | 0.221 |
+| rate | 0.0598 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0737 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.139 |
+| residual_norm | 1.11 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.9 |
+| ep_rew_mean | -4.56 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 52 |
+| fps | 19 |
+| time_elapsed | 223 |
+| total_timesteps | 4311 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00669 |
+| action_rate | 0.0533 |
+| attitude | 0.075 |
+| direction | 0.0022 |
+| persistent_saturation | 0 |
+| position | 0.225 |
+| rate | 0.0642 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0866 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.152 |
+| residual_norm | 1.12 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.4 |
+| ep_rew_mean | -4.52 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 56 |
+| fps | 19 |
+| time_elapsed | 239 |
+| total_timesteps | 4616 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00637 |
+| action_rate | 0.0503 |
+| attitude | 0.0714 |
+| direction | 0.0108 |
+| persistent_saturation | 0 |
+| position | 0.317 |
+| rate | 0.0571 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0852 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.165 |
+| residual_norm | 1.1 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83.2 |
+| ep_rew_mean | -4.59 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 60 |
+| fps | 19 |
+| time_elapsed | 258 |
+| total_timesteps | 4990 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00689 |
+| action_rate | 0.0552 |
+| attitude | 0.0719 |
+| direction | 0.00947 |
+| persistent_saturation | 0 |
+| position | 0.47 |
+| rate | 0.0657 |
+| route_deviation | 0 |
+| saturation | 0.000152 |
+| speed | 0.116 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.25 |
+| failure_rate | 0 |
+| position_error | 0.21 |
+| residual_norm | 1.14 |
+| saturation_rate | 0.000303 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.3 |
+| ep_rew_mean | -4.64 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| time/ | |
+| episodes | 64 |
+| fps | 18 |
+| time_elapsed | 279 |
+| total_timesteps | 5265 |
+| train/ | |
+| actor_loss | -6.91 |
+| critic_loss | 0.0791 |
+| ent_coef | 0.924 |
+| ent_coef_loss | -0.533 |
+| learning_rate | 0.0003 |
+| n_updates | 264 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00686 |
+| action_rate | 0.0524 |
+| attitude | 0.0795 |
+| direction | 0.00533 |
+| persistent_saturation | 0 |
+| position | 0.32 |
+| rate | 0.0634 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0867 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.175 |
+| residual_norm | 1.14 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.4 |
+| ep_rew_mean | -4.68 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 68 |
+| fps | 18 |
+| time_elapsed | 305 |
+| total_timesteps | 5604 |
+| train/ | |
+| actor_loss | -9.58 |
+| critic_loss | 0.0438 |
+| ent_coef | 0.835 |
+| ent_coef_loss | -1.21 |
+| learning_rate | 0.0003 |
+| n_updates | 603 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00691 |
+| action_rate | 0.0542 |
+| attitude | 0.065 |
+| direction | 0.00422 |
+| persistent_saturation | 0 |
+| position | 0.162 |
+| rate | 0.0583 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0582 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.129 |
+| residual_norm | 1.15 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82 |
+| ep_rew_mean | -4.59 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 72 |
+| fps | 17 |
+| time_elapsed | 328 |
+| total_timesteps | 5907 |
+| train/ | |
+| actor_loss | -11.9 |
+| critic_loss | 0.0402 |
+| ent_coef | 0.762 |
+| ent_coef_loss | -1.83 |
+| learning_rate | 0.0003 |
+| n_updates | 906 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00713 |
+| action_rate | 0.0548 |
+| attitude | 0.064 |
+| direction | 0.00436 |
+| persistent_saturation | 0 |
+| position | 0.186 |
+| rate | 0.0664 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0641 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.5 |
+| failure_rate | 0 |
+| position_error | 0.136 |
+| residual_norm | 1.16 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.4 |
+| ep_rew_mean | -4.55 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 76 |
+| fps | 17 |
+| time_elapsed | 355 |
+| total_timesteps | 6259 |
+| train/ | |
+| actor_loss | -14.4 |
+| critic_loss | 0.0283 |
+| ent_coef | 0.686 |
+| ent_coef_loss | -2.55 |
+| learning_rate | 0.0003 |
+| n_updates | 1258 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00703 |
+| action_rate | 0.0571 |
+| attitude | 0.0855 |
+| direction | 0.00192 |
+| persistent_saturation | 0 |
+| position | 0.444 |
+| rate | 0.0726 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.137 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.25 |
+| failure_rate | 0 |
+| position_error | 0.209 |
+| residual_norm | 1.16 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.2 |
+| ep_rew_mean | -4.65 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 80 |
+| fps | 17 |
+| time_elapsed | 379 |
+| total_timesteps | 6578 |
+| train/ | |
+| actor_loss | -16.4 |
+| critic_loss | 0.0215 |
+| ent_coef | 0.623 |
+| ent_coef_loss | -3.18 |
+| learning_rate | 0.0003 |
+| n_updates | 1577 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.0068 |
+| action_rate | 0.0539 |
+| attitude | 0.0832 |
+| direction | 0.0102 |
+| persistent_saturation | 0 |
+| position | 0.295 |
+| rate | 0.0701 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0896 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.5 |
+| failure_rate | 0 |
+| position_error | 0.168 |
+| residual_norm | 1.14 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82 |
+| ep_rew_mean | -4.65 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 84 |
+| fps | 17 |
+| time_elapsed | 402 |
+| total_timesteps | 6885 |
+| train/ | |
+| actor_loss | -18.2 |
+| critic_loss | 0.025 |
+| ent_coef | 0.568 |
+| ent_coef_loss | -3.79 |
+| learning_rate | 0.0003 |
+| n_updates | 1884 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00725 |
+| action_rate | 0.0552 |
+| attitude | 0.0698 |
+| direction | 0.00364 |
+| persistent_saturation | 0 |
+| position | 0.195 |
+| rate | 0.0668 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0785 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.14 |
+| residual_norm | 1.18 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 81.9 |
+| ep_rew_mean | -4.61 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 88 |
+| fps | 16 |
+| time_elapsed | 426 |
+| total_timesteps | 7208 |
+| train/ | |
+| actor_loss | -19.8 |
+| critic_loss | 0.0187 |
+| ent_coef | 0.516 |
+| ent_coef_loss | -4.46 |
+| learning_rate | 0.0003 |
+| n_updates | 2207 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00724 |
+| action_rate | 0.0564 |
+| attitude | 0.0746 |
+| direction | 0.00937 |
+| persistent_saturation | 0 |
+| position | 0.254 |
+| rate | 0.0696 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0669 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.5 |
+| failure_rate | 0 |
+| position_error | 0.161 |
+| residual_norm | 1.17 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 81.7 |
+| ep_rew_mean | -4.59 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 92 |
+| fps | 16 |
+| time_elapsed | 450 |
+| total_timesteps | 7515 |
+| train/ | |
+| actor_loss | -21.2 |
+| critic_loss | 0.0201 |
+| ent_coef | 0.47 |
+| ent_coef_loss | -5.09 |
+| learning_rate | 0.0003 |
+| n_updates | 2514 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00694 |
+| action_rate | 0.0522 |
+| attitude | 0.0928 |
+| direction | 0.012 |
+| persistent_saturation | 0 |
+| position | 0.418 |
+| rate | 0.0681 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.12 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.5 |
+| failure_rate | 0 |
+| position_error | 0.206 |
+| residual_norm | 1.14 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 81.7 |
+| ep_rew_mean | -4.66 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 96 |
+| fps | 16 |
+| time_elapsed | 475 |
+| total_timesteps | 7843 |
+| train/ | |
+| actor_loss | -22.4 |
+| critic_loss | 0.0166 |
+| ent_coef | 0.426 |
+| ent_coef_loss | -5.73 |
+| learning_rate | 0.0003 |
+| n_updates | 2842 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00695 |
+| action_rate | 0.0557 |
+| attitude | 0.0898 |
+| direction | 0.00197 |
+| persistent_saturation | 0 |
+| position | 0.322 |
+| rate | 0.0739 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.117 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.25 |
+| failure_rate | 0 |
+| position_error | 0.171 |
+| residual_norm | 1.15 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 81.8 |
+| ep_rew_mean | -4.7 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 100 |
+| fps | 16 |
+| time_elapsed | 500 |
+| total_timesteps | 8184 |
+| train/ | |
+| actor_loss | -23.6 |
+| critic_loss | 0.0164 |
+| ent_coef | 0.385 |
+| ent_coef_loss | -6.43 |
+| learning_rate | 0.0003 |
+| n_updates | 3183 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.007 |
+| action_rate | 0.0536 |
+| attitude | 0.0904 |
+| direction | 0.00857 |
+| persistent_saturation | 0 |
+| position | 0.341 |
+| rate | 0.0701 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0902 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.19 |
+| residual_norm | 1.15 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 81.8 |
+| ep_rew_mean | -4.76 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 104 |
+| fps | 16 |
+| time_elapsed | 524 |
+| total_timesteps | 8493 |
+| train/ | |
+| actor_loss | -24.5 |
+| critic_loss | 0.0134 |
+| ent_coef | 0.351 |
+| ent_coef_loss | -7.06 |
+| learning_rate | 0.0003 |
+| n_updates | 3492 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00678 |
+| action_rate | 0.0524 |
+| attitude | 0.0679 |
+| direction | 0.000841 |
+| persistent_saturation | 0 |
+| position | 0.197 |
+| rate | 0.0642 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0667 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.136 |
+| residual_norm | 1.14 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 81.7 |
+| ep_rew_mean | -4.73 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 108 |
+| fps | 16 |
+| time_elapsed | 553 |
+| total_timesteps | 8868 |
+| train/ | |
+| actor_loss | -25.4 |
+| critic_loss | 0.0176 |
+| ent_coef | 0.313 |
+| ent_coef_loss | -7.83 |
+| learning_rate | 0.0003 |
+| n_updates | 3867 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.007 |
+| action_rate | 0.0561 |
+| attitude | 0.0651 |
+| direction | 0.002 |
+| persistent_saturation | 0 |
+| position | 0.171 |
+| rate | 0.0631 |
+| route_deviation | 0 |
+| saturation | 0.000143 |
+| speed | 0.0778 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.122 |
+| residual_norm | 1.15 |
+| saturation_rate | 0.000286 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 81.1 |
+| ep_rew_mean | -4.69 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| time/ | |
+| episodes | 112 |
+| fps | 15 |
+| time_elapsed | 575 |
+| total_timesteps | 9159 |
+| train/ | |
+| actor_loss | -26 |
+| critic_loss | 0.0147 |
+| ent_coef | 0.287 |
+| ent_coef_loss | -8.39 |
+| learning_rate | 0.0003 |
+| n_updates | 4158 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00687 |
+| action_rate | 0.0554 |
+| attitude | 0.069 |
+| direction | 0.00523 |
+| persistent_saturation | 0 |
+| position | 0.17 |
+| rate | 0.0606 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.057 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.124 |
+| residual_norm | 1.14 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 81.9 |
+| ep_rew_mean | -4.63 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 116 |
+| fps | 15 |
+| time_elapsed | 606 |
+| total_timesteps | 9562 |
+| train/ | |
+| actor_loss | -26.5 |
+| critic_loss | 0.0159 |
+| ent_coef | 0.255 |
+| ent_coef_loss | -9.22 |
+| learning_rate | 0.0003 |
+| n_updates | 4561 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00693 |
+| action_rate | 0.0576 |
+| attitude | 0.0685 |
+| direction | 0.00897 |
+| persistent_saturation | 0 |
+| position | 0.408 |
+| rate | 0.0642 |
+| route_deviation | 0 |
+| saturation | 0.000137 |
+| speed | 0.0934 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.193 |
+| residual_norm | 1.15 |
+| saturation_rate | 0.000273 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.2 |
+| ep_rew_mean | -4.67 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 120 |
+| fps | 15 |
+| time_elapsed | 630 |
+| total_timesteps | 9867 |
+| train/ | |
+| actor_loss | -26.9 |
+| critic_loss | 0.0189 |
+| ent_coef | 0.232 |
+| ent_coef_loss | -9.81 |
+| learning_rate | 0.0003 |
+| n_updates | 4866 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00677 |
+| action_rate | 0.0563 |
+| attitude | 0.0697 |
+| direction | 0.00346 |
+| persistent_saturation | 0 |
+| position | 0.247 |
+| rate | 0.0627 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0789 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.5 |
+| failure_rate | 0 |
+| position_error | 0.151 |
+| residual_norm | 1.14 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.2 |
+| ep_rew_mean | -4.71 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 124 |
+| fps | 15 |
+| time_elapsed | 656 |
+| total_timesteps | 10221 |
+| train/ | |
+| actor_loss | -27.3 |
+| critic_loss | 0.0101 |
+| ent_coef | 0.209 |
+| ent_coef_loss | -10.5 |
+| learning_rate | 0.0003 |
+| n_updates | 5220 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00701 |
+| action_rate | 0.0547 |
+| attitude | 0.0931 |
+| direction | 0.00413 |
+| persistent_saturation | 0 |
+| position | 0.386 |
+| rate | 0.0652 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.117 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.5 |
+| failure_rate | 0 |
+| position_error | 0.196 |
+| residual_norm | 1.15 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 81.9 |
+| ep_rew_mean | -4.75 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 128 |
+| fps | 15 |
+| time_elapsed | 679 |
+| total_timesteps | 10512 |
+| train/ | |
+| actor_loss | -27.4 |
+| critic_loss | 0.0114 |
+| ent_coef | 0.191 |
+| ent_coef_loss | -11.1 |
+| learning_rate | 0.0003 |
+| n_updates | 5511 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00673 |
+| action_rate | 0.0545 |
+| attitude | 0.0704 |
+| direction | 0.00243 |
+| persistent_saturation | 0 |
+| position | 0.27 |
+| rate | 0.0625 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0887 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.168 |
+| residual_norm | 1.13 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 81.4 |
+| ep_rew_mean | -4.73 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 132 |
+| fps | 15 |
+| time_elapsed | 705 |
+| total_timesteps | 10852 |
+| train/ | |
+| actor_loss | -27.5 |
+| critic_loss | 0.0165 |
+| ent_coef | 0.173 |
+| ent_coef_loss | -11.8 |
+| learning_rate | 0.0003 |
+| n_updates | 5851 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.0071 |
+| action_rate | 0.0594 |
+| attitude | 0.0653 |
+| direction | 0.00666 |
+| persistent_saturation | 0 |
+| position | 0.246 |
+| rate | 0.0659 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.069 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.5 |
+| failure_rate | 0 |
+| position_error | 0.159 |
+| residual_norm | 1.16 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 81.4 |
+| ep_rew_mean | -4.73 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 136 |
+| fps | 15 |
+| time_elapsed | 730 |
+| total_timesteps | 11180 |
+| train/ | |
+| actor_loss | -27.6 |
+| critic_loss | 0.0116 |
+| ent_coef | 0.157 |
+| ent_coef_loss | -12.5 |
+| learning_rate | 0.0003 |
+| n_updates | 6179 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00706 |
+| action_rate | 0.0547 |
+| attitude | 0.0708 |
+| direction | 0.0123 |
+| persistent_saturation | 0 |
+| position | 0.408 |
+| rate | 0.0651 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0873 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.2 |
+| residual_norm | 1.15 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 81.5 |
+| ep_rew_mean | -4.8 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 140 |
+| fps | 15 |
+| time_elapsed | 753 |
+| total_timesteps | 11472 |
+| train/ | |
+| actor_loss | -27.6 |
+| critic_loss | 0.0161 |
+| ent_coef | 0.144 |
+| ent_coef_loss | -13.1 |
+| learning_rate | 0.0003 |
+| n_updates | 6471 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00713 |
+| action_rate | 0.0597 |
+| attitude | 0.0683 |
+| direction | 0.00622 |
+| persistent_saturation | 0 |
+| position | 0.362 |
+| rate | 0.0644 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.104 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.183 |
+| residual_norm | 1.16 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 80.8 |
+| ep_rew_mean | -4.76 |
+| route_failure/ | |
+| altitude | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 144 |
+| fps | 15 |
+| time_elapsed | 772 |
+| total_timesteps | 11729 |
+| train/ | |
+| actor_loss | -27.6 |
+| critic_loss | 0.0153 |
+| ent_coef | 0.133 |
+| ent_coef_loss | -13.6 |
+| learning_rate | 0.0003 |
+| n_updates | 6728 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00725 |
+| action_rate | 0.0609 |
+| attitude | 0.0687 |
+| direction | 0.00272 |
+| persistent_saturation | 0 |
+| position | 0.222 |
+| rate | 0.0631 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0828 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.145 |
+| residual_norm | 1.18 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 81.2 |
+| ep_rew_mean | -4.71 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 148 |
+| fps | 15 |
+| time_elapsed | 800 |
+| total_timesteps | 12094 |
+| train/ | |
+| actor_loss | -27.6 |
+| critic_loss | 0.0159 |
+| ent_coef | 0.119 |
+| ent_coef_loss | -14.2 |
+| learning_rate | 0.0003 |
+| n_updates | 7093 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00701 |
+| action_rate | 0.0566 |
+| attitude | 0.0647 |
+| direction | 0.00214 |
+| persistent_saturation | 0 |
+| position | 0.202 |
+| rate | 0.063 |
+| route_deviation | 0 |
+| saturation | 0.000105 |
+| speed | 0.0672 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.142 |
+| residual_norm | 1.15 |
+| saturation_rate | 0.000211 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 81.8 |
+| ep_rew_mean | -4.72 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 152 |
+| fps | 15 |
+| time_elapsed | 830 |
+| total_timesteps | 12489 |
+| train/ | |
+| actor_loss | -27.4 |
+| critic_loss | 0.015 |
+| ent_coef | 0.106 |
+| ent_coef_loss | -14.9 |
+| learning_rate | 0.0003 |
+| n_updates | 7488 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00722 |
+| action_rate | 0.0596 |
+| attitude | 0.0583 |
+| direction | 0.00495 |
+| persistent_saturation | 0 |
+| position | 0.172 |
+| rate | 0.063 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0405 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.5 |
+| failure_rate | 0 |
+| position_error | 0.132 |
+| residual_norm | 1.17 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 81.9 |
+| ep_rew_mean | -4.7 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 156 |
+| fps | 14 |
+| time_elapsed | 855 |
+| total_timesteps | 12807 |
+| train/ | |
+| actor_loss | -27.2 |
+| critic_loss | 0.0171 |
+| ent_coef | 0.0963 |
+| ent_coef_loss | -15.5 |
+| learning_rate | 0.0003 |
+| n_updates | 7806 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00724 |
+| action_rate | 0.0608 |
+| attitude | 0.0555 |
+| direction | 0.00253 |
+| persistent_saturation | 0 |
+| position | 0.186 |
+| rate | 0.0656 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0586 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.136 |
+| residual_norm | 1.18 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 81.8 |
+| ep_rew_mean | -4.63 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 160 |
+| fps | 14 |
+| time_elapsed | 882 |
+| total_timesteps | 13165 |
+| train/ | |
+| actor_loss | -27 |
+| critic_loss | 0.0129 |
+| ent_coef | 0.0866 |
+| ent_coef_loss | -16.3 |
+| learning_rate | 0.0003 |
+| n_updates | 8164 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00744 |
+| action_rate | 0.0606 |
+| attitude | 0.0627 |
+| direction | 0.00128 |
+| persistent_saturation | 0 |
+| position | 0.192 |
+| rate | 0.0668 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0886 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.13 |
+| residual_norm | 1.19 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.8 |
+| ep_rew_mean | -4.59 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 164 |
+| fps | 14 |
+| time_elapsed | 911 |
+| total_timesteps | 13545 |
+| train/ | |
+| actor_loss | -26.8 |
+| critic_loss | 0.0167 |
+| ent_coef | 0.0773 |
+| ent_coef_loss | -16.9 |
+| learning_rate | 0.0003 |
+| n_updates | 8544 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00721 |
+| action_rate | 0.062 |
+| attitude | 0.0607 |
+| direction | 0.00188 |
+| persistent_saturation | 0 |
+| position | 0.207 |
+| rate | 0.0629 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.071 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.141 |
+| residual_norm | 1.17 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83 |
+| ep_rew_mean | -4.56 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 168 |
+| fps | 14 |
+| time_elapsed | 939 |
+| total_timesteps | 13906 |
+| train/ | |
+| actor_loss | -26.5 |
+| critic_loss | 0.0226 |
+| ent_coef | 0.0694 |
+| ent_coef_loss | -17.6 |
+| learning_rate | 0.0003 |
+| n_updates | 8905 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00758 |
+| action_rate | 0.0626 |
+| attitude | 0.0676 |
+| direction | 0.00496 |
+| persistent_saturation | 0 |
+| position | 0.325 |
+| rate | 0.0636 |
+| route_deviation | 0 |
+| saturation | 0.000132 |
+| speed | 0.0855 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.5 |
+| failure_rate | 0 |
+| position_error | 0.176 |
+| residual_norm | 1.2 |
+| saturation_rate | 0.000265 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83.1 |
+| ep_rew_mean | -4.63 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 172 |
+| fps | 14 |
+| time_elapsed | 963 |
+| total_timesteps | 14221 |
+| train/ | |
+| actor_loss | -26.2 |
+| critic_loss | 0.0153 |
+| ent_coef | 0.0632 |
+| ent_coef_loss | -18.1 |
+| learning_rate | 0.0003 |
+| n_updates | 9220 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00727 |
+| action_rate | 0.0623 |
+| attitude | 0.0617 |
+| direction | 0.00979 |
+| persistent_saturation | 0 |
+| position | 0.363 |
+| rate | 0.0673 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0934 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.186 |
+| residual_norm | 1.17 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.5 |
+| ep_rew_mean | -4.66 |
+| route_failure/ | |
+| altitude | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 176 |
+| fps | 14 |
+| time_elapsed | 986 |
+| total_timesteps | 14513 |
+| train/ | |
+| actor_loss | -25.9 |
+| critic_loss | 0.0163 |
+| ent_coef | 0.058 |
+| ent_coef_loss | -18.8 |
+| learning_rate | 0.0003 |
+| n_updates | 9512 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00761 |
+| action_rate | 0.0641 |
+| attitude | 0.0636 |
+| direction | 0.00313 |
+| persistent_saturation | 0 |
+| position | 0.319 |
+| rate | 0.0653 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0969 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.5 |
+| failure_rate | 0 |
+| position_error | 0.178 |
+| residual_norm | 1.2 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.7 |
+| ep_rew_mean | -4.62 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 180 |
+| fps | 14 |
+| time_elapsed | 1012 |
+| total_timesteps | 14851 |
+| train/ | |
+| actor_loss | -25.6 |
+| critic_loss | 0.0142 |
+| ent_coef | 0.0524 |
+| ent_coef_loss | -18.9 |
+| learning_rate | 0.0003 |
+| n_updates | 9850 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00765 |
+| action_rate | 0.0664 |
+| attitude | 0.0489 |
+| direction | 0.00151 |
+| persistent_saturation | 0 |
+| position | 0.143 |
+| rate | 0.0617 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0484 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.115 |
+| residual_norm | 1.21 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83 |
+| ep_rew_mean | -4.56 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 184 |
+| fps | 14 |
+| time_elapsed | 1037 |
+| total_timesteps | 15187 |
+| train/ | |
+| actor_loss | -25.2 |
+| critic_loss | 0.0141 |
+| ent_coef | 0.0475 |
+| ent_coef_loss | -19.7 |
+| learning_rate | 0.0003 |
+| n_updates | 10186 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00722 |
+| action_rate | 0.0616 |
+| attitude | 0.0518 |
+| direction | 0.00568 |
+| persistent_saturation | 0 |
+| position | 0.179 |
+| rate | 0.0587 |
+| route_deviation | 0 |
+| saturation | 0.000112 |
+| speed | 0.0466 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.127 |
+| residual_norm | 1.17 |
+| saturation_rate | 0.000223 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83.5 |
+| ep_rew_mean | -4.56 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 188 |
+| fps | 14 |
+| time_elapsed | 1066 |
+| total_timesteps | 15560 |
+| train/ | |
+| actor_loss | -24.9 |
+| critic_loss | 0.0169 |
+| ent_coef | 0.0425 |
+| ent_coef_loss | -19.7 |
+| learning_rate | 0.0003 |
+| n_updates | 10559 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.0077 |
+| action_rate | 0.0652 |
+| attitude | 0.0535 |
+| direction | 0.00319 |
+| persistent_saturation | 0 |
+| position | 0.254 |
+| rate | 0.0639 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0631 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.154 |
+| residual_norm | 1.21 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83.7 |
+| ep_rew_mean | -4.55 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 192 |
+| fps | 14 |
+| time_elapsed | 1090 |
+| total_timesteps | 15880 |
+| train/ | |
+| actor_loss | -24.5 |
+| critic_loss | 0.0157 |
+| ent_coef | 0.0387 |
+| ent_coef_loss | -20.7 |
+| learning_rate | 0.0003 |
+| n_updates | 10879 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00811 |
+| action_rate | 0.0652 |
+| attitude | 0.0506 |
+| direction | 0.00111 |
+| persistent_saturation | 0 |
+| position | 0.148 |
+| rate | 0.0612 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0552 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.122 |
+| residual_norm | 1.25 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83.9 |
+| ep_rew_mean | -4.44 |
+| route_failure/ | |
+| hover | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 196 |
+| fps | 14 |
+| time_elapsed | 1117 |
+| total_timesteps | 16232 |
+| train/ | |
+| actor_loss | -24.2 |
+| critic_loss | 0.0165 |
+| ent_coef | 0.0349 |
+| ent_coef_loss | -20.7 |
+| learning_rate | 0.0003 |
+| n_updates | 11231 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00768 |
+| action_rate | 0.0635 |
+| attitude | 0.0575 |
+| direction | 0.00384 |
+| persistent_saturation | 0 |
+| position | 0.166 |
+| rate | 0.0612 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0571 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.122 |
+| residual_norm | 1.21 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.6 |
+| ep_rew_mean | -4.38 |
+| route_failure/ | |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 200 |
+| fps | 14 |
+| time_elapsed | 1149 |
+| total_timesteps | 16643 |
+| train/ | |
+| actor_loss | -23.7 |
+| critic_loss | 0.013 |
+| ent_coef | 0.031 |
+| ent_coef_loss | -21.4 |
+| learning_rate | 0.0003 |
+| n_updates | 11642 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00811 |
+| action_rate | 0.0703 |
+| attitude | 0.0572 |
+| direction | 0.00276 |
+| persistent_saturation | 0 |
+| position | 0.197 |
+| rate | 0.0588 |
+| route_deviation | 0 |
+| saturation | 0.000149 |
+| speed | 0.0617 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.138 |
+| residual_norm | 1.24 |
+| saturation_rate | 0.000299 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.3 |
+| ep_rew_mean | -4.3 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| time/ | |
+| episodes | 204 |
+| fps | 14 |
+| time_elapsed | 1170 |
+| total_timesteps | 16922 |
+| train/ | |
+| actor_loss | -23.3 |
+| critic_loss | 0.0152 |
+| ent_coef | 0.0286 |
+| ent_coef_loss | -21.2 |
+| learning_rate | 0.0003 |
+| n_updates | 11921 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00829 |
+| action_rate | 0.0646 |
+| attitude | 0.0679 |
+| direction | 0.00259 |
+| persistent_saturation | 0 |
+| position | 0.268 |
+| rate | 0.0688 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0697 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.159 |
+| residual_norm | 1.26 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.3 |
+| ep_rew_mean | -4.34 |
+| route_failure/ | |
+| straight | 0 |
+| time/ | |
+| episodes | 208 |
+| fps | 14 |
+| time_elapsed | 1199 |
+| total_timesteps | 17303 |
+| train/ | |
+| actor_loss | -22.9 |
+| critic_loss | 0.0232 |
+| ent_coef | 0.0256 |
+| ent_coef_loss | -21.8 |
+| learning_rate | 0.0003 |
+| n_updates | 12302 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00847 |
+| action_rate | 0.0706 |
+| attitude | 0.0572 |
+| direction | 0.00117 |
+| persistent_saturation | 0 |
+| position | 0.141 |
+| rate | 0.0647 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.057 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.118 |
+| residual_norm | 1.28 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.7 |
+| ep_rew_mean | -4.34 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 212 |
+| fps | 14 |
+| time_elapsed | 1224 |
+| total_timesteps | 17626 |
+| train/ | |
+| actor_loss | -22.6 |
+| critic_loss | 0.0231 |
+| ent_coef | 0.0233 |
+| ent_coef_loss | -22.2 |
+| learning_rate | 0.0003 |
+| n_updates | 12625 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00852 |
+| action_rate | 0.0684 |
+| attitude | 0.0611 |
+| direction | 0.00144 |
+| persistent_saturation | 0 |
+| position | 0.243 |
+| rate | 0.0698 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0705 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.15 |
+| residual_norm | 1.28 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83.7 |
+| ep_rew_mean | -4.33 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 216 |
+| fps | 14 |
+| time_elapsed | 1247 |
+| total_timesteps | 17930 |
+| train/ | |
+| actor_loss | -22.2 |
+| critic_loss | 0.0154 |
+| ent_coef | 0.0213 |
+| ent_coef_loss | -22.1 |
+| learning_rate | 0.0003 |
+| n_updates | 12929 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.0088 |
+| action_rate | 0.0708 |
+| attitude | 0.0615 |
+| direction | 0.00397 |
+| persistent_saturation | 0 |
+| position | 0.246 |
+| rate | 0.0701 |
+| route_deviation | 0 |
+| saturation | 0.0002 |
+| speed | 0.0562 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.154 |
+| residual_norm | 1.3 |
+| saturation_rate | 0.000401 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.8 |
+| ep_rew_mean | -4.33 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 220 |
+| fps | 14 |
+| time_elapsed | 1279 |
+| total_timesteps | 18346 |
+| train/ | |
+| actor_loss | -21.8 |
+| critic_loss | 0.0129 |
+| ent_coef | 0.0189 |
+| ent_coef_loss | -23.1 |
+| learning_rate | 0.0003 |
+| n_updates | 13345 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00884 |
+| action_rate | 0.0708 |
+| attitude | 0.0645 |
+| direction | 6.27e-05 |
+| persistent_saturation | 0 |
+| position | 0.305 |
+| rate | 0.0689 |
+| route_deviation | 0 |
+| saturation | 0.000246 |
+| speed | 0.09 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.175 |
+| residual_norm | 1.3 |
+| saturation_rate | 0.000492 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.6 |
+| ep_rew_mean | -4.35 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 224 |
+| fps | 14 |
+| time_elapsed | 1305 |
+| total_timesteps | 18685 |
+| train/ | |
+| actor_loss | -21.3 |
+| critic_loss | 0.0157 |
+| ent_coef | 0.0172 |
+| ent_coef_loss | -22 |
+| learning_rate | 0.0003 |
+| n_updates | 13684 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00863 |
+| action_rate | 0.0753 |
+| attitude | 0.0518 |
+| direction | 0.00426 |
+| persistent_saturation | 0 |
+| position | 0.204 |
+| rate | 0.0657 |
+| route_deviation | 0 |
+| saturation | 0.000147 |
+| speed | 0.0518 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.142 |
+| residual_norm | 1.29 |
+| saturation_rate | 0.000293 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.6 |
+| ep_rew_mean | -4.27 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 228 |
+| fps | 14 |
+| time_elapsed | 1327 |
+| total_timesteps | 18969 |
+| train/ | |
+| actor_loss | -21 |
+| critic_loss | 0.019 |
+| ent_coef | 0.0159 |
+| ent_coef_loss | -22.7 |
+| learning_rate | 0.0003 |
+| n_updates | 13968 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00878 |
+| action_rate | 0.0762 |
+| attitude | 0.0531 |
+| direction | 0.000956 |
+| persistent_saturation | 0 |
+| position | 0.117 |
+| rate | 0.0652 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0523 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.11 |
+| residual_norm | 1.3 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.9 |
+| ep_rew_mean | -4.22 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 232 |
+| fps | 14 |
+| time_elapsed | 1355 |
+| total_timesteps | 19340 |
+| train/ | |
+| actor_loss | -20.6 |
+| critic_loss | 0.0149 |
+| ent_coef | 0.0143 |
+| ent_coef_loss | -22.5 |
+| learning_rate | 0.0003 |
+| n_updates | 14339 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00857 |
+| action_rate | 0.073 |
+| attitude | 0.0512 |
+| direction | 0.0029 |
+| persistent_saturation | 0 |
+| position | 0.132 |
+| rate | 0.0675 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0388 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.117 |
+| residual_norm | 1.28 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.7 |
+| ep_rew_mean | -4.16 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 236 |
+| fps | 14 |
+| time_elapsed | 1379 |
+| total_timesteps | 19645 |
+| train/ | |
+| actor_loss | -20.2 |
+| critic_loss | 0.0166 |
+| ent_coef | 0.0131 |
+| ent_coef_loss | -21.4 |
+| learning_rate | 0.0003 |
+| n_updates | 14644 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00907 |
+| action_rate | 0.0757 |
+| attitude | 0.0611 |
+| direction | 0.00101 |
+| persistent_saturation | 0 |
+| position | 0.185 |
+| rate | 0.0672 |
+| route_deviation | 0 |
+| saturation | 0.000522 |
+| speed | 0.0644 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.138 |
+| residual_norm | 1.32 |
+| saturation_rate | 0.00104 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.9 |
+| ep_rew_mean | -4.11 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 240 |
+| fps | 14 |
+| time_elapsed | 1403 |
+| total_timesteps | 19964 |
+| train/ | |
+| actor_loss | -20 |
+| critic_loss | 0.0146 |
+| ent_coef | 0.012 |
+| ent_coef_loss | -23.5 |
+| learning_rate | 0.0003 |
+| n_updates | 14963 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00875 |
+| action_rate | 0.0694 |
+| attitude | 0.0524 |
+| direction | 0.0024 |
+| persistent_saturation | 0 |
+| position | 0.183 |
+| rate | 0.0594 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0427 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.132 |
+| residual_norm | 1.3 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 86 |
+| ep_rew_mean | -4.09 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 244 |
+| fps | 14 |
+| time_elapsed | 1431 |
+| total_timesteps | 20330 |
+| train/ | |
+| actor_loss | -19.5 |
+| critic_loss | 0.0125 |
+| ent_coef | 0.0108 |
+| ent_coef_loss | -23.7 |
+| learning_rate | 0.0003 |
+| n_updates | 15329 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00904 |
+| action_rate | 0.0799 |
+| attitude | 0.0427 |
+| direction | 0.00147 |
+| persistent_saturation | 0 |
+| position | 0.142 |
+| rate | 0.0639 |
+| route_deviation | 0 |
+| saturation | 0.000128 |
+| speed | 0.037 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.12 |
+| residual_norm | 1.32 |
+| saturation_rate | 0.000256 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 85.6 |
+| ep_rew_mean | -4.02 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 248 |
+| fps | 14 |
+| time_elapsed | 1456 |
+| total_timesteps | 20655 |
+| train/ | |
+| actor_loss | -19.1 |
+| critic_loss | 0.0177 |
+| ent_coef | 0.00989 |
+| ent_coef_loss | -21.5 |
+| learning_rate | 0.0003 |
+| n_updates | 15654 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00973 |
+| action_rate | 0.0703 |
+| attitude | 0.0714 |
+| direction | 0.00184 |
+| persistent_saturation | 0 |
+| position | 0.263 |
+| rate | 0.0665 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0739 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.164 |
+| residual_norm | 1.37 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.9 |
+| ep_rew_mean | -4.02 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 252 |
+| fps | 14 |
+| time_elapsed | 1480 |
+| total_timesteps | 20976 |
+| train/ | |
+| actor_loss | -18.7 |
+| critic_loss | 0.0131 |
+| ent_coef | 0.00905 |
+| ent_coef_loss | -20.8 |
+| learning_rate | 0.0003 |
+| n_updates | 15975 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00939 |
+| action_rate | 0.079 |
+| attitude | 0.0466 |
+| direction | 0.00284 |
+| persistent_saturation | 0 |
+| position | 0.163 |
+| rate | 0.0662 |
+| route_deviation | 0 |
+| saturation | 0.00011 |
+| speed | 0.0467 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.127 |
+| residual_norm | 1.34 |
+| saturation_rate | 0.00022 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 85.5 |
+| ep_rew_mean | -4.05 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 256 |
+| fps | 14 |
+| time_elapsed | 1509 |
+| total_timesteps | 21354 |
+| train/ | |
+| actor_loss | -18.3 |
+| critic_loss | 0.0151 |
+| ent_coef | 0.00816 |
+| ent_coef_loss | -20.4 |
+| learning_rate | 0.0003 |
+| n_updates | 16353 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00975 |
+| action_rate | 0.0667 |
+| attitude | 0.0779 |
+| direction | 0.0033 |
+| persistent_saturation | 0 |
+| position | 0.231 |
+| rate | 0.0529 |
+| route_deviation | 0 |
+| saturation | 0.000106 |
+| speed | 0.0427 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.151 |
+| residual_norm | 1.37 |
+| saturation_rate | 0.000213 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 85.8 |
+| ep_rew_mean | -4.08 |
+| route_failure/ | |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 260 |
+| fps | 14 |
+| time_elapsed | 1539 |
+| total_timesteps | 21746 |
+| train/ | |
+| actor_loss | -17.9 |
+| critic_loss | 0.0234 |
+| ent_coef | 0.00734 |
+| ent_coef_loss | -20.7 |
+| learning_rate | 0.0003 |
+| n_updates | 16745 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00941 |
+| action_rate | 0.0721 |
+| attitude | 0.0661 |
+| direction | 0.00713 |
+| persistent_saturation | 0 |
+| position | 0.183 |
+| rate | 0.0655 |
+| route_deviation | 0 |
+| saturation | 0.000112 |
+| speed | 0.0532 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.135 |
+| residual_norm | 1.35 |
+| saturation_rate | 0.000225 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 85.7 |
+| ep_rew_mean | -4.07 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 264 |
+| fps | 14 |
+| time_elapsed | 1567 |
+| total_timesteps | 22117 |
+| train/ | |
+| actor_loss | -17.5 |
+| critic_loss | 0.0147 |
+| ent_coef | 0.00663 |
+| ent_coef_loss | -20.9 |
+| learning_rate | 0.0003 |
+| n_updates | 17116 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00951 |
+| action_rate | 0.0777 |
+| attitude | 0.0677 |
+| direction | 0.00426 |
+| persistent_saturation | 0 |
+| position | 0.183 |
+| rate | 0.0644 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0503 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.136 |
+| residual_norm | 1.36 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 85.1 |
+| ep_rew_mean | -4.03 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 268 |
+| fps | 14 |
+| time_elapsed | 1590 |
+| total_timesteps | 22413 |
+| train/ | |
+| actor_loss | -17.2 |
+| critic_loss | 0.0219 |
+| ent_coef | 0.00612 |
+| ent_coef_loss | -20.5 |
+| learning_rate | 0.0003 |
+| n_updates | 17412 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.0103 |
+| action_rate | 0.0792 |
+| attitude | 0.0628 |
+| direction | 0.00211 |
+| persistent_saturation | 0 |
+| position | 0.2 |
+| rate | 0.0769 |
+| route_deviation | 0 |
+| saturation | 0.00014 |
+| speed | 0.0755 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.5 |
+| failure_rate | 0 |
+| position_error | 0.146 |
+| residual_norm | 1.41 |
+| saturation_rate | 0.000281 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.9 |
+| ep_rew_mean | -3.99 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 272 |
+| fps | 14 |
+| time_elapsed | 1612 |
+| total_timesteps | 22710 |
+| train/ | |
+| actor_loss | -16.9 |
+| critic_loss | 0.0108 |
+| ent_coef | 0.00564 |
+| ent_coef_loss | -19.1 |
+| learning_rate | 0.0003 |
+| n_updates | 17709 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00954 |
+| action_rate | 0.0764 |
+| attitude | 0.0578 |
+| direction | 0.00169 |
+| persistent_saturation | 0 |
+| position | 0.213 |
+| rate | 0.0806 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0698 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 6.02e-06 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.141 |
+| residual_norm | 1.35 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 85.6 |
+| ep_rew_mean | -3.98 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 276 |
+| fps | 14 |
+| time_elapsed | 1640 |
+| total_timesteps | 23069 |
+| train/ | |
+| actor_loss | -16.5 |
+| critic_loss | 0.0129 |
+| ent_coef | 0.00512 |
+| ent_coef_loss | -20.5 |
+| learning_rate | 0.0003 |
+| n_updates | 18068 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00953 |
+| action_rate | 0.0747 |
+| attitude | 0.0587 |
+| direction | 0.000475 |
+| persistent_saturation | 0 |
+| position | 0.185 |
+| rate | 0.0675 |
+| route_deviation | 0 |
+| saturation | 0.000131 |
+| speed | 0.061 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.133 |
+| residual_norm | 1.36 |
+| saturation_rate | 0.000261 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 85.4 |
+| ep_rew_mean | -3.91 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 280 |
+| fps | 14 |
+| time_elapsed | 1664 |
+| total_timesteps | 23388 |
+| train/ | |
+| actor_loss | -16.3 |
+| critic_loss | 0.0142 |
+| ent_coef | 0.0047 |
+| ent_coef_loss | -19.7 |
+| learning_rate | 0.0003 |
+| n_updates | 18387 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.0102 |
+| action_rate | 0.0786 |
+| attitude | 0.0649 |
+| direction | 0.00317 |
+| persistent_saturation | 0 |
+| position | 0.258 |
+| rate | 0.0662 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.059 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.161 |
+| residual_norm | 1.4 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.9 |
+| ep_rew_mean | -3.94 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| time/ | |
+| episodes | 284 |
+| fps | 14 |
+| time_elapsed | 1686 |
+| total_timesteps | 23675 |
+| train/ | |
+| actor_loss | -16 |
+| critic_loss | 0.0134 |
+| ent_coef | 0.00435 |
+| ent_coef_loss | -19 |
+| learning_rate | 0.0003 |
+| n_updates | 18674 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00953 |
+| action_rate | 0.07 |
+| attitude | 0.0669 |
+| direction | 0.000691 |
+| persistent_saturation | 0 |
+| position | 0.205 |
+| rate | 0.06 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0572 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.137 |
+| residual_norm | 1.36 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.8 |
+| ep_rew_mean | -3.96 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 288 |
+| fps | 14 |
+| time_elapsed | 1714 |
+| total_timesteps | 24043 |
+| train/ | |
+| actor_loss | -15.6 |
+| critic_loss | 0.0113 |
+| ent_coef | 0.00394 |
+| ent_coef_loss | -17.5 |
+| learning_rate | 0.0003 |
+| n_updates | 19042 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.0106 |
+| action_rate | 0.0856 |
+| attitude | 0.0604 |
+| direction | 0.00548 |
+| persistent_saturation | 0 |
+| position | 0.252 |
+| rate | 0.0667 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0456 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.15 |
+| residual_norm | 1.44 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.8 |
+| ep_rew_mean | -3.96 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 292 |
+| fps | 14 |
+| time_elapsed | 1738 |
+| total_timesteps | 24355 |
+| train/ | |
+| actor_loss | -15.2 |
+| critic_loss | 0.00979 |
+| ent_coef | 0.00364 |
+| ent_coef_loss | -18.2 |
+| learning_rate | 0.0003 |
+| n_updates | 19354 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.01 |
+| action_rate | 0.0885 |
+| attitude | 0.0483 |
+| direction | 0.00335 |
+| persistent_saturation | 0 |
+| position | 0.16 |
+| rate | 0.0662 |
+| route_deviation | 0 |
+| saturation | 0.000306 |
+| speed | 0.0428 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.124 |
+| residual_norm | 1.39 |
+| saturation_rate | 0.000611 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 85.3 |
+| ep_rew_mean | -4 |
+| route_failure/ | |
+| waypoints | 0 |
+| time/ | |
+| episodes | 296 |
+| fps | 13 |
+| time_elapsed | 1769 |
+| total_timesteps | 24764 |
+| train/ | |
+| actor_loss | -14.9 |
+| critic_loss | 0.0241 |
+| ent_coef | 0.00328 |
+| ent_coef_loss | -17.9 |
+| learning_rate | 0.0003 |
+| n_updates | 19763 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00958 |
+| action_rate | 0.084 |
+| attitude | 0.0449 |
+| direction | 0.00151 |
+| persistent_saturation | 0 |
+| position | 0.244 |
+| rate | 0.0536 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0567 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.157 |
+| residual_norm | 1.36 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.2 |
+| ep_rew_mean | -3.98 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 300 |
+| fps | 13 |
+| time_elapsed | 1792 |
+| total_timesteps | 25066 |
+| train/ | |
+| actor_loss | -14.7 |
+| critic_loss | 0.0119 |
+| ent_coef | 0.00303 |
+| ent_coef_loss | -18.1 |
+| learning_rate | 0.0003 |
+| n_updates | 20065 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.0101 |
+| action_rate | 0.0792 |
+| attitude | 0.0626 |
+| direction | 0.00197 |
+| persistent_saturation | 0 |
+| position | 0.331 |
+| rate | 0.0639 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0651 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.176 |
+| residual_norm | 1.4 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.2 |
+| ep_rew_mean | -4.01 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 304 |
+| fps | 13 |
+| time_elapsed | 1813 |
+| total_timesteps | 25337 |
+| train/ | |
+| actor_loss | -14.4 |
+| critic_loss | 0.00894 |
+| ent_coef | 0.00283 |
+| ent_coef_loss | -16 |
+| learning_rate | 0.0003 |
+| n_updates | 20336 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00992 |
+| action_rate | 0.0832 |
+| attitude | 0.0526 |
+| direction | 0.00436 |
+| persistent_saturation | 0 |
+| position | 0.188 |
+| rate | 0.0664 |
+| route_deviation | 0 |
+| saturation | 0.000306 |
+| speed | 0.05 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.137 |
+| residual_norm | 1.39 |
+| saturation_rate | 0.000613 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83.1 |
+| ep_rew_mean | -3.93 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 308 |
+| fps | 13 |
+| time_elapsed | 1834 |
+| total_timesteps | 25609 |
+| train/ | |
+| actor_loss | -14.1 |
+| critic_loss | 0.0103 |
+| ent_coef | 0.00264 |
+| ent_coef_loss | -15.9 |
+| learning_rate | 0.0003 |
+| n_updates | 20608 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00944 |
+| action_rate | 0.0815 |
+| attitude | 0.0569 |
+| direction | 0.00297 |
+| persistent_saturation | 0 |
+| position | 0.208 |
+| rate | 0.0554 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0486 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.143 |
+| residual_norm | 1.35 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83.1 |
+| ep_rew_mean | -3.95 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 312 |
+| fps | 13 |
+| time_elapsed | 1860 |
+| total_timesteps | 25939 |
+| train/ | |
+| actor_loss | -13.8 |
+| critic_loss | 0.01 |
+| ent_coef | 0.00243 |
+| ent_coef_loss | -13.8 |
+| learning_rate | 0.0003 |
+| n_updates | 20938 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00887 |
+| action_rate | 0.0766 |
+| attitude | 0.0536 |
+| direction | 0.00428 |
+| persistent_saturation | 0 |
+| position | 0.18 |
+| rate | 0.0535 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0543 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.134 |
+| residual_norm | 1.3 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83.4 |
+| ep_rew_mean | -3.94 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 316 |
+| fps | 13 |
+| time_elapsed | 1885 |
+| total_timesteps | 26272 |
+| train/ | |
+| actor_loss | -13.5 |
+| critic_loss | 0.00887 |
+| ent_coef | 0.00223 |
+| ent_coef_loss | -12.8 |
+| learning_rate | 0.0003 |
+| n_updates | 21271 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00923 |
+| action_rate | 0.0758 |
+| attitude | 0.0568 |
+| direction | 0.00379 |
+| persistent_saturation | 0 |
+| position | 0.193 |
+| rate | 0.0561 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0548 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.131 |
+| residual_norm | 1.33 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.9 |
+| ep_rew_mean | -3.89 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 320 |
+| fps | 13 |
+| time_elapsed | 1913 |
+| total_timesteps | 26636 |
+| train/ | |
+| actor_loss | -13.2 |
+| critic_loss | 0.00816 |
+| ent_coef | 0.00203 |
+| ent_coef_loss | -15.9 |
+| learning_rate | 0.0003 |
+| n_updates | 21635 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00949 |
+| action_rate | 0.0815 |
+| attitude | 0.0523 |
+| direction | 0.00271 |
+| persistent_saturation | 0 |
+| position | 0.169 |
+| rate | 0.0548 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0369 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.129 |
+| residual_norm | 1.35 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83.1 |
+| ep_rew_mean | -3.83 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 324 |
+| fps | 13 |
+| time_elapsed | 1941 |
+| total_timesteps | 26997 |
+| train/ | |
+| actor_loss | -12.8 |
+| critic_loss | 0.0259 |
+| ent_coef | 0.00185 |
+| ent_coef_loss | -10.3 |
+| learning_rate | 0.0003 |
+| n_updates | 21996 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00884 |
+| action_rate | 0.0687 |
+| attitude | 0.0523 |
+| direction | 0.00324 |
+| persistent_saturation | 0 |
+| position | 0.165 |
+| rate | 0.048 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0537 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.123 |
+| residual_norm | 1.3 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83.8 |
+| ep_rew_mean | -3.83 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 328 |
+| fps | 13 |
+| time_elapsed | 1967 |
+| total_timesteps | 27344 |
+| train/ | |
+| actor_loss | -12.6 |
+| critic_loss | 0.00933 |
+| ent_coef | 0.00171 |
+| ent_coef_loss | -14.6 |
+| learning_rate | 0.0003 |
+| n_updates | 22343 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.0086 |
+| action_rate | 0.0606 |
+| attitude | 0.0558 |
+| direction | 0.00258 |
+| persistent_saturation | 0 |
+| position | 0.194 |
+| rate | 0.0413 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0523 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.133 |
+| residual_norm | 1.28 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83.9 |
+| ep_rew_mean | -3.85 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 332 |
+| fps | 13 |
+| time_elapsed | 1997 |
+| total_timesteps | 27727 |
+| train/ | |
+| actor_loss | -12.3 |
+| critic_loss | 0.00746 |
+| ent_coef | 0.00156 |
+| ent_coef_loss | -12.1 |
+| learning_rate | 0.0003 |
+| n_updates | 22726 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00884 |
+| action_rate | 0.0544 |
+| attitude | 0.0807 |
+| direction | 0.00111 |
+| persistent_saturation | 0 |
+| position | 0.152 |
+| rate | 0.0367 |
+| route_deviation | 0 |
+| saturation | 0.000127 |
+| speed | 0.0465 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.121 |
+| residual_norm | 1.3 |
+| saturation_rate | 0.000253 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.1 |
+| ep_rew_mean | -3.87 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 336 |
+| fps | 13 |
+| time_elapsed | 2022 |
+| total_timesteps | 28056 |
+| train/ | |
+| actor_loss | -12 |
+| critic_loss | 0.00695 |
+| ent_coef | 0.00144 |
+| ent_coef_loss | -13.1 |
+| learning_rate | 0.0003 |
+| n_updates | 23055 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00819 |
+| action_rate | 0.0608 |
+| attitude | 0.05 |
+| direction | 0.00217 |
+| persistent_saturation | 0 |
+| position | 0.148 |
+| rate | 0.0442 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0377 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.116 |
+| residual_norm | 1.25 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.3 |
+| ep_rew_mean | -3.83 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 340 |
+| fps | 13 |
+| time_elapsed | 2047 |
+| total_timesteps | 28390 |
+| train/ | |
+| actor_loss | -11.8 |
+| critic_loss | 0.00662 |
+| ent_coef | 0.00133 |
+| ent_coef_loss | -10.7 |
+| learning_rate | 0.0003 |
+| n_updates | 23389 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00854 |
+| action_rate | 0.0565 |
+| attitude | 0.0552 |
+| direction | 0.00165 |
+| persistent_saturation | 0 |
+| position | 0.13 |
+| rate | 0.0387 |
+| route_deviation | 0 |
+| saturation | 0.000111 |
+| speed | 0.0475 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.115 |
+| residual_norm | 1.28 |
+| saturation_rate | 0.000221 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.4 |
+| ep_rew_mean | -3.81 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 344 |
+| fps | 13 |
+| time_elapsed | 2076 |
+| total_timesteps | 28767 |
+| train/ | |
+| actor_loss | -11.4 |
+| critic_loss | 0.00811 |
+| ent_coef | 0.00122 |
+| ent_coef_loss | -7.33 |
+| learning_rate | 0.0003 |
+| n_updates | 23766 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.008 |
+| action_rate | 0.0595 |
+| attitude | 0.0475 |
+| direction | 0.00133 |
+| persistent_saturation | 0 |
+| position | 0.149 |
+| rate | 0.0404 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0539 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.112 |
+| residual_norm | 1.24 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.3 |
+| ep_rew_mean | -3.8 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 348 |
+| fps | 13 |
+| time_elapsed | 2101 |
+| total_timesteps | 29089 |
+| train/ | |
+| actor_loss | -11.2 |
+| critic_loss | 0.00952 |
+| ent_coef | 0.00114 |
+| ent_coef_loss | -8.03 |
+| learning_rate | 0.0003 |
+| n_updates | 24088 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00878 |
+| action_rate | 0.0545 |
+| attitude | 0.067 |
+| direction | 0.000583 |
+| persistent_saturation | 0 |
+| position | 0.144 |
+| rate | 0.0336 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0508 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.118 |
+| residual_norm | 1.29 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.8 |
+| ep_rew_mean | -3.75 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 352 |
+| fps | 13 |
+| time_elapsed | 2129 |
+| total_timesteps | 29453 |
+| train/ | |
+| actor_loss | -11 |
+| critic_loss | 0.0158 |
+| ent_coef | 0.00106 |
+| ent_coef_loss | -6.94 |
+| learning_rate | 0.0003 |
+| n_updates | 24452 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00812 |
+| action_rate | 0.0485 |
+| attitude | 0.0614 |
+| direction | 0.00144 |
+| persistent_saturation | 0 |
+| position | 0.147 |
+| rate | 0.0319 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0416 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.129 |
+| residual_norm | 1.24 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.7 |
+| ep_rew_mean | -3.72 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 356 |
+| fps | 13 |
+| time_elapsed | 2157 |
+| total_timesteps | 29825 |
+| train/ | |
+| actor_loss | -10.7 |
+| critic_loss | 0.0116 |
+| ent_coef | 0.000983 |
+| ent_coef_loss | -3.65 |
+| learning_rate | 0.0003 |
+| n_updates | 24824 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00758 |
+| action_rate | 0.0489 |
+| attitude | 0.0509 |
+| direction | 0.000365 |
+| persistent_saturation | 0 |
+| position | 0.122 |
+| rate | 0.0302 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0402 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.109 |
+| residual_norm | 1.2 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83.8 |
+| ep_rew_mean | -3.62 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 360 |
+| fps | 13 |
+| time_elapsed | 2180 |
+| total_timesteps | 30123 |
+| train/ | |
+| actor_loss | -10.4 |
+| critic_loss | 0.0117 |
+| ent_coef | 0.000926 |
+| ent_coef_loss | -2.48 |
+| learning_rate | 0.0003 |
+| n_updates | 25122 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00891 |
+| action_rate | 0.0534 |
+| attitude | 0.0865 |
+| direction | 0.00384 |
+| persistent_saturation | 0 |
+| position | 0.146 |
+| rate | 0.0364 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0484 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.118 |
+| residual_norm | 1.3 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83.4 |
+| ep_rew_mean | -3.58 |
+| route_failure/ | |
+| altitude | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 364 |
+| fps | 13 |
+| time_elapsed | 2206 |
+| total_timesteps | 30455 |
+| train/ | |
+| actor_loss | -10.3 |
+| critic_loss | 0.00751 |
+| ent_coef | 0.00087 |
+| ent_coef_loss | -8.53 |
+| learning_rate | 0.0003 |
+| n_updates | 25454 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00804 |
+| action_rate | 0.0606 |
+| attitude | 0.0473 |
+| direction | 0.00139 |
+| persistent_saturation | 0 |
+| position | 0.11 |
+| rate | 0.0332 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0412 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.103 |
+| residual_norm | 1.23 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83.4 |
+| ep_rew_mean | -3.54 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 368 |
+| fps | 13 |
+| time_elapsed | 2228 |
+| total_timesteps | 30751 |
+| train/ | |
+| actor_loss | -10 |
+| critic_loss | 0.00826 |
+| ent_coef | 0.000823 |
+| ent_coef_loss | -7.21 |
+| learning_rate | 0.0003 |
+| n_updates | 25750 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00871 |
+| action_rate | 0.0482 |
+| attitude | 0.0863 |
+| direction | 0.00151 |
+| persistent_saturation | 0 |
+| position | 0.159 |
+| rate | 0.0311 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0614 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.124 |
+| residual_norm | 1.29 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.3 |
+| ep_rew_mean | -3.54 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 372 |
+| fps | 13 |
+| time_elapsed | 2258 |
+| total_timesteps | 31145 |
+| train/ | |
+| actor_loss | -9.74 |
+| critic_loss | 0.00793 |
+| ent_coef | 0.000768 |
+| ent_coef_loss | -6.32 |
+| learning_rate | 0.0003 |
+| n_updates | 26144 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00852 |
+| action_rate | 0.039 |
+| attitude | 0.0897 |
+| direction | 0.00527 |
+| persistent_saturation | 0 |
+| position | 0.148 |
+| rate | 0.0231 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0361 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.12 |
+| residual_norm | 1.27 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.5 |
+| ep_rew_mean | -3.49 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 376 |
+| fps | 13 |
+| time_elapsed | 2287 |
+| total_timesteps | 31519 |
+| train/ | |
+| actor_loss | -9.42 |
+| critic_loss | 0.0126 |
+| ent_coef | 0.000719 |
+| ent_coef_loss | -0.861 |
+| learning_rate | 0.0003 |
+| n_updates | 26518 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00808 |
+| action_rate | 0.0638 |
+| attitude | 0.044 |
+| direction | 0.00241 |
+| persistent_saturation | 0 |
+| position | 0.143 |
+| rate | 0.0397 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0372 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.123 |
+| residual_norm | 1.22 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.1 |
+| ep_rew_mean | -3.44 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 380 |
+| fps | 13 |
+| time_elapsed | 2308 |
+| total_timesteps | 31797 |
+| train/ | |
+| actor_loss | -9.21 |
+| critic_loss | 0.0125 |
+| ent_coef | 0.00069 |
+| ent_coef_loss | -0.317 |
+| learning_rate | 0.0003 |
+| n_updates | 26796 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00699 |
+| action_rate | 0.0491 |
+| attitude | 0.0499 |
+| direction | 0.00269 |
+| persistent_saturation | 0 |
+| position | 0.174 |
+| rate | 0.0312 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0392 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.131 |
+| residual_norm | 1.14 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.7 |
+| ep_rew_mean | -3.41 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 384 |
+| fps | 13 |
+| time_elapsed | 2335 |
+| total_timesteps | 32148 |
+| train/ | |
+| actor_loss | -9.11 |
+| critic_loss | 0.00941 |
+| ent_coef | 0.00066 |
+| ent_coef_loss | -3.88 |
+| learning_rate | 0.0003 |
+| n_updates | 27147 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00641 |
+| action_rate | 0.0467 |
+| attitude | 0.0407 |
+| direction | 0.000575 |
+| persistent_saturation | 0 |
+| position | 0.113 |
+| rate | 0.0249 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0335 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.105 |
+| residual_norm | 1.09 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.9 |
+| ep_rew_mean | -3.33 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 388 |
+| fps | 13 |
+| time_elapsed | 2364 |
+| total_timesteps | 32529 |
+| train/ | |
+| actor_loss | -8.85 |
+| critic_loss | 0.0109 |
+| ent_coef | 0.000627 |
+| ent_coef_loss | 1.17 |
+| learning_rate | 0.0003 |
+| n_updates | 27528 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00638 |
+| action_rate | 0.0443 |
+| attitude | 0.0501 |
+| direction | 0.000842 |
+| persistent_saturation | 0 |
+| position | 0.096 |
+| rate | 0.0242 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0355 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.0963 |
+| residual_norm | 1.08 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 85.9 |
+| ep_rew_mean | -3.28 |
+| route_failure/ | |
+| straight | 0 |
+| time/ | |
+| episodes | 392 |
+| fps | 13 |
+| time_elapsed | 2396 |
+| total_timesteps | 32947 |
+| train/ | |
+| actor_loss | -8.59 |
+| critic_loss | 0.00685 |
+| ent_coef | 0.000597 |
+| ent_coef_loss | -2.06 |
+| learning_rate | 0.0003 |
+| n_updates | 27946 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00605 |
+| action_rate | 0.0427 |
+| attitude | 0.0454 |
+| direction | 0.000935 |
+| persistent_saturation | 0 |
+| position | 0.125 |
+| rate | 0.0226 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.033 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.114 |
+| residual_norm | 1.05 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 85.6 |
+| ep_rew_mean | -3.21 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 396 |
+| fps | 13 |
+| time_elapsed | 2425 |
+| total_timesteps | 33322 |
+| train/ | |
+| actor_loss | -8.33 |
+| critic_loss | 0.00985 |
+| ent_coef | 0.000566 |
+| ent_coef_loss | -0.442 |
+| learning_rate | 0.0003 |
+| n_updates | 28321 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00686 |
+| action_rate | 0.0385 |
+| attitude | 0.0537 |
+| direction | 0.00316 |
+| persistent_saturation | 0 |
+| position | 0.17 |
+| rate | 0.0244 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0345 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.126 |
+| residual_norm | 1.12 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 86.4 |
+| ep_rew_mean | -3.19 |
+| route_failure/ | |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 400 |
+| fps | 13 |
+| time_elapsed | 2454 |
+| total_timesteps | 33702 |
+| train/ | |
+| actor_loss | -8.16 |
+| critic_loss | 0.00784 |
+| ent_coef | 0.000545 |
+| ent_coef_loss | 0.00916 |
+| learning_rate | 0.0003 |
+| n_updates | 28701 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00535 |
+| action_rate | 0.0372 |
+| attitude | 0.0368 |
+| direction | 0.000394 |
+| persistent_saturation | 0 |
+| position | 0.132 |
+| rate | 0.0206 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.053 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.115 |
+| residual_norm | 0.99 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 86.9 |
+| ep_rew_mean | -3.11 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 404 |
+| fps | 13 |
+| time_elapsed | 2479 |
+| total_timesteps | 34027 |
+| train/ | |
+| actor_loss | -7.94 |
+| critic_loss | 0.0064 |
+| ent_coef | 0.000553 |
+| ent_coef_loss | 2.73 |
+| learning_rate | 0.0003 |
+| n_updates | 29026 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00696 |
+| action_rate | 0.0382 |
+| attitude | 0.0582 |
+| direction | 0.00106 |
+| persistent_saturation | 0 |
+| position | 0.15 |
+| rate | 0.0271 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0443 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.124 |
+| residual_norm | 1.12 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 87 |
+| ep_rew_mean | -3.08 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 408 |
+| fps | 13 |
+| time_elapsed | 2501 |
+| total_timesteps | 34311 |
+| train/ | |
+| actor_loss | -7.79 |
+| critic_loss | 0.00922 |
+| ent_coef | 0.000542 |
+| ent_coef_loss | -2.64 |
+| learning_rate | 0.0003 |
+| n_updates | 29310 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.0058 |
+| action_rate | 0.0397 |
+| attitude | 0.0369 |
+| direction | 0.00044 |
+| persistent_saturation | 0 |
+| position | 0.126 |
+| rate | 0.0226 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0393 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.105 |
+| residual_norm | 1.02 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 87.2 |
+| ep_rew_mean | -3.02 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 412 |
+| fps | 13 |
+| time_elapsed | 2527 |
+| total_timesteps | 34662 |
+| train/ | |
+| actor_loss | -7.58 |
+| critic_loss | 0.00741 |
+| ent_coef | 0.000539 |
+| ent_coef_loss | 1.81 |
+| learning_rate | 0.0003 |
+| n_updates | 29661 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.0058 |
+| action_rate | 0.0377 |
+| attitude | 0.0513 |
+| direction | 0.00306 |
+| persistent_saturation | 0 |
+| position | 0.153 |
+| rate | 0.022 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0486 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.114 |
+| residual_norm | 1.03 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 87 |
+| ep_rew_mean | -2.98 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 416 |
+| fps | 13 |
+| time_elapsed | 2551 |
+| total_timesteps | 34970 |
+| train/ | |
+| actor_loss | -7.44 |
+| critic_loss | 0.00766 |
+| ent_coef | 0.000534 |
+| ent_coef_loss | 3.33 |
+| learning_rate | 0.0003 |
+| n_updates | 29969 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00631 |
+| action_rate | 0.0398 |
+| attitude | 0.0433 |
+| direction | 0.00146 |
+| persistent_saturation | 0 |
+| position | 0.145 |
+| rate | 0.0237 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0316 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.121 |
+| residual_norm | 1.07 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 87.2 |
+| ep_rew_mean | -2.93 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 420 |
+| fps | 13 |
+| time_elapsed | 2580 |
+| total_timesteps | 35354 |
+| train/ | |
+| actor_loss | -7.24 |
+| critic_loss | 0.00644 |
+| ent_coef | 0.000525 |
+| ent_coef_loss | -3.25 |
+| learning_rate | 0.0003 |
+| n_updates | 30353 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00594 |
+| action_rate | 0.0269 |
+| attitude | 0.0531 |
+| direction | 0.00113 |
+| persistent_saturation | 0 |
+| position | 0.162 |
+| rate | 0.018 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0413 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.123 |
+| residual_norm | 1.03 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 87.3 |
+| ep_rew_mean | -2.9 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 424 |
+| fps | 13 |
+| time_elapsed | 2609 |
+| total_timesteps | 35727 |
+| train/ | |
+| actor_loss | -7.06 |
+| critic_loss | 0.0095 |
+| ent_coef | 0.000521 |
+| ent_coef_loss | 0.687 |
+| learning_rate | 0.0003 |
+| n_updates | 30726 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00542 |
+| action_rate | 0.0327 |
+| attitude | 0.0467 |
+| direction | 0.000801 |
+| persistent_saturation | 0 |
+| position | 0.101 |
+| rate | 0.0211 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0391 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.0955 |
+| residual_norm | 0.979 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 88.2 |
+| ep_rew_mean | -2.86 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 428 |
+| fps | 13 |
+| time_elapsed | 2642 |
+| total_timesteps | 36159 |
+| train/ | |
+| actor_loss | -6.83 |
+| critic_loss | 0.00703 |
+| ent_coef | 0.000519 |
+| ent_coef_loss | -2.92 |
+| learning_rate | 0.0003 |
+| n_updates | 31158 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00801 |
+| action_rate | 0.0379 |
+| attitude | 0.0762 |
+| direction | 0.00163 |
+| persistent_saturation | 0 |
+| position | 0.173 |
+| rate | 0.024 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0503 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.132 |
+| residual_norm | 1.22 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 87.5 |
+| ep_rew_mean | -2.82 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 432 |
+| fps | 13 |
+| time_elapsed | 2666 |
+| total_timesteps | 36472 |
+| train/ | |
+| actor_loss | -6.65 |
+| critic_loss | 0.00633 |
+| ent_coef | 0.000528 |
+| ent_coef_loss | -3.14 |
+| learning_rate | 0.0003 |
+| n_updates | 31471 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00692 |
+| action_rate | 0.0374 |
+| attitude | 0.059 |
+| direction | 0.000845 |
+| persistent_saturation | 0 |
+| position | 0.177 |
+| rate | 0.0246 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0446 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.134 |
+| residual_norm | 1.12 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 87.5 |
+| ep_rew_mean | -2.81 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 436 |
+| fps | 13 |
+| time_elapsed | 2692 |
+| total_timesteps | 36811 |
+| train/ | |
+| actor_loss | -6.46 |
+| critic_loss | 0.0106 |
+| ent_coef | 0.000521 |
+| ent_coef_loss | 1.73 |
+| learning_rate | 0.0003 |
+| n_updates | 31810 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00732 |
+| action_rate | 0.0385 |
+| attitude | 0.07 |
+| direction | 0.00188 |
+| persistent_saturation | 0 |
+| position | 0.269 |
+| rate | 0.0327 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0574 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.156 |
+| residual_norm | 1.13 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 87.5 |
+| ep_rew_mean | -2.85 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 440 |
+| fps | 13 |
+| time_elapsed | 2717 |
+| total_timesteps | 37140 |
+| train/ | |
+| actor_loss | -6.32 |
+| critic_loss | 0.00508 |
+| ent_coef | 0.000517 |
+| ent_coef_loss | -1.66 |
+| learning_rate | 0.0003 |
+| n_updates | 32139 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00435 |
+| action_rate | 0.0262 |
+| attitude | 0.0433 |
+| direction | 0.000932 |
+| persistent_saturation | 0 |
+| position | 0.144 |
+| rate | 0.019 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0414 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.122 |
+| residual_norm | 0.872 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 87 |
+| ep_rew_mean | -2.82 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 444 |
+| fps | 13 |
+| time_elapsed | 2741 |
+| total_timesteps | 37466 |
+| train/ | |
+| actor_loss | -6.16 |
+| critic_loss | 0.00748 |
+| ent_coef | 0.000503 |
+| ent_coef_loss | -1.11 |
+| learning_rate | 0.0003 |
+| n_updates | 32465 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00526 |
+| action_rate | 0.0259 |
+| attitude | 0.0555 |
+| direction | 0.00561 |
+| persistent_saturation | 0 |
+| position | 0.176 |
+| rate | 0.024 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0446 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.134 |
+| residual_norm | 0.977 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 86.7 |
+| ep_rew_mean | -2.8 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 448 |
+| fps | 13 |
+| time_elapsed | 2764 |
+| total_timesteps | 37758 |
+| train/ | |
+| actor_loss | -6.08 |
+| critic_loss | 0.00608 |
+| ent_coef | 0.000496 |
+| ent_coef_loss | -0.163 |
+| learning_rate | 0.0003 |
+| n_updates | 32757 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00657 |
+| action_rate | 0.0267 |
+| attitude | 0.0816 |
+| direction | 0.00176 |
+| persistent_saturation | 0 |
+| position | 0.274 |
+| rate | 0.0243 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0679 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.167 |
+| residual_norm | 1.09 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 85.7 |
+| ep_rew_mean | -2.8 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 452 |
+| fps | 13 |
+| time_elapsed | 2784 |
+| total_timesteps | 38027 |
+| train/ | |
+| actor_loss | -5.97 |
+| critic_loss | 0.00755 |
+| ent_coef | 0.000492 |
+| ent_coef_loss | 2.06 |
+| learning_rate | 0.0003 |
+| n_updates | 33026 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00602 |
+| action_rate | 0.0337 |
+| attitude | 0.0481 |
+| direction | 0.00254 |
+| persistent_saturation | 0 |
+| position | 0.234 |
+| rate | 0.0251 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0503 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.155 |
+| residual_norm | 1.04 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 85 |
+| ep_rew_mean | -2.79 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 456 |
+| fps | 13 |
+| time_elapsed | 2807 |
+| total_timesteps | 38322 |
+| train/ | |
+| actor_loss | -5.78 |
+| critic_loss | 0.0104 |
+| ent_coef | 0.000481 |
+| ent_coef_loss | -0.258 |
+| learning_rate | 0.0003 |
+| n_updates | 33321 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00561 |
+| action_rate | 0.0227 |
+| attitude | 0.055 |
+| direction | 0.0014 |
+| persistent_saturation | 0 |
+| position | 0.122 |
+| rate | 0.0163 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0259 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.108 |
+| residual_norm | 0.974 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 86.3 |
+| ep_rew_mean | -2.81 |
+| route_failure/ | |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 460 |
+| fps | 13 |
+| time_elapsed | 2840 |
+| total_timesteps | 38756 |
+| train/ | |
+| actor_loss | -5.59 |
+| critic_loss | 0.00735 |
+| ent_coef | 0.000489 |
+| ent_coef_loss | -2.71 |
+| learning_rate | 0.0003 |
+| n_updates | 33755 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00513 |
+| action_rate | 0.0325 |
+| attitude | 0.0503 |
+| direction | 0.00176 |
+| persistent_saturation | 0 |
+| position | 0.188 |
+| rate | 0.0196 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0356 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.126 |
+| residual_norm | 0.942 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 86 |
+| ep_rew_mean | -2.78 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 464 |
+| fps | 13 |
+| time_elapsed | 2864 |
+| total_timesteps | 39059 |
+| train/ | |
+| actor_loss | -5.45 |
+| critic_loss | 0.00783 |
+| ent_coef | 0.000498 |
+| ent_coef_loss | 0.447 |
+| learning_rate | 0.0003 |
+| n_updates | 34058 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00454 |
+| action_rate | 0.0299 |
+| attitude | 0.0314 |
+| direction | 0.00065 |
+| persistent_saturation | 0 |
+| position | 0.127 |
+| rate | 0.0175 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0319 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.114 |
+| residual_norm | 0.889 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 86.6 |
+| ep_rew_mean | -2.78 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 468 |
+| fps | 13 |
+| time_elapsed | 2891 |
+| total_timesteps | 39415 |
+| train/ | |
+| actor_loss | -5.31 |
+| critic_loss | 0.00892 |
+| ent_coef | 0.000512 |
+| ent_coef_loss | -0.54 |
+| learning_rate | 0.0003 |
+| n_updates | 34414 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.0051 |
+| action_rate | 0.0316 |
+| attitude | 0.0479 |
+| direction | 0.00155 |
+| persistent_saturation | 0 |
+| position | 0.17 |
+| rate | 0.0197 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0406 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.13 |
+| residual_norm | 0.949 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 86.5 |
+| ep_rew_mean | -2.75 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 472 |
+| fps | 13 |
+| time_elapsed | 2920 |
+| total_timesteps | 39800 |
+| train/ | |
+| actor_loss | -5.16 |
+| critic_loss | 0.00746 |
+| ent_coef | 0.000514 |
+| ent_coef_loss | -0.406 |
+| learning_rate | 0.0003 |
+| n_updates | 34799 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00629 |
+| action_rate | 0.0325 |
+| attitude | 0.0572 |
+| direction | 0.00163 |
+| persistent_saturation | 0 |
+| position | 0.184 |
+| rate | 0.0242 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0424 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.142 |
+| residual_norm | 1.05 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 86.1 |
+| ep_rew_mean | -2.73 |
+| route_failure/ | |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 476 |
+| fps | 13 |
+| time_elapsed | 2946 |
+| total_timesteps | 40132 |
+| train/ | |
+| actor_loss | -4.97 |
+| critic_loss | 0.00819 |
+| ent_coef | 0.000506 |
+| ent_coef_loss | -0.73 |
+| learning_rate | 0.0003 |
+| n_updates | 35131 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.0061 |
+| action_rate | 0.0331 |
+| attitude | 0.0593 |
+| direction | 0.00118 |
+| persistent_saturation | 0 |
+| position | 0.221 |
+| rate | 0.0198 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0508 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.143 |
+| residual_norm | 1.03 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 87 |
+| ep_rew_mean | -2.78 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 480 |
+| fps | 13 |
+| time_elapsed | 2974 |
+| total_timesteps | 40497 |
+| train/ | |
+| actor_loss | -4.85 |
+| critic_loss | 0.00707 |
+| ent_coef | 0.000501 |
+| ent_coef_loss | -1.44 |
+| learning_rate | 0.0003 |
+| n_updates | 35496 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00433 |
+| action_rate | 0.0259 |
+| attitude | 0.0402 |
+| direction | 0.00137 |
+| persistent_saturation | 0 |
+| position | 0.148 |
+| rate | 0.0182 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0343 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.119 |
+| residual_norm | 0.867 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 86.2 |
+| ep_rew_mean | -2.73 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 484 |
+| fps | 13 |
+| time_elapsed | 2995 |
+| total_timesteps | 40773 |
+| train/ | |
+| actor_loss | -4.71 |
+| critic_loss | 0.00805 |
+| ent_coef | 0.000502 |
+| ent_coef_loss | -2.22 |
+| learning_rate | 0.0003 |
+| n_updates | 35772 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00457 |
+| action_rate | 0.0255 |
+| attitude | 0.0463 |
+| direction | 0.00137 |
+| persistent_saturation | 0 |
+| position | 0.148 |
+| rate | 0.0173 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0421 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.124 |
+| residual_norm | 0.893 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 85.4 |
+| ep_rew_mean | -2.71 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 488 |
+| fps | 13 |
+| time_elapsed | 3017 |
+| total_timesteps | 41068 |
+| train/ | |
+| actor_loss | -4.65 |
+| critic_loss | 0.00768 |
+| ent_coef | 0.000496 |
+| ent_coef_loss | 1.57 |
+| learning_rate | 0.0003 |
+| n_updates | 36067 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00664 |
+| action_rate | 0.0368 |
+| attitude | 0.0573 |
+| direction | 0.00182 |
+| persistent_saturation | 0 |
+| position | 0.224 |
+| rate | 0.0258 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0496 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.5 |
+| failure_rate | 0 |
+| position_error | 0.154 |
+| residual_norm | 1.09 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.2 |
+| ep_rew_mean | -2.73 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 492 |
+| fps | 13 |
+| time_elapsed | 3041 |
+| total_timesteps | 41371 |
+| train/ | |
+| actor_loss | -4.52 |
+| critic_loss | 0.0161 |
+| ent_coef | 0.000491 |
+| ent_coef_loss | 1.66 |
+| learning_rate | 0.0003 |
+| n_updates | 36370 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00501 |
+| action_rate | 0.0277 |
+| attitude | 0.0471 |
+| direction | 0.00123 |
+| persistent_saturation | 0 |
+| position | 0.198 |
+| rate | 0.0145 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0322 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.144 |
+| residual_norm | 0.935 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83.3 |
+| ep_rew_mean | -2.71 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 496 |
+| fps | 13 |
+| time_elapsed | 3062 |
+| total_timesteps | 41648 |
+| train/ | |
+| actor_loss | -4.48 |
+| critic_loss | 0.00668 |
+| ent_coef | 0.000487 |
+| ent_coef_loss | -1.45 |
+| learning_rate | 0.0003 |
+| n_updates | 36647 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00446 |
+| action_rate | 0.0186 |
+| attitude | 0.0406 |
+| direction | 0.000867 |
+| persistent_saturation | 0 |
+| position | 0.109 |
+| rate | 0.0139 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0231 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.101 |
+| residual_norm | 0.865 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.6 |
+| ep_rew_mean | -2.65 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 500 |
+| fps | 13 |
+| time_elapsed | 3085 |
+| total_timesteps | 41959 |
+| train/ | |
+| actor_loss | -4.32 |
+| critic_loss | 0.00675 |
+| ent_coef | 0.000481 |
+| ent_coef_loss | -3.04 |
+| learning_rate | 0.0003 |
+| n_updates | 36958 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00473 |
+| action_rate | 0.0315 |
+| attitude | 0.0448 |
+| direction | 0.00138 |
+| persistent_saturation | 0 |
+| position | 0.214 |
+| rate | 0.014 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0362 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.14 |
+| residual_norm | 0.906 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.8 |
+| ep_rew_mean | -2.68 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 504 |
+| fps | 13 |
+| time_elapsed | 3112 |
+| total_timesteps | 42312 |
+| train/ | |
+| actor_loss | -4.2 |
+| critic_loss | 0.00828 |
+| ent_coef | 0.000482 |
+| ent_coef_loss | -2.71 |
+| learning_rate | 0.0003 |
+| n_updates | 37311 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00433 |
+| action_rate | 0.0289 |
+| attitude | 0.0337 |
+| direction | 0.000673 |
+| persistent_saturation | 0 |
+| position | 0.195 |
+| rate | 0.0188 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0411 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.14 |
+| residual_norm | 0.87 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83.2 |
+| ep_rew_mean | -2.69 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| time/ | |
+| episodes | 508 |
+| fps | 13 |
+| time_elapsed | 3136 |
+| total_timesteps | 42626 |
+| train/ | |
+| actor_loss | -4.05 |
+| critic_loss | 0.00705 |
+| ent_coef | 0.000482 |
+| ent_coef_loss | 1.3 |
+| learning_rate | 0.0003 |
+| n_updates | 37625 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00424 |
+| action_rate | 0.0269 |
+| attitude | 0.0364 |
+| direction | 0.00105 |
+| persistent_saturation | 0 |
+| position | 0.184 |
+| rate | 0.0165 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0474 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.131 |
+| residual_norm | 0.854 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83 |
+| ep_rew_mean | -2.7 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 512 |
+| fps | 13 |
+| time_elapsed | 3162 |
+| total_timesteps | 42965 |
+| train/ | |
+| actor_loss | -3.96 |
+| critic_loss | 0.00698 |
+| ent_coef | 0.000484 |
+| ent_coef_loss | 0.8 |
+| learning_rate | 0.0003 |
+| n_updates | 37964 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00425 |
+| action_rate | 0.0238 |
+| attitude | 0.042 |
+| direction | 0.00195 |
+| persistent_saturation | 0 |
+| position | 0.146 |
+| rate | 0.0143 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.034 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.118 |
+| residual_norm | 0.852 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83.2 |
+| ep_rew_mean | -2.69 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 516 |
+| fps | 13 |
+| time_elapsed | 3187 |
+| total_timesteps | 43288 |
+| train/ | |
+| actor_loss | -3.77 |
+| critic_loss | 0.00672 |
+| ent_coef | 0.000479 |
+| ent_coef_loss | 0.661 |
+| learning_rate | 0.0003 |
+| n_updates | 38287 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00454 |
+| action_rate | 0.021 |
+| attitude | 0.0452 |
+| direction | 0.00132 |
+| persistent_saturation | 0 |
+| position | 0.108 |
+| rate | 0.0155 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0298 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.104 |
+| residual_norm | 0.873 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.5 |
+| ep_rew_mean | -2.65 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 520 |
+| fps | 13 |
+| time_elapsed | 3211 |
+| total_timesteps | 43601 |
+| train/ | |
+| actor_loss | -3.75 |
+| critic_loss | 0.00761 |
+| ent_coef | 0.000481 |
+| ent_coef_loss | -1.15 |
+| learning_rate | 0.0003 |
+| n_updates | 38600 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00313 |
+| action_rate | 0.0192 |
+| attitude | 0.0236 |
+| direction | 0.000389 |
+| persistent_saturation | 0 |
+| position | 0.128 |
+| rate | 0.0122 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0277 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.118 |
+| residual_norm | 0.74 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.2 |
+| ep_rew_mean | -2.61 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 524 |
+| fps | 13 |
+| time_elapsed | 3237 |
+| total_timesteps | 43942 |
+| train/ | |
+| actor_loss | -3.59 |
+| critic_loss | 0.00711 |
+| ent_coef | 0.00049 |
+| ent_coef_loss | 3.8 |
+| learning_rate | 0.0003 |
+| n_updates | 38941 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00416 |
+| action_rate | 0.0204 |
+| attitude | 0.0382 |
+| direction | 0.000893 |
+| persistent_saturation | 0 |
+| position | 0.127 |
+| rate | 0.0105 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0228 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.111 |
+| residual_norm | 0.85 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82 |
+| ep_rew_mean | -2.59 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 528 |
+| fps | 13 |
+| time_elapsed | 3268 |
+| total_timesteps | 44354 |
+| train/ | |
+| actor_loss | -3.5 |
+| critic_loss | 0.00887 |
+| ent_coef | 0.000499 |
+| ent_coef_loss | 6.6 |
+| learning_rate | 0.0003 |
+| n_updates | 39353 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00526 |
+| action_rate | 0.0234 |
+| attitude | 0.055 |
+| direction | 0.00657 |
+| persistent_saturation | 0 |
+| position | 0.171 |
+| rate | 0.0176 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.048 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.127 |
+| residual_norm | 0.965 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 81.4 |
+| ep_rew_mean | -2.56 |
+| route_failure/ | |
+| altitude | 0 |
+| time/ | |
+| episodes | 532 |
+| fps | 13 |
+| time_elapsed | 3288 |
+| total_timesteps | 44609 |
+| train/ | |
+| actor_loss | -3.39 |
+| critic_loss | 0.00742 |
+| ent_coef | 0.000498 |
+| ent_coef_loss | -0.576 |
+| learning_rate | 0.0003 |
+| n_updates | 39608 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00575 |
+| action_rate | 0.0345 |
+| attitude | 0.0515 |
+| direction | 0.0018 |
+| persistent_saturation | 0 |
+| position | 0.212 |
+| rate | 0.0231 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0341 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.149 |
+| residual_norm | 1 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 81.4 |
+| ep_rew_mean | -2.57 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 536 |
+| fps | 13 |
+| time_elapsed | 3314 |
+| total_timesteps | 44947 |
+| train/ | |
+| actor_loss | -3.36 |
+| critic_loss | 0.00731 |
+| ent_coef | 0.000498 |
+| ent_coef_loss | 1.73 |
+| learning_rate | 0.0003 |
+| n_updates | 39946 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00482 |
+| action_rate | 0.025 |
+| attitude | 0.0498 |
+| direction | 0.00266 |
+| persistent_saturation | 0 |
+| position | 0.177 |
+| rate | 0.0171 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0331 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.129 |
+| residual_norm | 0.92 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 81.6 |
+| ep_rew_mean | -2.52 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 540 |
+| fps | 13 |
+| time_elapsed | 3341 |
+| total_timesteps | 45304 |
+| train/ | |
+| actor_loss | -3.13 |
+| critic_loss | 0.0107 |
+| ent_coef | 0.000504 |
+| ent_coef_loss | 1.39 |
+| learning_rate | 0.0003 |
+| n_updates | 40303 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00504 |
+| action_rate | 0.0283 |
+| attitude | 0.048 |
+| direction | 0.00125 |
+| persistent_saturation | 0 |
+| position | 0.209 |
+| rate | 0.0193 |
+| route_deviation | 0 |
+| saturation | 0.000111 |
+| speed | 0.0439 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.138 |
+| residual_norm | 0.907 |
+| saturation_rate | 0.000223 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.1 |
+| ep_rew_mean | -2.56 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 544 |
+| fps | 13 |
+| time_elapsed | 3370 |
+| total_timesteps | 45678 |
+| train/ | |
+| actor_loss | -3.06 |
+| critic_loss | 0.00816 |
+| ent_coef | 0.000489 |
+| ent_coef_loss | 1.88 |
+| learning_rate | 0.0003 |
+| n_updates | 40677 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00582 |
+| action_rate | 0.0287 |
+| attitude | 0.0547 |
+| direction | 0.00147 |
+| persistent_saturation | 0 |
+| position | 0.235 |
+| rate | 0.0169 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0415 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.159 |
+| residual_norm | 1.01 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.6 |
+| ep_rew_mean | -2.59 |
+| route_failure/ | |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 548 |
+| fps | 13 |
+| time_elapsed | 3396 |
+| total_timesteps | 46019 |
+| train/ | |
+| actor_loss | -3.03 |
+| critic_loss | 0.00635 |
+| ent_coef | 0.00049 |
+| ent_coef_loss | -0.721 |
+| learning_rate | 0.0003 |
+| n_updates | 41018 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00511 |
+| action_rate | 0.0261 |
+| attitude | 0.0603 |
+| direction | 0.00222 |
+| persistent_saturation | 0 |
+| position | 0.207 |
+| rate | 0.0211 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0553 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.14 |
+| residual_norm | 0.896 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.9 |
+| ep_rew_mean | -2.58 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 552 |
+| fps | 13 |
+| time_elapsed | 3419 |
+| total_timesteps | 46320 |
+| train/ | |
+| actor_loss | -2.88 |
+| critic_loss | 0.00724 |
+| ent_coef | 0.000483 |
+| ent_coef_loss | -0.343 |
+| learning_rate | 0.0003 |
+| n_updates | 41319 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00385 |
+| action_rate | 0.0183 |
+| attitude | 0.0357 |
+| direction | 0.000751 |
+| persistent_saturation | 0 |
+| position | 0.142 |
+| rate | 0.0169 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.038 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.113 |
+| residual_norm | 0.809 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83.2 |
+| ep_rew_mean | -2.54 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| time/ | |
+| episodes | 556 |
+| fps | 13 |
+| time_elapsed | 3443 |
+| total_timesteps | 46641 |
+| train/ | |
+| actor_loss | -2.82 |
+| critic_loss | 0.00694 |
+| ent_coef | 0.000477 |
+| ent_coef_loss | 4.34 |
+| learning_rate | 0.0003 |
+| n_updates | 41640 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00369 |
+| action_rate | 0.0229 |
+| attitude | 0.032 |
+| direction | 0.000392 |
+| persistent_saturation | 0 |
+| position | 0.163 |
+| rate | 0.0151 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0361 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.122 |
+| residual_norm | 0.759 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83 |
+| ep_rew_mean | -2.54 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 560 |
+| fps | 13 |
+| time_elapsed | 3475 |
+| total_timesteps | 47051 |
+| train/ | |
+| actor_loss | -2.69 |
+| critic_loss | 0.00628 |
+| ent_coef | 0.000468 |
+| ent_coef_loss | -2.91 |
+| learning_rate | 0.0003 |
+| n_updates | 42050 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00446 |
+| action_rate | 0.0198 |
+| attitude | 0.0462 |
+| direction | 5.19e-05 |
+| persistent_saturation | 0 |
+| position | 0.149 |
+| rate | 0.0136 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0456 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.122 |
+| residual_norm | 0.872 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83.1 |
+| ep_rew_mean | -2.53 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 564 |
+| fps | 13 |
+| time_elapsed | 3499 |
+| total_timesteps | 47372 |
+| train/ | |
+| actor_loss | -2.6 |
+| critic_loss | 0.00791 |
+| ent_coef | 0.000472 |
+| ent_coef_loss | 1.08 |
+| learning_rate | 0.0003 |
+| n_updates | 42371 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00375 |
+| action_rate | 0.0141 |
+| attitude | 0.0356 |
+| direction | 0.00105 |
+| persistent_saturation | 0 |
+| position | 0.145 |
+| rate | 0.0102 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0237 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.117 |
+| residual_norm | 0.812 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83.4 |
+| ep_rew_mean | -2.54 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 568 |
+| fps | 13 |
+| time_elapsed | 3528 |
+| total_timesteps | 47753 |
+| train/ | |
+| actor_loss | -2.53 |
+| critic_loss | 0.00678 |
+| ent_coef | 0.000489 |
+| ent_coef_loss | -0.0142 |
+| learning_rate | 0.0003 |
+| n_updates | 42752 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00388 |
+| action_rate | 0.0224 |
+| attitude | 0.0369 |
+| direction | 0.00358 |
+| persistent_saturation | 0 |
+| position | 0.154 |
+| rate | 0.0161 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.041 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.122 |
+| residual_norm | 0.8 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.9 |
+| ep_rew_mean | -2.51 |
+| route_failure/ | |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 572 |
+| fps | 13 |
+| time_elapsed | 3554 |
+| total_timesteps | 48087 |
+| train/ | |
+| actor_loss | -2.44 |
+| critic_loss | 0.00837 |
+| ent_coef | 0.000479 |
+| ent_coef_loss | -0.282 |
+| learning_rate | 0.0003 |
+| n_updates | 43086 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00474 |
+| action_rate | 0.0298 |
+| attitude | 0.0451 |
+| direction | 0.00269 |
+| persistent_saturation | 0 |
+| position | 0.26 |
+| rate | 0.0206 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0559 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.162 |
+| residual_norm | 0.872 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.7 |
+| ep_rew_mean | -2.52 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 576 |
+| fps | 13 |
+| time_elapsed | 3578 |
+| total_timesteps | 48401 |
+| train/ | |
+| actor_loss | -2.33 |
+| critic_loss | 0.00956 |
+| ent_coef | 0.000473 |
+| ent_coef_loss | 0.406 |
+| learning_rate | 0.0003 |
+| n_updates | 43400 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00329 |
+| action_rate | 0.0189 |
+| attitude | 0.0345 |
+| direction | 0.00124 |
+| persistent_saturation | 0 |
+| position | 0.222 |
+| rate | 0.0153 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0405 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.152 |
+| residual_norm | 0.732 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 81.8 |
+| ep_rew_mean | -2.47 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 580 |
+| fps | 13 |
+| time_elapsed | 3599 |
+| total_timesteps | 48682 |
+| train/ | |
+| actor_loss | -2.3 |
+| critic_loss | 0.00774 |
+| ent_coef | 0.000473 |
+| ent_coef_loss | 0.494 |
+| learning_rate | 0.0003 |
+| n_updates | 43681 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00511 |
+| action_rate | 0.021 |
+| attitude | 0.0548 |
+| direction | 0.00265 |
+| persistent_saturation | 0 |
+| position | 0.231 |
+| rate | 0.0138 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0515 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.151 |
+| residual_norm | 0.934 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.6 |
+| ep_rew_mean | -2.53 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 584 |
+| fps | 13 |
+| time_elapsed | 3626 |
+| total_timesteps | 49034 |
+| train/ | |
+| actor_loss | -2.17 |
+| critic_loss | 0.00676 |
+| ent_coef | 0.000474 |
+| ent_coef_loss | 2.68 |
+| learning_rate | 0.0003 |
+| n_updates | 44033 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00267 |
+| action_rate | 0.0137 |
+| attitude | 0.0306 |
+| direction | 0.000779 |
+| persistent_saturation | 0 |
+| position | 0.16 |
+| rate | 0.00967 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0345 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.125 |
+| residual_norm | 0.659 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83 |
+| ep_rew_mean | -2.53 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 588 |
+| fps | 13 |
+| time_elapsed | 3652 |
+| total_timesteps | 49371 |
+| train/ | |
+| actor_loss | -2.09 |
+| critic_loss | 0.00608 |
+| ent_coef | 0.000475 |
+| ent_coef_loss | -1.47 |
+| learning_rate | 0.0003 |
+| n_updates | 44370 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00319 |
+| action_rate | 0.0197 |
+| attitude | 0.0271 |
+| direction | 0.00126 |
+| persistent_saturation | 0 |
+| position | 0.135 |
+| rate | 0.0145 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0321 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.114 |
+| residual_norm | 0.72 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.8 |
+| ep_rew_mean | -2.48 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| time/ | |
+| episodes | 592 |
+| fps | 13 |
+| time_elapsed | 3673 |
+| total_timesteps | 49646 |
+| train/ | |
+| actor_loss | -2.04 |
+| critic_loss | 0.00707 |
+| ent_coef | 0.000481 |
+| ent_coef_loss | 0.348 |
+| learning_rate | 0.0003 |
+| n_updates | 44645 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00413 |
+| action_rate | 0.0177 |
+| attitude | 0.0468 |
+| direction | 0.000179 |
+| persistent_saturation | 0 |
+| position | 0.155 |
+| rate | 0.012 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0469 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.127 |
+| residual_norm | 0.848 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83.1 |
+| ep_rew_mean | -2.48 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 596 |
+| fps | 13 |
+| time_elapsed | 3697 |
+| total_timesteps | 49961 |
+| train/ | |
+| actor_loss | -1.98 |
+| critic_loss | 0.00584 |
+| ent_coef | 0.000478 |
+| ent_coef_loss | -2.96 |
+| learning_rate | 0.0003 |
+| n_updates | 44960 |
+-----------------------------------------
+Checkpoint saved at 50000 steps.
+-----------------------------------------
+| cost/ | |
+| action | 0.00376 |
+| action_rate | 0.0181 |
+| attitude | 0.0437 |
+| direction | 0.00283 |
+| persistent_saturation | 0 |
+| position | 0.176 |
+| rate | 0.0167 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0444 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.132 |
+| residual_norm | 0.777 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 83.5 |
+| ep_rew_mean | -2.52 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 600 |
+| fps | 13 |
+| time_elapsed | 3725 |
+| total_timesteps | 50310 |
+| train/ | |
+| actor_loss | -1.82 |
+| critic_loss | 0.00838 |
+| ent_coef | 0.00049 |
+| ent_coef_loss | 2.51 |
+| learning_rate | 0.0003 |
+| n_updates | 45309 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.0062 |
+| action_rate | 0.027 |
+| attitude | 0.0626 |
+| direction | 0.00288 |
+| persistent_saturation | 0 |
+| position | 0.184 |
+| rate | 0.016 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.044 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.136 |
+| residual_norm | 1.02 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.6 |
+| ep_rew_mean | -2.48 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 604 |
+| fps | 13 |
+| time_elapsed | 3745 |
+| total_timesteps | 50571 |
+| train/ | |
+| actor_loss | -1.79 |
+| critic_loss | 0.00752 |
+| ent_coef | 0.000485 |
+| ent_coef_loss | -1.29 |
+| learning_rate | 0.0003 |
+| n_updates | 45570 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00258 |
+| action_rate | 0.012 |
+| attitude | 0.026 |
+| direction | 0.000888 |
+| persistent_saturation | 0 |
+| position | 0.133 |
+| rate | 0.00906 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0256 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.117 |
+| residual_norm | 0.661 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.5 |
+| ep_rew_mean | -2.45 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 608 |
+| fps | 13 |
+| time_elapsed | 3769 |
+| total_timesteps | 50881 |
+| train/ | |
+| actor_loss | -1.75 |
+| critic_loss | 0.00816 |
+| ent_coef | 0.00048 |
+| ent_coef_loss | 1.27 |
+| learning_rate | 0.0003 |
+| n_updates | 45880 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00458 |
+| action_rate | 0.0195 |
+| attitude | 0.0476 |
+| direction | 0.00168 |
+| persistent_saturation | 0 |
+| position | 0.181 |
+| rate | 0.0131 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0351 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.133 |
+| residual_norm | 0.892 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.4 |
+| ep_rew_mean | -2.44 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 612 |
+| fps | 13 |
+| time_elapsed | 3793 |
+| total_timesteps | 51201 |
+| train/ | |
+| actor_loss | -1.68 |
+| critic_loss | 0.00682 |
+| ent_coef | 0.000481 |
+| ent_coef_loss | -0.0774 |
+| learning_rate | 0.0003 |
+| n_updates | 46200 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00445 |
+| action_rate | 0.0215 |
+| attitude | 0.0391 |
+| direction | 0.00127 |
+| persistent_saturation | 0 |
+| position | 0.177 |
+| rate | 0.0163 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0465 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.131 |
+| residual_norm | 0.851 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.2 |
+| ep_rew_mean | -2.44 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 616 |
+| fps | 13 |
+| time_elapsed | 3816 |
+| total_timesteps | 51505 |
+| train/ | |
+| actor_loss | -1.63 |
+| critic_loss | 0.00639 |
+| ent_coef | 0.000481 |
+| ent_coef_loss | 0.782 |
+| learning_rate | 0.0003 |
+| n_updates | 46504 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00449 |
+| action_rate | 0.0188 |
+| attitude | 0.0491 |
+| direction | 0.00188 |
+| persistent_saturation | 0 |
+| position | 0.201 |
+| rate | 0.013 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0429 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.139 |
+| residual_norm | 0.883 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.3 |
+| ep_rew_mean | -2.48 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 620 |
+| fps | 13 |
+| time_elapsed | 3841 |
+| total_timesteps | 51834 |
+| train/ | |
+| actor_loss | -1.57 |
+| critic_loss | 0.00654 |
+| ent_coef | 0.000474 |
+| ent_coef_loss | 0.602 |
+| learning_rate | 0.0003 |
+| n_updates | 46833 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00461 |
+| action_rate | 0.0181 |
+| attitude | 0.0604 |
+| direction | 0.00105 |
+| persistent_saturation | 0 |
+| position | 0.208 |
+| rate | 0.0139 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0571 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.143 |
+| residual_norm | 0.874 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.9 |
+| ep_rew_mean | -2.55 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 624 |
+| fps | 13 |
+| time_elapsed | 3871 |
+| total_timesteps | 52228 |
+| train/ | |
+| actor_loss | -1.45 |
+| critic_loss | 0.00647 |
+| ent_coef | 0.000483 |
+| ent_coef_loss | -1.97 |
+| learning_rate | 0.0003 |
+| n_updates | 47227 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00533 |
+| action_rate | 0.0211 |
+| attitude | 0.0599 |
+| direction | 0.000153 |
+| persistent_saturation | 0 |
+| position | 0.197 |
+| rate | 0.0183 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0579 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.144 |
+| residual_norm | 0.93 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82 |
+| ep_rew_mean | -2.58 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 628 |
+| fps | 13 |
+| time_elapsed | 3897 |
+| total_timesteps | 52559 |
+| train/ | |
+| actor_loss | -1.39 |
+| critic_loss | 0.00789 |
+| ent_coef | 0.000491 |
+| ent_coef_loss | 0.226 |
+| learning_rate | 0.0003 |
+| n_updates | 47558 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00338 |
+| action_rate | 0.0165 |
+| attitude | 0.0393 |
+| direction | 0.00179 |
+| persistent_saturation | 0 |
+| position | 0.131 |
+| rate | 0.0125 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0382 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.116 |
+| residual_norm | 0.749 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.5 |
+| ep_rew_mean | -2.57 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 632 |
+| fps | 13 |
+| time_elapsed | 3920 |
+| total_timesteps | 52859 |
+| train/ | |
+| actor_loss | -1.25 |
+| critic_loss | 0.0062 |
+| ent_coef | 0.000497 |
+| ent_coef_loss | 0.235 |
+| learning_rate | 0.0003 |
+| n_updates | 47858 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00409 |
+| action_rate | 0.0192 |
+| attitude | 0.0408 |
+| direction | 0.000736 |
+| persistent_saturation | 0 |
+| position | 0.163 |
+| rate | 0.0143 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0379 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.127 |
+| residual_norm | 0.823 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.2 |
+| ep_rew_mean | -2.53 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 636 |
+| fps | 13 |
+| time_elapsed | 3943 |
+| total_timesteps | 53168 |
+| train/ | |
+| actor_loss | -1.28 |
+| critic_loss | 0.00694 |
+| ent_coef | 0.000476 |
+| ent_coef_loss | -2.42 |
+| learning_rate | 0.0003 |
+| n_updates | 48167 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00295 |
+| action_rate | 0.0127 |
+| attitude | 0.036 |
+| direction | 0.000351 |
+| persistent_saturation | 0 |
+| position | 0.168 |
+| rate | 0.0113 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.045 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.125 |
+| residual_norm | 0.706 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 82.1 |
+| ep_rew_mean | -2.52 |
+| route_failure/ | |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 640 |
+| fps | 13 |
+| time_elapsed | 3970 |
+| total_timesteps | 53515 |
+| train/ | |
+| actor_loss | -1.21 |
+| critic_loss | 0.00583 |
+| ent_coef | 0.00048 |
+| ent_coef_loss | -0.138 |
+| learning_rate | 0.0003 |
+| n_updates | 48514 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00333 |
+| action_rate | 0.0164 |
+| attitude | 0.0296 |
+| direction | 0.00151 |
+| persistent_saturation | 0 |
+| position | 0.111 |
+| rate | 0.00963 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0233 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.106 |
+| residual_norm | 0.741 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 81.6 |
+| ep_rew_mean | -2.45 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 644 |
+| fps | 13 |
+| time_elapsed | 3994 |
+| total_timesteps | 53840 |
+| train/ | |
+| actor_loss | -1.15 |
+| critic_loss | 0.0076 |
+| ent_coef | 0.000474 |
+| ent_coef_loss | -0.81 |
+| learning_rate | 0.0003 |
+| n_updates | 48839 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.0027 |
+| action_rate | 0.0142 |
+| attitude | 0.0249 |
+| direction | 0.000899 |
+| persistent_saturation | 0 |
+| position | 0.124 |
+| rate | 0.0122 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0208 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.107 |
+| residual_norm | 0.67 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 81.3 |
+| ep_rew_mean | -2.38 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 648 |
+| fps | 13 |
+| time_elapsed | 4017 |
+| total_timesteps | 54146 |
+| train/ | |
+| actor_loss | -1.12 |
+| critic_loss | 0.00642 |
+| ent_coef | 0.000474 |
+| ent_coef_loss | 0.54 |
+| learning_rate | 0.0003 |
+| n_updates | 49145 |
+-----------------------------------------
+-----------------------------------------
+| cost/ | |
+| action | 0.00449 |
+| action_rate | 0.02 |
+| attitude | 0.043 |
+| direction | 0.000919 |
+| persistent_saturation | 0 |
+| position | 0.212 |
+| rate | 0.0124 |
+| route_deviation | 0 |
+| saturation | 0 |
+| speed | 0.0467 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 0.75 |
+| failure_rate | 0 |
+| position_error | 0.146 |
+| residual_norm | 0.892 |
+| saturation_rate | 0 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 81.5 |
+| ep_rew_mean | -2.37 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 652 |
+| fps | 13 |
+| time_elapsed | 4041 |
+| total_timesteps | 54468 |
+| train/ | |
+| actor_loss | -1.03 |
+| critic_loss | 0.00677 |
+| ent_coef | 0.000469 |
+| ent_coef_loss | -1.75 |
+| learning_rate | 0.0003 |
+| n_updates | 49467 |
+-----------------------------------------
+~~~~
+
+##### 333. [2026-11-20 00:33]
+
+now cbp
+
+##### 334. [2026-11-20 15:35]
+
+can u check whether they are still learning
+
+##### 335. [2026-11-20 15:39]
+
+i am thinking about TDMPC and TDB
+
+##### 336. [2026-11-20 15:39]
+
+TD3, sorry
+
+##### 337. [2026-11-20 19:41]
+
+how about PPO?
+
+##### 338. [2026-11-20 19:43]
+
+you mentions ram is a problem for parallel
+
+##### 339. [2026-11-20 19:46]
+
+other good algorithm?
+
+##### 340. [2026-11-20 19:48]
+
+i mean, in reallife there is no way for drone to know gust, and gust are pretty random
+
+##### 341. [2026-11-20 19:49]
+
+, so my approach on wind should be better?
+
+##### 342. [2026-11-20 19:52]
+
+if i do m·(measured accel) − (commanded force) and put previous residual into the input and add a limit on entropy, do u think it will help?
+
+##### 343. [2026-11-20 19:54]
+
+no time for that , if experimental style, 2 more model, it is about time to start writing report
+
+##### 344. [2026-11-21 02:59]
+
+set config to resume flight1
+
+##### 345. [2026-11-21 02:59]
+
+now cbp
+
+##### 346. [2026-11-21 12:03]
+
+m·(measured accel) − (commanded force) do i have this in the input?
+
+##### 347. [2026-11-21 12:06]
+
+i want to estimate explicitly,do it for me, and add entroypy floor. put the new one under flight1, something like flight1_entfloor_whatever_you_name. do u think set entropyt to 0.01 is a good idea?
+
+##### 348. [2026-11-21 12:17]
+
+cbp done now, can, let me see it in isaac sim. especially the wind at full stage
+
+##### 349. [2026-11-21 12:17]
+
+sorry, i mean flight1
+
+##### 350. [2026-11-21 12:20]
+
+how come the trace of the drone gone in the very beginning.
+
+##### 351. [2026-11-21 12:24]
+
+don't stop even fail. In addition, modify watch_path_sac so I can view the multiple approach at the same time. in the config, mode and run name and model become a list, it will first fly the one in index 0, then reset to fly second one. and each flight do not reset the trace
+
+##### 352. [2026-11-21 12:28]
+
+now add pid only, then flight1.
+
+##### 353. [2026-11-21 12:30]
+
+trace still dissappear after fail. ddon't do that. i want trace even if fail
+
+##### 354. [2026-11-21 12:32]
+
+also, when i click the box reset, i can skip to the second one instead of sim shutting down. if it is the last flight and i click reset, go back to the first fly, meaning start again
+
+##### 355. [2026-11-21 12:37]
+
+what i mean is the stop symbol. when i click it the spp still shutdown instead of going to the next flight
+
+##### 356. [2026-11-21 12:47]
+
+watch_path_sac.py vs navigate
+
+##### 357. [2026-11-21 12:50]
+
+noooooooooooo, i want u to do it iin navigate_path_sac too. do it. no need to remove watch_path_sacv's changes though
+
+##### 358. [2026-11-21 13:28]
+
+what is the training process again? at each stage, drone will be command to do 8, turn, clim, hover, etc right?
+
+##### 359. [2026-11-21 13:29]
+
+what is waypoint again
+
+##### 360. [2026-11-21 13:29]
+
+change the wind to 12-17 m/s in navigate_sac. let me observe
+
+##### 361. [2026-11-21 13:33]
+
+so the flight of full stagge and this milder one are recorded right? analyze it
+
+##### 362. [2026-11-21 13:36]
+
+SAC only switches on after the launch ends at 2.1 s, pls explain
+
+##### 363. [2026-11-21 13:37]
+
+to the airborn start
+
+##### 364. [2026-11-21 13:39]
+
+i am thinking about giving even more power to SAC
+
+##### 365. [2026-11-21 14:25]
+
+give more authority to rol/pitch, to the new one with entropy floor and disturbance estimate. and increase the n_updates to 2 mill
+
+##### 366. [2026-11-21 14:28]
+
+config to there already right? same command
+
+##### 367. [2026-11-21 15:54]
+
+now resume
+
+##### 368. [2026-11-21 15:56]
+
+resume mode for cbp
+
+##### 369. [2026-11-21 15:57]
+
+**Pasted text:**
+
+~~~~text
+-----------------------------------------
+| cost/ | |
+| action | 0.00764 |
+| action_rate | 0.0587 |
+| attitude | 0.084 |
+| direction | 0.00153 |
+| persistent_saturation | 0 |
+| position | 0.142 |
+| rate | 0.0805 |
+| route_deviation | 0 |
+| saturation | 0.000293 |
+| speed | 0.0445 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.119 |
+| residual_norm | 1.21 |
+| saturation_rate | 0.000587 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 84.6 |
+| ep_rew_mean | -4.6 |
+| route_failure/ | |
+| altitude | 0 |
+| straight | 0 |
+| time/ | |
+| episodes | 228 |
+| fps | 13 |
+| time_elapsed | 1448 |
+| total_timesteps | 18969 |
+| train/ | |
+| actor_loss | -20.4 |
+| critic_loss | 0.0108 |
+| ent_coef | 0.0159 |
+| ent_coef_loss | -22.6 |
+| learning_rate | 0.0003 |
+| n_updates | 13968 |
+-----------------------------------------
+~~~~
+
+, progress not saved?
+
+##### 370. [2026-11-21 15:57]
+
+no, i stop with control c
+
+##### 371. [2026-11-21 15:58]
+
+nononon. nvm, change it back
+
+##### 372. [2026-11-21 15:59]
+
+no, but the newest one. sigh. myself
+
+##### 373. [2026-11-22 00:06]
+
+what are some other algorithm u mention again
+
+##### 374. [2026-11-22 00:16]
+
+can u still read that PPO paper? its output is thrust or velocities
+
+##### 375. [2026-11-22 00:20]
+
+cbp done, change navigate sac to use PID only, then sac, then sac_cbp
+
+##### 376. [2026-11-22 00:26]
+
+run a evaluation for the flight1 new sac and sac with CBP and PID only for me, including testing runs and training process. save it into a md in download.
+
+##### 377. [2026-11-22 01:02]
+
+still running?
+
+##### 378. [2026-11-22 02:10]
+
+still dealing with evaluation?
+
+##### 379. [2026-11-22 03:25]
+
+can u let me know when it is don?
+
+##### 380. [2026-11-22 03:26]
+
+wtf???? u pause?????
+
+##### 381. [2026-11-22 03:27]
+
+I'll take that as go-ahead to finish the evaluations" so before this sentence progress was still running right?
+
+##### 382. [2026-11-22 03:29]
+
+next time when memory run short, pls automaticallychoose to ran the rest, give me a notice, then continue to run the rest please
+
+##### 383. [2026-11-22 10:45]
+
+show me the flight1 sac in the older wind, like around 7m/s and the way it turn by setting config in navigate_sac, and then set the scene to forest
+
+##### 384. [2026-11-22 10:48]
+
+hey, and pid, pid sac, and sac cbp
+
+##### 385. [2026-11-22 10:52]
+
+Speed [m/s], 0.3 - 0.7????? i don't remember my planner is this slow
+
+##### 386. [2026-11-22 10:53]
+
+, why u didn't raise the speed in training too
+
+##### 387. [2026-11-22 10:56]
+
+i remember i set the planner speed to a lot faster than 2m/s
+
+##### 388. [2026-11-22 10:59]
+
+so as long as the waypoint speed is at 2, not 29, even though model never sees it, it is ok
+
+##### 389. [2026-11-22 11:01]
+
+nvm. do not mentioned it hahahah.
+
+##### 390. [2026-11-22 11:01]
+
+n9ononono, add it back, this is the report i see for myself, i mean in the future
+
+##### 391. [2026-11-22 11:02]
+
+yeah, i mean the current aceleration in training makes sense cause the wind is too strong, it need more thrust budget to fight that wind
+
+##### 392. [2026-11-22 11:04]
+
+**Pasted text:**
+
+~~~~text
+Profile Mean wind [m/s] Notes
+training_range 2 – 7 Old (pre-curriculum) training range, below the current curriculum
+steady_direction 2 – 7 Same, wind direction fixed
+unseen_gusts 2 – 6 Faster, stronger gusts
+outside_range 8 – 10 
+strong_range 10 – 14 Inside stage 1
+beyond_strong 14 – 16 Inside stages 2–3
+gusty_top 18 – 22 Swinging, speed-scaled turbulence (15–25%); top of the full stage
+beyond_gusty 22 – 25 Same, past anything in training
+~~~~
+
+this part, 2 - 7 mean old is 2 and 7 is new? i am a bit confuse
+
+##### 393. [2026-11-22 11:06]
+
+add some visualization in the md please. easier to compare
+
+##### 394. [2026-11-22 11:35]
+
+for the visualization, add the line for PID only too
+
+##### 395. [2026-11-22 12:12]
+
+maybe in the new one add training of dijkstra, random route planning?
+
+##### 396. [2026-11-22 12:13]
+
+are u able to extract the training of the new flight1_entfloor_dist_rp right now, how it perform so far
+
+##### 397. [2026-11-22 12:16]
+
+entfloor_dist_rp which hidden layer it use, the flight1 or cbp, cause cbp's actor a lot smaller
+
+##### 398. [2026-11-22 12:20]
+
+i kind of remember that before we make big change in PID and wind design, the smaller actor SAC with and without CBP doesn't have that big of different right
+
+##### 399. [2026-11-22 12:22]
+
+do u think it is worth trying out out on the same network size as flight1 sac? cause it is bigger, probably there are more less active nodes. is there a way to analyze this?
+
+##### 400. [2026-11-22 12:25]
+
+talking about activation function, should we tryout tanh or sigmoid?
+
+##### 401. [2026-11-22 12:28]
+
+dormant-neuron ratio do a more detail one and add it to the same md in download
+
+##### 402. [2026-11-22 12:38]
+
+A same-network control: the archived old-setup runs include flight6_nocbp_oldpid remove this , complete failure
+
+##### 403. [2026-11-22 12:39]
+
+actually, add it back, sorry haha
+
+##### 404. [2026-11-22 12:40]
+
+what is the name of the model we are currently training right now again?
+
+##### 405. [2026-11-22 12:44]
+
+ok, let's design a new one. based on what we have in flight1_entfloor_dist_rp, add the cbp, and add training on random dijkstra route. in addition. before u do so, let me know the two appraoch to this u mentioned earlier, and let me choose first
+
+##### 406. [2026-11-22 13:06]
+
+config set?
+
+##### 407. [2026-11-22 13:07]
+
+by the way, u did add the code to create route in the codebase right?
+
+##### 408. [2026-11-22 15:09]
+
+let's gooooooooooooo
+
+##### 409. [2026-11-22 21:27]
+
+does PPO also has entropy
+
+##### 410. [2026-11-22 23:54]
+
+update the md to show the newest alalysis of flight1_entfloor_dist_rp
+
+##### 411. [2026-11-23 00:01]
+
+come on, u can also add another line for the new one with entropy floor in the first training curce
+
+##### 412. [2026-11-23 02:24]
+
+ff6cd257-ea56-48fa-a9ea-17a76f7338cf what is this file in download
+
+##### 413. [2026-11-23 08:29]
+
+update the evaluation of both model into md file
+
+##### 414. [2026-11-23 08:30]
+
+update the evaluation of both model that are in training into same md file
+
+##### 415. [2026-11-23 11:49]
+
+I set this flight1_entfloor_dist_rp to 2 mill step right?
+
+##### 416. [2026-11-23 11:49]
+
+**Pasted text:**
+
+~~~~text
+---------------------------------------
+| cost/ | |
+| action | 0.00778 |
+| action_rate | 0.00928 |
+| attitude | 0.262 |
+| direction | 0.0191 |
+| persistent_saturation | 0 |
+| position | 1.58 |
+| rate | 0.0565 |
+| route_deviation | 0.123 |
+| saturation | 0.0154 |
+| speed | 0.291 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0.0219 |
+| flight/ | |
+| completion_rate | 0.5 |
+| failure_rate | 0 |
+| position_error | 0.459 |
+| residual_norm | 1.17 |
+| saturation_rate | 0.0308 |
+| stage | full |
+| rollout/ | |
+| ep_len_mean | 162 |
+| ep_rew_mean | -23.1 |
+| route_failure/ | |
+| altitude | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 13384 |
+| fps | 12 |
+| time_elapsed | 157446 |
+| total_timesteps | 1999848 |
+| train/ | |
+| actor_loss | 21.9 |
+| critic_loss | 1.1 |
+| ent_coef | 0.00552 |
+| ent_coef_loss | 0.0968 |
+| learning_rate | 0.0003 |
+| n_updates | 1994847 |
+---------------------------------------
+Checkpoint saved at 2000000 steps.
+Saved final model in C:\drone_final_project1\runs\flight_sac\flight1_entfloor_dist_rp
+2026-11-23T19:40:35Z [157,503,533ms] [Error] [omni.rtx] StreamingStatusManager : Streaming client gpu.foundation.TextureStreaming timed out
+[157504.823s] Simulation App Shutting Down
+~~~~
+
+##### 417. [2026-11-23 12:02]
+
+OK, RUN THE eval for that now
+
+##### 418. [2026-11-23 18:47]
+
+update on the one that is still training to the md.
+
+##### 419. [2026-11-23 21:38]
+
+do i have a hugginbg face repo here?
+
+##### 420. [2026-11-23 21:40]
+
+yes, but what i mean is like the github repo where i go to directory and push
+
+##### 421. [2026-11-23 21:58]
+
+**Pasted text:**
+
+~~~~text
+"""Upload the path-following and hover SAC models to the Hugging Face Hub.
+
+Run from anywhere:
+
+ /c/isaacsim/python.bat drone_code/push_huggins.py
+
+Needs: /c/isaacsim/python.bat -m pip install huggingface_hub
+
+Each model is uploaded with its contract .json, which the scripts require next to
+the model. Files keep their runs/... paths in the Hub repo, so after downloading
+they can be copied straight into the project root.
+"""
+from pathlib import Path
+
+from huggingface_hub import login, upload_file
+
+REPO_ID = "pcldsc/Iris_drone_residual_correction_SAC"
+
+PROJECT_DIR = Path(__file__).resolve().parents[1]
+
+FILES = (
+ # Path-following SAC, 1.5M steps: eval_path_sac.py and navigate_path_sac.py
+ "runs/flight_sac/flight1/final_model.zip",
+ "runs/flight_sac/flight1/flight_contract.json",
+ # with entropy floor, no cbp
+ "runs/flight_sac/flight_entfloor_dist_rp/final_model.zip",
+ "runs/flight_sac/flight_entfloor_dist_rp/flight_contract.json",
+ # cbp_small
+ "runs/flight_sac/flight6_cbp/final_model.zip",
+ "runs/flight_sac/flight6_cbp/flight_contract.json"
+)
+
+def main():
+ missing = [name for name in FILES if not (PROJECT_DIR / name).is_file()]
+
+ if missing:
+ raise FileNotFoundError("Missing:\n" + "\n".join(missing))
+
+ # Prompts for a token with write access, unless already logged in.
+ login()
+
+ for name in FILES:
+ print(f"Uploading {name}", flush=True)
+ upload_file(
+ path_or_fileobj=str(PROJECT_DIR / name),
+ path_in_repo=name,
+ repo_id=REPO_ID,
+ repo_type="model",
+ )
+
+ print(f"Done: https://huggingface.co/{REPO_ID}", flush=True)
+
+if __name__ == "__main__":
+ main()
+~~~~
+
+are these ok?. i am uploading new model
+
+##### 422. [2026-11-23 21:58]
+
+fix it
+
+##### 423. [2026-11-24 08:42]
+
+u can read pdf right?
+
+##### 424. [2026-11-24 08:43]
+
+how come another session says i don't have pypdf
+
+##### 425. [2026-11-24 09:12]
+
+quick question, can u explain the pole tuning method real quick? in addition, i thought torques is the spinning force.
+
+##### 426. [2026-11-24 09:22]
+
+why sb3 won't help too much again?
+
+##### 427. [2026-11-24 09:23]
+
+sorry, i mean the td3, not stable baseline
+
+##### 428. [2026-11-24 09:27]
+
+add the light wind to the flight1 new. let ne train on light wind. speed should be the same as old, but gust and turning new
+
+##### 429. [2026-11-24 09:28]
+
+no, can i not starting fresh?
+
+##### 430. [2026-11-24 20:56]
+
+**Pasted text:**
+
+~~~~text
+Hi Po-Chen, I'm setting up the new SAC evaluation using the latest GitHub main and the new flight1 model from Hugging Face.
+
+I noticed that the new model's flight_contract.json uses residual limits of 3.0, 0.3, 0.3, and 0.1, but path_sac_config.py on GitHub still uses 0.8, 0.05, 0.03, and 0.02.
+
+The code also still has ROTOR_CORRECTION_FRACTION = 0.02, so I think the new limits may exceed the current rotor correction budget.
+
+Could you confirm which settings I should use for evaluating the new model? Thanks!
+~~~~
+
+the main branch on github only contains the environment...continue
+
+##### 431. [2026-11-24 20:58]
+
+ROTOR_CORRECTION_FRACTION = 0.11 what is this
+
+##### 432. [2026-11-25 08:51]
+
+all training process done by now, run evaluation
+
+##### 433. [2026-11-25 08:52]
+
+all training process done by now, run evaluation and update tp md
+
+##### 434. [2026-11-25 11:56]
+
+set config of navigate to all of the new model, flight1, with entropy floor, etc of course, PID only first.
+
+##### 435. [2026-11-25 11:57]
+
+i didn't retrain flight6 cbp riught? or i did, also what is wind speed
+
+##### 436. [2026-11-25 11:59]
+
+btw, is the eval of with entro floor and cbp still running?
+
+##### 437. [2026-11-25 12:00]
+
+got it, can u update the eval of flight1_entfloor_dist_rp_cbp_plan to the md first?
+
+##### 438. [2026-11-25 12:05]
+
+old_7 change the wind to the new one at 20m/s for navigation. also, briefly add how new wind works, mathmatically, into the md too
+
+##### 439. [2026-11-25 12:06]
+
+in addition, what does completion rate mean
+
+##### 440. [2026-11-25 12:09]
+
+add the color of path in the video to the md too. in addition, is the pid the new pid????
+
+##### 441. [2026-11-25 12:18]
+
+do we still have flight1 before finetune? pls tell me it is still there
+
+##### 442. [2026-11-25 12:18]
+
+good. fine tune one is so bad
+
+##### 443. [2026-11-25 16:15]
+
+btw, what model of u am i using right now
+
+##### 444. [2026-11-25 21:51]
+
+if i close this session, would you still understand wtf is going on when i start a new one
+
+##### 445. [2026-11-25 22:03]
+
+not in repo, probably in download, and make a folder and move that md and drone control pipeline pdf in download there too. in addition:
+
+**Pasted text:**
+
+~~~~text
+Export our drone project conversations into a Markdown conversation log for my professor and TAs to review my project development process and AI usage.
+
+## Include
+
+- My technical questions, instructions, and design decisions.
+- Technical discussions and AI responses.
+- Architecture, algorithms, controller designs, and physics models.
+- Training configurations, hyperparameters, and experimental results.
+- Code changes and the reasoning behind them.
+- Errors, debugging attempts, and solutions.
+- Rejected approaches and reasons for rejecting them.
+- Relevant disagreements and corrections.
+- Current project status and unresolved technical problems.
+
+## Filtering principles
+
+- Remove profanity, insults, jokes, personal complaints, emotional remarks, and unrelated conversations.
+- Preserve technical criticism and disagreements in neutral language.
+- Remove repetitive exchanges while preserving their technical substance.
+- Preserve important numerical values, experimental evidence, and methodological reasoning.
+- Clearly distinguish completed implementations from proposed approaches.
+- Do not invent conversations, decisions, or experimental results.
+
+## Formatting
+
+- Preserve the chronological order of the relevant conversations.
+- Clearly label each speaker.
+- Include dates wherever available.
+- Preserve the question-and-response format.
+- Keep relevant code snippets, commands, tables, and technical explanations.
+- Include a brief technical summary at the beginning.
+
+The document should provide an accurate record of my technical interactions with AI, including my contributions, decisions, and the AI's assistance.
+
+Save the file as drone_project_conversation_log.md.
+~~~~
+
+##### 446. [2026-11-25 22:04]
+
+**Pasted text:**
+
+~~~~text
+❯ not in repo, probably in download, and make a folder and move that md and drone control pipeline pdf in download there too. in addition:
+ Export our drone project conversations into a Markdown conversation log for my professor and TAs to review my project development process and AI usage.
+
+ Include
+
+ - My technical questions, instructions, and design decisions.
+ - Technical discussions and AI responses.
+ - Architecture, algorithms, controller designs, and physics models.
+ - Training configurations, hyperparameters, and experimental results.
+ - Code changes and the reasoning behind them.
+ - Errors, debugging attempts, and solutions.
+ - Rejected approaches and reasons for rejecting them.
+ - Relevant disagreements and corrections.
+ - Current project status and unresolved technical problems.
+
+ Filtering principles
+
+ - Remove profanity, insults, jokes, personal complaints, emotional remarks, and unrelated conversations.
+ - Preserve technical criticism and disagreements in neutral language.
+ - Remove repetitive exchanges while preserving their technical substance.
+ - Preserve important numerical values, experimental evidence, and methodological reasoning.
+ - Clearly distinguish completed implementations from proposed approaches.
+ - Do not invent conversations, decisions, or experimental results.
+
+ Formatting
+
+ - Preserve the chronological order of the relevant conversations.
+ - Clearly label each speaker.
+ - Include dates wherever available.
+ - Preserve the question-and-response format.
+ - Keep relevant code snippets, commands, tables, and technical explanations.
+ - Include a brief technical summary at the beginning.
+
+ The document should provide an accurate record of my technical interactions with AI, including my contributions, decisions, and the AI's assistance.
+
+ Save the file as drone_project_conversation_log.md.
+~~~~
+
+and put that log into the same folder u will create in download.
+
+##### 447. [2026-11-25 22:18]
+
+may i close now?
+
+---
+#### Session 6af40ef5-5ce1-4a61-a3aa-8cb5af7965ba
+
+##### 448. [2026-11-26 12:21]
+
+i forget to push the training progress to push to fuggingface too. push it for me
+
+##### 449. [2026-11-26 12:23]
+
+just modify the script, i can push
+
+##### 450. [2026-11-26 12:23]
+
+cbp_plan and flight1_light include this both too
+
+##### 451. [2026-11-26 12:25]
+
+nope, there is a already existing script in the drone code directory, modify that one and remove the script in download
+
+##### 452. [2026-11-26 12:33]
+
+done, i want to try tdmp3,
+
+##### 453. [2026-11-26 12:37]
+
+TD-MPC2. same setup as SAC. and evaluate on 500 flight, but also those 8 shape route, etc. add it to drone_code as a separate path_tdmpc_*.py set next to the SAC files, with runs saved under runs/flight_tdmpc/
+
+##### 454. [2026-11-26 12:38]
+
+TD-MPC2. same setup as SAC specifically cbp_plan. and evaluate on 500 flight, but also those 8 shape route, etc. add it to drone_code as a separate path_tdmpc_*.py set next to the SAC files, with runs saved under runs/flight_tdmpc/
+
+##### 455. [2026-11-26 14:14]
+
+**Pasted text:**
+
+~~~~text
+--------------------------------------------
+| cbp/ | |
+| dynamics_replaced | 2236 |
+| dynamics_silent_share | 0 |
+| encoder_replaced | 559 |
+| encoder_silent_share | 0 |
+| pi_replaced | 2236 |
+| pi_silent_share | 0 |
+| q_replaced | 11180 |
+| q_silent_share | 0 |
+| reward_replaced | 2236 |
+| reward_silent_share | 0 |
+| termination_replaced | 2236 |
+| termination_silent_share | 0 |
+| cost/ | |
+| action | 0.00503 |
+| action_rate | 0.0292 |
+| attitude | 0.0473 |
+| direction | 0.00145 |
+| persistent_saturation | 0 |
+| position | 0.128 |
+| rate | 0.0393 |
+| route_deviation | 0 |
+| saturation | 0.000125 |
+| speed | 0.0312 |
+| unsafe_rate | 0 |
+| unsafe_tilt | 0 |
+| flight/ | |
+| completion_rate | 1 |
+| failure_rate | 0 |
+| position_error | 0.113 |
+| residual_norm | 0.939 |
+| saturation_rate | 0.00025 |
+| stage | short_slow |
+| rollout/ | |
+| ep_len_mean | 88.9 |
+| ep_rew_mean | -2.52 |
+| route_failure/ | |
+| altitude | 0 |
+| hover | 0 |
+| straight | 0 |
+| waypoints | 0 |
+| time/ | |
+| episodes | 262 |
+| fps | 4.82 |
+| total_timesteps | 22000 |
+| updates | 22000 |
+| train/ | |
+| consistency_loss | 0.000154 |
+| grad_norm | 0.0998 |
+| pi_entropy | -4.55 |
+| pi_log_std | -1.7 |
+| pi_loss | 0.489 |
+| q_scale | 1.13 |
+| reward_loss | 0.253 |
+| termination_loss | 0 |
+| total_loss | 0.058 |
+| value_loss | 0.296 |
+--------------------------------------------
+~~~~
+
+where is rmse
+
+##### 456. [2026-11-26 15:21]
+
+i am worry this one training mioght not resemble what this algorithm's purpose, maybe change some hyperparameter?
+
+##### 457. [2026-11-26 15:25]
+
+ok, remember to change the name so no confusion, turn backprop off, can i pasue the training of cbp TDMPC2 first? and train this first? or i can train both at the same time. cause i am leaving today.
+
+##### 458. [2026-11-26 15:29]
+
+ok, generate another MD, documenting how every model we've train so far, detail explanation, including the explanation of algorithm. gonna read it when i got back. save it to C:\Users\poche\Downloads\drone_project. in addition, examine all the pdf here to see where need to update. if needed, update it.
+
+##### 459. [2026-11-26 15:30]
+
+ok, generate another MD, documenting how every model we've train so far, detail explanation, including the explanation of algorithm. gonna read it when i got back. save it to
+ C:\Users\poche\Downloads\drone_project. in addition, examine all the pdf here(C:\drone_exp) to see where need to update. if needed, update it
+
+##### 460. [2026-11-26 15:39]
+
+so every model i've trained has been document down?
+
+##### 461. [2026-11-26 15:41]
+
+ignore that DORA . i deportted her. She is now in mexico
+
+##### 462. [2026-11-28 16:58]
+
+update the td-mpc2(the one currently on training) to the md.
+
+##### 463. [2026-11-28 17:43]
+
+drone_sac_evaluation_2026-11-22 also update to here
+
+##### 464. [2026-11-28 17:45]
+
+u didn't update the visualizatoin
+
+##### 465. [2026-11-28 17:48]
+
+bruh, no need new one, just edit the older graph. idiot
+
+##### 466. [2026-11-28 17:50]
+
+sigh, how about training: position error.... the first visualizatoin. please be smarter
+
+##### 467. [2026-11-28 23:21]
+
+may i pause training
+
+##### 468. [2026-11-28 23:52]
+
+ok, set to resum or latest
+
+##### 469. [2026-11-30 05:51]
+
+update md
+
+##### 470. [2026-11-30 05:54]
+
+i think we can halt this one. what are some hyparameter i can try to change
+
+##### 471. [2026-11-30 05:57]
+
+change entropy coef to 3e-6 and give a new name, and set up new run
+
+##### 472. [2026-12-02 15:04]
+
+update the md.
+
+##### 473. [2026-12-02 15:05]
+
+update the md for the new model.
+
+##### 474. [2026-12-03 00:57]
+
+**Pasted text:**
+
+~~~~text
+poche@first_desktop MINGW64 /c/drone_final_project1 (po-chen_training)
+$ /c/isaacsim/python.bat drone_code/train_path_tdmpc.py
+C:\drone_final_project1\runs\flight_tdmpc\tdmpc_plan_ent3e6 already holds a model. Set RESUME = "latest" to continue it, or copy its TRAIN_RUNS entry under a new name.
+There was an error running python.
+~~~~
+
+##### 475. [2026-12-03 08:20]
+
+is every wind in training using the new mechanism?
+
+##### 476. [2026-12-03 08:23]
+
+generate a md that list out all of the model train with new wind. including model trained in other branch. it is fine u can't find the actual model. just list out for me and also include which model haven't been evaluated by Nate and alan's evaluation pipeline yet
+
+##### 477. [2026-12-03 08:27]
+
+can u see what is in my huggingface?
+
+##### 478. [2026-12-03 08:29]
+
+there is a existed py file to push to huggingface. edit that file so it include all of the model and training log that haven't exist in the huggingface yet
+
+##### 479. [2026-12-03 08:33]
+
+btw, make sure that push_huggins is in git ignore
+
+##### 480. [2026-12-03 08:34]
+
+can u merge my current codebase to main? and carefully that everything work. if there is contradiction, it should be base on po-chen_training branch
+
+##### 481. [2026-12-03 08:39]
+
+can u merge my current codebase to main? and carefully that everything work. if there is contradiction, it should be base on po-chen_training branch. but if there are new features in main not in po-chen_training branch, then keep it in main. u know what I mean
+
+##### 482. [2026-12-03 08:46]
+
+**Pasted text:**
+
+~~~~text
+ Tests: 239 ran on the merged code and 4 failed. None of them come from the merge:
+ - 3 already fail on main as it was:
+ - test_navigation sloped segment
+ - test_state_estimation accel bias
+ - test_wind area partition, which still expects a 10 m/s default wind
+~~~~
+
+whjy do these fail
+
+##### 483. [2026-12-03 08:48]
+
+are those code push by me?
+
+##### 484. [2026-12-03 08:48]
+
+do u think they are still needed for other to copy my result?
+
+##### 485. [2026-12-03 08:50]
+
+alright, fix them to fit the new PID and wind setup. in addition, i saw claire's PPO pipeline also in main. are those for new wind setup or old one
+
+##### 486. [2026-12-03 08:58]
+
+One result is worth knowing: with the new PID the guided waypoint follower is only about 40% better than
+ point-to-point, not 3× better as the old test assumed. That follower isn't used by your SAC or TD-MPC2 pipeline. what is this, explain
+
+##### 487. [2026-12-03 09:00]
+
+when u run test one PID only, is it using the guided or point to point
+
+##### 488. [2026-12-03 09:01]
+
+inlcuding model that use time reference?
+
+##### 489. [2026-12-03 09:03]
+
+for nate's evaluation branch, can u also merge it to main? and make sure to fix all of the contradiction, it contradict, baseo on main
+
+##### 490. [2026-12-03 09:09]
+
+wait, so all of his evaluation in the report were wrong due to wrong setting?
+
+##### 491. [2026-12-03 09:13]
+
+what are the evaluations he ran exactly, are those evaluations new to the brieft eval in my md?
+
+##### 492. [2026-12-03 09:17]
+
+where is his evaluation, is it like the style that I can just change some config to run new model?
+
+##### 493. [2026-12-03 09:19]
+
+fix it, make it config driven. in addition, [Pasted text #4 +3 lines] *(pasted text not kept in the transcript)*for this one, modify it so it is not a subset. but the wholoe thing. combine my brief evaluation pipeline with his. his should be the main evaluation. after that, delete the duplicate evaluation pipeline. again, his should be the main things.
+
+##### 494. [2026-12-03 09:48]
+
+what are u running behind the shell
+
+##### 495. [2026-12-03 09:49]
+
+how about alan's what are some test and evaluation he got
+
+##### 496. [2026-12-03 09:52]
+
+so nothing for new setup?
+
+##### 497. [2026-12-03 09:54]
+
+wait, so i can use his statistic code on new flight data?
+
+##### 498. [2026-12-03 09:56]
+
+for now, run all of the model we have using the new evaluaton pipeline. also, tell me how long it will likely take
+
+##### 499. [2026-12-03 10:01]
+
+actually, run these first:
+
+**Pasted text:**
+
+~~~~text
+4 flight1_entfloor_dist_rp_cbp_plan ("cbp_plan") Po-Chen #3 plus CBP and Dijkstra planned routes base_planned (planned routes fly in 12–17 m/s) 2M Finished 2026-11-24 Local; Hugging Face
+5 flight1_light Po-Chen flight1 fine-tuned light: same gusts and swing, but 2–7 m/s with 10–50% calm 1.5M → 2M Finished 2026-11-24 Local; Hugging Face
+6 tdmpc_plan Po-Chen TD-MPC2 (world model + MPPI planner), entropy 1e-4 base_planned Halted at 1.63M of 2M Halted 2026-11-30 (training stalled) Local checkpoints up to tdmpc_1600000_steps.pt
+7 tdmpc_plan_ent3e6
+~~~~
+
+##### 500. [2026-12-03 10:03]
+
+so likely takes 10 hours?
+
+##### 501. [2026-12-03 10:04]
+
+TD-MPC2 planner what is this?
+
+##### 502. [2026-12-03 10:07]
+
+btw, don't evluate that fine tune one
+
+##### 503. [2026-12-03 10:10]
+
+now other evaluation have started right?
+
+##### 504. [2026-12-03 10:11]
+
+so both nate and i have the evaluation on new PID only and PID+SAC right?
+
+##### 505. [2026-12-03 10:13]
+
+so i can merge the result of PID only and flight1 to produce the result like the new evaluation pipeline?
+
+##### 506. [2026-12-03 10:15]
+
+flight6_cbp Po-Chen SAC residual, different layer sizes, Continual Backprop base 1.5M Finished 2026-11-21 Local; Hugging Face
+3 flight1_entfloor_dist_rp Po-Chen SAC, disturbance observation, entropy floor, larger roll/pitch limits base 2M Finished 2026-11-23 Local; Hugging Face
+4 flight1_entfloor_dist_rp_cbp_plan ("cbp_plan") and tdmpc_plan Po-Chen TD-MPC2 (world model + MPPI planner), entropy 1e-4 base_planned Halted at 1.63M of 2M Halted 2026-11-30 (training stalled) Local checkpoints up to tdmpc_1600000_steps.pt
+7 tdmpc_plan_ent3e6 are the only running one right now right?
+
+##### 507. [2026-12-03 10:19]
+
+Together that's exactly what the new pipeline produces, with no flying needed. The only missing piece is the figures from the full data, including the new all-winds figure 07. The runner makes those
+ automatically at the end of tonight's run, or I can make them now with plain Python in about a minute. do it in python, but delete the code u use to do this. in addition, can u generate a new md in that download folder for the results.
+
+##### 508. [2026-12-03 10:21]
+
+Overall: cbp_plan is best ??? i thought we are still evaluating it
+
+##### 509. [2026-12-03 10:28]
+
+wait a second, looks like my cpu have some more capacity. if not losing progress, can u start another run and split the work of this run to save time
+
+##### 510. [2026-12-03 10:31]
+
+what u do is just edit the config to start a second one right?
+
+##### 511. [2026-12-03 10:32]
+
+when i am going to clean the codebase, remind me to change it back to no parallel, easier for write ups lol
+
+##### 512. [2026-12-03 10:33]
+
+so by running parallelly, how much time i save
+
+##### 513. [2026-12-03 10:34]
+
+parallelism banzai
+
+##### 514. [2026-12-03 10:38]
+
+cbp plan done now?
+
+##### 515. [2026-12-03 10:57]
+
+which one is evaluating now
+
+##### 516. [2026-12-03 11:05]
+
+wait a minute, why still need to run PID only?
+
+##### 517. [2026-12-03 11:11]
+
+if they update PPO and I am going to run it, how long will it likely going to take
+
+##### 518. [2026-12-03 11:30]
+
+is it ok to update the code now?
+
+##### 519. [2026-12-03 11:31]
+
+can current eval pipeline work for Claire's two model?
+
+##### 520. [2026-12-03 11:32]
+
+just editing some line, no deleting folder should be fine right?
+
+##### 521. [2026-12-03 11:40]
+
+what is running now
+
+##### 522. [2026-12-03 11:42]
+
+what do u mean by dijkstra part?
+
+##### 523. [2026-12-03 13:02]
+
+how's the progress
+
+##### 524. [2026-12-03 13:03]
+
+oh, so faster than espected, nice ihkoujasdfikuhjlafsdikuhj;p
+
+##### 525. [2026-12-03 13:04]
+
+i actually got a bit more capacity in my computer
+
+##### 526. [2026-12-03 13:08]
+
+how come my chrome have 27
+
+##### 527. [2026-12-03 13:09]
+
+i am only viewing a pdf and still 19
+
+##### 528. [2026-12-03 13:13]
+
+should not slow down by now
+
+##### 529. [2026-12-03 13:21]
+
+why there is 4 shell?
+
+##### 530. [2026-12-03 13:42]
+
+how's the profress
+
+##### 531. [2026-12-03 14:19]
+
+how's the progress
+
+##### 532. [2026-12-03 14:23]
+
+do it
+
+##### 533. [2026-12-03 14:56]
+
+how's the progress
+
+##### 534. [2026-12-03 15:48]
+
+progress
+
+##### 535. [2026-12-03 16:37]
+
+I think Colin's model are also uploaded to huggingface, evaluate them, try to parallel if possible
+
+##### 536. [2026-12-03 16:46]
+
+all of his model has smaller caps????
+
+##### 537. [2026-12-03 16:48]
+
+sigh, him, that's why i hate group project. i did tell them to when i update limit and pid, but still. please tell me he at least trained with correct wind.
+
+##### 538. [2026-12-03 16:51]
+
+continue, btu i don't even know if it is worth it to evaluate it. it is stupid to mention in the paper.
+
+##### 539. [2026-12-03 16:52]
+
+him
+
+##### 540. [2026-12-03 16:53]
+
+i did text everyone about new limit and wind and new PID
+
+##### 541. [2026-12-03 16:54]
+
+new_evaluation_results_2026-12-03 how come there is nothing about td-mpc2
+
+##### 542. [2026-12-03 16:58]
+
+3. Experiments 02–06: all four SAC models reorganize it, so everything are in the same table, not just this. but everything else too
+
+##### 543. [2026-12-03 17:06]
+
+progress
+
+##### 544. [2026-12-03 22:15]
+
+what are alan's statistic and figures? are u able to integrate it to the main? and just as earlier, config style
+
+##### 545. [2026-12-03 22:33]
+
+make sure it is now new setup, at least in main, new PID, new wind, etc.
+
+##### 546. [2026-12-03 22:35]
+
+i mean make sure the new setups in that statistics thing
+
+##### 547. [2026-12-03 22:46]
+
+what is that shell running
+
+##### 548. [2026-12-03 22:47]
+
+didn't we hate that already?
+
+##### 549. [2026-12-03 22:47]
+
+didn't we have that already?
+
+##### 550. [2026-12-03 22:48]
+
+no, we won't have later update
+
+##### 551. [2026-12-03 22:55]
+
+so now do we have those statistics and figure in the md? this is the only thing i want to know
+
+##### 552. [2026-12-03 22:57]
+
+DSC 180A Capstone Report Draft find this in download, see if u can make those figures for all models
+
+##### 553. [2026-12-03 23:00]
+
+don't put them into that doc, but md
+
+##### 554. [2026-12-03 23:03]
+
+sorry, just for figures, clean up a bit since we are going to focus on PID, flight1, entfloor_dist_rp, TD plan in the report, so see if u can modify those figs
+
+##### 555. [2026-12-03 23:15]
+
+see if there are things right now that should be in gitignore
+
+##### 556. [2026-12-03 23:18]
+
+sim_scene/recordings/ add this and papers too, and then untrack those
+
+##### 557. [2026-12-03 23:20]
+
+The 15 tracked files from before still need untracking too: the .DS_Store, the notebook checkpoint, flight_log.txt and
+ Nate's 12 flights_open.json part files. Want me to untrack those as well? yes
+
+##### 558. [2026-12-03 23:21]
+
+so papers are not in github now right?
+
+##### 559. [2026-12-03 23:21]
+
+i just pushed, check
+
+##### 560. [2026-12-03 23:22]
+
+oh , please just do it for me
+
+##### 561. [2026-12-03 23:23]
+
+wait, are they still in my working directory though?
+
+##### 562. [2026-12-03 23:24]
+
+writre the warning for me
+
+##### 563. [2026-12-04 03:55]
+
+claire just upload, check the contract. one should be old pid and one new pid new wind one no pid new wind. check it for me
+
+##### 564. [2026-12-04 04:00]
+
+wait, so for the new setup, in both github and huggingface, how many model in total(new setup)
+
+##### 565. [2026-12-04 04:02]
+
+ppo_newpid_s0_1p5m (Claire) is this one PPO only or PPO residual
+
+##### 566. [2026-12-04 04:03]
+
+is it under new wind?
+
+##### 567. [2026-12-04 04:03]
+
+got it. btw, did the statistic part and figure part of evaluation also into config style pipeline
+
+##### 568. [2026-12-04 04:04]
+
+i don't really need to change the code to evaluate ppo_newpid_s0_1p5m (Claire) this one right?
+
+##### 569. [2026-12-04 04:08]
+
+change it for me and commit and push and initiate the evaluation process, after that, update the figures to the md
+
+##### 570. [2026-12-04 04:10]
+
+change it for me and commit and push and initiate the evaluation process, after that, update the figures to the md. only need to evaluate the PPO with new wind settings.
+
+##### 571. [2026-12-04 13:41]
+
+i remember I have drone wind simulation explain in some md, can't find it now
+
+##### 572. [2026-12-04 13:43]
+
+models_new_sac_nate??? i don't remember nate have model
+
+##### 573. [2026-12-04 13:44]
+
+oh, so i can delte that one? do it for me and remember to clean it from github too
+
+##### 574. [2026-12-04 13:47]
+
+file:///C:/Users/poche/Downloads/drone_project/drone_control_pipeline.pdf modify this one, make sure up to date. in addition, that pipeline visualizaton should be more generalize cause not just one model. we also got ppo and td-pmc2
+
+##### 575. [2026-12-04 13:58]
+
+also generate a new md in the download drone_project folder, focus on explaining how PID work, how it is tuned, flight1, entfloor_dist_rp, TD plan and the PPO that claire upload to hugging face work, their config, math, etcs
+
+##### 576. [2026-12-04 14:06]
+
+wind at sample point i what is i??? in addition, how to type this in latex w̄(t) = U · (cos(θ₀ + φ(t)), sin(θ₀ + φ(t)), 0)
+
+##### 577. [2026-12-04 14:11]
+
+w̄(t) = U · (cos(θ₀ + φ(t)), sin(θ₀ + φ(t)), 0) this in latex
+
+##### 578. [2026-12-04 14:13]
+
+w_i(t) = w̄(t) + g(t) + ℓ_i(t) in latex
+
+##### 579. [2026-12-04 14:20]
+
+update the chatog with you. my name is Po-Chen. I remember there is a file for that in the project folder.
 
 
 ## Cheng-I Lin
