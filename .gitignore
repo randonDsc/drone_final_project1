@@ -4,3 +4,21 @@ drone_code/test_visits.py
 drone_code.zip
 __pycache__/
 *.pyc
+
+# OS, editor and notebook leftovers
+.DS_Store
+Thumbs.db
+desktop.ini
+.ipynb_checkpoints/
+.cache/
+
+# Evaluation: each process's share of an experiment's flights. Merged into the
+# same folder's results.json, which has every flight; nothing reads them later.
+Evaluation_Nate_New/data/**/flights_*.json
+
+# Console log from local simulator runs
+flight_log.txt
+
+# Large files kept locally, not in git
+sim_scene/recordings/
+papers/
