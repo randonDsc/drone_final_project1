@@ -98,10 +98,11 @@ REPORT = {
         "new_sac_flight1": "PID + SAC flight1",
         "sac_entfloor_dist_rp": "PID + SAC entfloor_dist_rp",
         "tdmpc_plan_1600k": "PID + TD-MPC2",
+        "ppo_claire_newpid": "PID + PPO",
     },
     "pid_label": "PID only",
     # Okabe-Ito colors: PID, then one per model, in order.
-    "colors": ["#555555", "#E69F00", "#009E73", "#0072B2"],
+    "colors": ["#555555", "#E69F00", "#009E73", "#0072B2", "#CC79A7"],
 }
 
 
