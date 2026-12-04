@@ -19689,3 +19689,124 @@ ChatGPT helped explain the simulation results, identify tracking errors, and dis
 I tested the suggested code in Isaac Lab, checked the terminal outputs, and verified the saved data. The navigation experiments reached their target positions, but the current environment does not include obstacle avoidance or complex path planning.
 
 The wind experiment also used a constant external force rather than a complete aerodynamic wind model. These results provide a starting point for future experiments involving environmental disturbances and more advanced drone control.
+
+## Post-Checkpoint AI Use — Haoshuo Bi
+
+**AI Tool:** ChatGPT
+
+The following entries summarize my AI use during the second half of Quarter 1. They are summaries of project-related conversations rather than verbatim prompt records.
+
+## 7. SAC Evaluation and Model Integration
+
+**Prompt 17 — Controller Evaluation**
+
+Help compare PID-only and PID+SAC under different wind conditions and verify the compatibility of the updated SAC model.
+
+**How AI Helped:**
+
+- Explained model configurations and residual correction mechanisms.
+- Assisted with evaluation code development and debugging.
+- Suggested methods for maintaining consistent experimental conditions.
+
+**My Contribution:**
+
+- Integrated and tested the New SAC Flight1 model.
+- Verified model compatibility and experimental settings.
+- Maintained separate configurations and results for Old SAC, New SAC, Old Wind, and New Wind.
+
+## 8. Experimental Design and Evaluation Pipeline
+
+**Prompt 18 — Flight Evaluation**
+
+Help develop evaluation methods for position tracking, gust recovery, sharp turns, wind direction, and controller correction behavior.
+
+**How AI Helped:**
+
+- Suggested experimental methods and performance metrics.
+- Generated and revised Python evaluation scripts.
+- Assisted with debugging and reviewing experimental consistency.
+
+**My Contribution:**
+
+- Organized evaluation tasks based on the team's research objectives.
+- Selected and validated experimental configurations through simulation testing.
+- Completed 560 formal flight runs across six experimental categories.
+- Developed and maintained the evaluation pipeline in `Evaluation_Nate_New`, which was later reused for the team's additional model evaluations.
+
+## 9. Data Analysis and Visualization
+
+**Prompt 19 — Experimental Data Analysis**
+
+Help process flight data, calculate performance metrics, and visualize differences between controllers.
+
+**How AI Helped:**
+
+- Assisted with Python data processing and plotting code.
+- Suggested visualization methods and numerical checks.
+- Helped interpret results and identify methodological limitations.
+
+**My Contribution:**
+
+- Collected and reviewed actual simulation data.
+- Checked experimental results across matched seeds and wind conditions.
+- Organized 387 data files, 43 figures, and 18 Python scripts.
+- Prepared 15 selected CSV files for Alan's statistical analysis.
+
+## 10. Research Report and Results Integration
+
+**Prompt 20 — Results Documentation**
+
+Help organize, explain, and revise the experimental results for the Quarter 1 report.
+
+**How AI Helped:**
+
+- Assisted with drafting and refining report text.
+- Suggested table structures, figure captions, and clearer explanations.
+- Helped identify unsupported conclusions and comparison limitations.
+
+**My Contribution:**
+
+- Reviewed experimental findings against the simulation outputs.
+- Selected relevant results, figures, and tables for the report.
+- Coordinated evaluation results and statistical analysis with teammates.
+- Began integrating the additional SAC, TD-MPC2, and PPO results into the final report.
+
+## 11. GitHub and Project Documentation
+
+**Prompt 21 — Repository Management**
+
+Help organize evaluation files, update GitHub documentation, and manage model availability through Hugging Face.
+
+**How AI Helped:**
+
+- Provided Git commands and troubleshooting guidance.
+- Assisted with README writing and preliminary repository security checks.
+
+**My Contribution:**
+
+- Organized and uploaded the evaluation code, data, and figures.
+- Reviewed repository changes and maintained my evaluation branch.
+- Removed trained model weights from Git tracking and updated the model download instructions.
+
+## 12. Quarter 2 Planning
+
+**Prompt 22 — Research Planning and Presentation**
+
+Help organize my Quarter 2 research tasks and prepare an elevator pitch.
+
+**How AI Helped:**
+
+- Assisted with structuring the research plan and presentation script.
+
+**My Contribution:**
+
+- Reviewed my proposed responsibilities and research objectives.
+- Prepared and recorded my individual presentation.
+
+## Overall AI Use and Responsibility
+
+ChatGPT was used for technical explanations, code generation, debugging, experimental planning, data analysis, and report drafting.
+
+I was responsible for reviewing and applying AI suggestions, conducting simulation experiments, validating results, organizing research outputs, and coordinating my work with the team. All reported experimental measurements were obtained from actual simulation runs.
+
+AI was also used to help organize and prepare this disclosure. The entries above summarize the main areas of assistance and do not represent a complete verbatim conversation history.
