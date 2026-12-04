@@ -10422,17 +10422,17 @@ The student defined the research direction and comparison questions, ran or comm
 
 **Tool:** OpenAI Codex, with conversational explanations, repository inspection, code editing, command execution, and web research where indicated.
 
-**Coverage and provenance:** This continuation follows Colin's November 6 checkpoint entries above and covers subsequent project-related messages available in this conversation through December 4. It is a selected prompt record, not an exhaustive account export. Quoted prompts below are original user wording; explanatory paragraphs are summaries of the assistance and outcomes. Individual message dates are not reconstructed when unavailable. The compilation date is not the date of every prompt. Earlier entries and other contributors' records are preserved unchanged. The preceding progress table describes the earlier checkpoint only.
+**Coverage and provenance:** This continuation follows Colin's November 6 checkpoint entries above and covers subsequent project-related messages available in this conversation through December 4. It is a selected prompt record, not an exhaustive account export. Prompt excerpts below include original wording and Colin-edited wording for clarity. Entries labeled edited are not verbatim transcript quotations; explanatory paragraphs summarize the assistance and outcomes. Individual message dates are not reconstructed when unavailable. The compilation date is not the date of every prompt. Earlier entries and other contributors' records are preserved unchanged. The preceding progress table describes the earlier checkpoint only.
 
 ### 22. Selecting the wind-evaluation task and inspecting the shared code
 
-**Original user prompts:**
+**User prompt excerpts (edited by Colin for clarity):**
 
-> doing #2
+> doing task #2 can you provide me a bullet point list of tasks i need to complete leading up to this bigger task at hand?
 
 > how do i provide access to my repository --> can you pull the most recent changes to the local repo we have on our desktop and analyze it
 
-> ok can we start on working to develop task #2 now? -- give checkpoint updates to me as to what is changing and occurring
+> ok can we start on working to develop task #2 now? -- give checkpoint updates to me as to what is changing and occurring and update me periodically
 
 **AI assistance:** Helped identify Colin's assigned task as evaluation of sudden wind-direction and mean-speed changes. Inspected the shared project and explained the relationship between PID, residual SAC, simulator configuration, and saved policies. Assisted with Git synchronization and commands for the local checkout.
 
@@ -10452,15 +10452,14 @@ The student defined the research direction and comparison questions, ran or comm
 
 ### 24. Adaptation training and replay-buffer explanations
 
-**Original user prompts:**
+**User prompt excerpts (edited by Colin for clarity):**
 
 > have we complteted task#2: evaluate Sudden direction changes and Changes in mean speed, if bad, add this to training. (Colin)
 
-> how do we start training it
+> how do we start training it -- what is the command again to run the simulation trainer?
 
-> what do you mean by replay buffer
+> can you once again explain the replay buffer system to me?
 
-> ok i extracted it all, now can we start on the training runs?
 
 **AI assistance:** Explained off-policy learning and replay buffers, inspected supplied model artifacts, and helped implement the earlier wind-adaptation training workflow with checkpointing and resume support.
 
@@ -10482,15 +10481,15 @@ The student defined the research direction and comparison questions, ran or comm
 
 ### 26. Reusable evaluation pipeline and visualization
 
-**Original user prompts:**
+**User prompt excerpts (edited by Colin for clarity):**
 
-> want to have a pipeline that generates evaluations
+> we want to have a pipeline that generates general evaluations with which we can compare multiple models. (as of now I only have one model vs pid but we want a pipeline to make it easy to continue)
 
 > can we do this comparison and see the plots for the two models we have right now?
 
-> also give me commands to open the comparison plots and etc
+> also give me commands to open the comparison plots, tables, etc
 
-> can we make the view of the simulation capture the drone in a good angle so that it is easily understandable?
+> can we make the view of the simulation capture the drone in a good angle so that it is easily understandable? can we edit the following camera angles during simulation runtime?
 
 **AI assistance:** Developed `run_evaluation_suite.py`, saved model/configuration provenance, report generation, and resumable evaluation handling. Added a following camera, route overview, playback pacing, and recorded PID trace overlay.
 
@@ -10498,13 +10497,13 @@ The student defined the research direction and comparison questions, ran or comm
 
 ### 27. Integrating the updated PID and wind curriculum
 
-**Original user prompts:**
+**User prompt excerpts (edited by Colin for clarity):**
 
-> can we begin on these next steps to start training on the new model
+> can we begin on these next steps to start training on the new model?
 
-> is the new pid actually pid?
+> is the new pid actually pid? can we take a look at the core design to make sure that our pid generally follows the definition of a "Pid" controller
 
-> are we using the new wind profiles developed by my group member?
+> are we using the new wind profiles developed by my group member? we have new wind profiles that has changed to better challenge drone ctonrol
 
 **AI assistance:** Reviewed and integrated the team's updated PID, wind, thrust-envelope, motor-mixing, and failure settings. Added a separate fresh SAC preset, policy compatibility checks, preflight validation, and reproducible launch commands. Explained that retraining used the same SAC algorithm rather than introducing PPO.
 
@@ -10512,13 +10511,13 @@ The student defined the research direction and comparison questions, ran or comm
 
 ### 28. Training-status diagnosis and correction
 
-**Original user prompts:**
+**User prompt excerpts (edited by Colin for clarity):**
 
-> has it completed trainign
+> has it completed training? how can i check via cmd prompt
 
 > why did it stop at 99,498 steps?
 
-> ok my training finished what to do next?
+> ok my training finished what to do next? can you give me more tasks to look to complete in the future
 
 **AI assistance:** Inspected logs, checkpoints, and process information. Explained recovery from saved model and replay-buffer files. Later corrected an outdated progress assessment after discovering newer checkpoints beyond the end of the original console log.
 
@@ -10578,15 +10577,15 @@ The student defined the research direction and comparison questions, ran or comm
 
 ### 33. Q2 research brainstorming and presentation drafting
 
-**Original user prompts:**
+**User prompt excerpts (edited by Colin for clarity):**
 
-> can we go back on potential quarter 2 projects --> give me more
+> can we go back on potential quarter 2 projects --> give me more potential ideas that can be good to build upon
 
-> can you generate some points for elevator pitch
+> can you generate some points for elevator pitch so that i can have a general sense of what to talk about
 
 > can you expand on the baseline we are comparing to ?
 
-> can you organize a small script for that elevator pitch that we were doing earlier
+> can you organize a small overlying script for that elevator pitch that we were doing earlier
 
 **AI assistance:** Brainstormed LLM-assisted delivery and rescue tasks, reviewed related research, drafted a project schedule and pitch, and explained a rule-based replanning baseline using Dijkstra. Distinguished mission decisions from low-level stabilization and clarified that DFS does not generally find a shortest path.
 
@@ -10594,13 +10593,13 @@ The student defined the research direction and comparison questions, ran or comm
 
 ### 34. Model sharing and Hugging Face troubleshooting
 
-**Original user prompts:**
+**User prompt excerpts (edited by Colin for clarity):**
 
 > how cani upload the model ive trained to hugging facen including hisotry and training history log
 
 > how can i reupload but includ checkpoints
 
-> my usernmae ofr hugging face is cot005
+> my usernmae ofr hugging face is cot005, can we edit our commands to include this?
 
 **AI assistance:** Identified model, configuration, CSV/TensorBoard logs, replay buffers, and checkpoints to share. Provided organization-repository upload commands and explained that logs and conversation history are different artifacts. Diagnosed repeated 403 responses and checked account/token metadata without printing credentials.
 
