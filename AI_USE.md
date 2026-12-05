@@ -19667,8 +19667,6 @@ The student defined the research direction and comparison questions, ran or comm
 
 ## Claire Tu
 
-## Claire Tu
-
 **AI tools:** ChatGPT (project setup and residual PPO design, November 9–10, 2026); Claude (chats on training, evaluation, and model updates); Claude Code (running the development work in my repository, November 13 – December 4, 2026; section 11).
 
 Prompts only (no AI output). Prompts are lightly edited for spelling. Long pasted code, terminal output, or Claude Code output is replaced by a one-line note in brackets, and messages that were only a screenshot are omitted. Only prompts about developing, training, evaluating, and understanding the models are included.
