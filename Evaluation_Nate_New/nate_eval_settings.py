@@ -131,6 +131,9 @@ MODELS = {
         "colin_sac_new_pid_v1"),
     # Claire's PID + PPO residual, from her claire/drone-simulation branch
     # (also on Hugging Face: capstone2026d17A/claire-drone-residual-ppo).
+    # A PPO trained here with drone_code/train_path_ppo.py: the same, with run_name
+    # its setup (path_ppo_config.TRAIN_RUNS[run]["setup"]) and model
+    # "runs/flight_ppo/<run>/final_model.zip".
     "ppo_claire_newpid": _model(
         "ppo_claire_newpid", "PPO ppo_newpid_s0_1p5m (Claire)", "ppo",
         "claire_ppo_newpid_s0_1p5m",
