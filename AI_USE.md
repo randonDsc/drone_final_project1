@@ -1116,7 +1116,7 @@ can i do this debug in other chat?
 #### Message 45 — Date: 2026-10-17
 
 ```text
-hmmm, remember earlier u warm me about one motor issue, looks that it is a problem. one of the motor is not spinning and when i start the simulation, the whole drone fly up a bit and crash lmao
+hmmm, remember earlier u warm me about one motor issue, looks that it is a problem. one of the motor is not spinning and when i start the simulation, the whole drone fly up a bit and crash
 ```
 
 #### Message 46 — Date: 2026-10-17
@@ -9801,7 +9801,7 @@ Successfully installed anyio-4.16.0 h11-0.16.0 hf-xet-1.8.0 httpcore2-2.16.0 htt
 [notice] To update, run: python.exe -m pip install --upgrade pip
 ~~~~
 
-wtf it uninstall
+it uninstall
 
 ##### 144. [2026-11-06 15:15]
 
@@ -10420,7 +10420,7 @@ roll and pitch have no integral because the horizontal loop already removes thei
 
 ##### 262. [2026-11-18 20:57]
 
-ohhhhh, i misunderstand this, i thought that means models hanle it lmao
+ohhhhh, i misunderstand this, i thought that means models hanle it
 
 ##### 263. [2026-11-18 20:58]
 
@@ -10697,11 +10697,11 @@ i got this three years ago, when dram still cheap. i should've go for 64 or 128.
 
 ##### 325. [2026-11-19 22:48]
 
-i was thinking i have a budget, spent most on gpu, and upgrade later as needed. fuk openai. and u too. jk. love u
+i was thinking i have a budget, spent most on gpu, and upgrade later as needed.
 
 ##### 326. [2026-11-19 22:49]
 
-i hate that i cannot run this on school dsmlp cause i don't think u can install isaacsim like other packages
+i cannot run this on school dsmlp cause i don't think u can install isaacsim like other packages
 
 ##### 327. [2026-11-19 22:52]
 
@@ -17494,7 +17494,7 @@ can u let me know when it is don?
 
 ##### 380. [2026-11-22 03:26]
 
-wtf???? u pause?????
+u pause?????
 
 ##### 381. [2026-11-22 03:27]
 
@@ -17882,7 +17882,7 @@ btw, what model of u am i using right now
 
 ##### 444. [2026-11-25 21:51]
 
-if i close this session, would you still understand wtf is going on when i start a new one
+if i close this session, would you still understand what is going on when i start a new one
 
 ##### 445. [2026-11-25 22:03]
 
@@ -18115,7 +18115,7 @@ u didn't update the visualizatoin
 
 ##### 465. [2026-11-28 17:48]
 
-bruh, no need new one, just edit the older graph. idiot
+no need new one, just edit the older graph.
 
 ##### 466. [2026-11-28 17:50]
 
@@ -18434,11 +18434,11 @@ all of his model has smaller caps????
 
 ##### 537. [2026-12-03 16:48]
 
-sigh, him, that's why i hate group project. i did tell them to when i update limit and pid, but still. please tell me he at least trained with correct wind.
+please tell me he at least trained with correct wind.
 
 ##### 538. [2026-12-03 16:51]
 
-continue, btu i don't even know if it is worth it to evaluate it. it is stupid to mention in the paper.
+continue, btu i don't even know if it is worth it to evaluate it.
 
 ##### 539. [2026-12-03 16:52]
 
