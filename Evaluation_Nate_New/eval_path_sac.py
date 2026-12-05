@@ -36,12 +36,6 @@ import path_sac_config  # noqa: E402  (main's, via nate_common)
 
 PART_VARIABLE = "PATH_SAC_EVAL_PART"
 
-# Set NATE_EVAL_WORKERS=N (N > 1) to split the open-scene routes over N
-# processes, with at most N running at once; the Dijkstra part starts when one
-# finishes. Every flight is seeded on its own, so the merged results are the
-# same as with one process.
-WORKERS_VARIABLE = "NATE_EVAL_WORKERS"
-
 run = common.run
 output_dir = common.comparison_dir("01_overall_performance", "full_v1")
 
@@ -62,47 +56,18 @@ def run_parts():
     """Launch each part in its own process; merge what they saved."""
     common.new_output_dir(output_dir)
 
-    workers = int(os.environ.get(WORKERS_VARIABLE, "1"))
-    open_parts = (
-        ["open"] if workers <= 1
-        else [f"open_{i}" for i in range(min(workers, len(path_sac_config.EVAL_SCENARIOS)))]
-    )
-    parts = open_parts + (["dijkstra"] if run["include_dijkstra"] else [])
-
-    def launch(part):
-        return subprocess.Popen(
-            [sys.executable, str(Path(__file__).resolve())],
-            env={**os.environ, PART_VARIABLE: part,
-                 "NATE_EVAL_PART_COUNT": str(len(open_parts))},
-        )
-
-    # At most `workers` parts at a time (each Isaac Sim needs about 10 GB of
-    # committed memory); the next part starts when one finishes.
-    import time
-
-    waiting, running, codes = list(parts), {}, {}
-
-    while waiting or running:
-        while waiting and len(running) < max(workers, 1):
-            part = waiting.pop(0)
-            running[part] = launch(part)
-
-        for part, process in list(running.items()):
-            if process.poll() is not None:
-                codes[part] = process.returncode
-                del running[part]
-
-        time.sleep(2)
-
-    failed = [part for part, code in codes.items() if code != 0]
-
-    if failed:
-        raise SystemExit(f"Evaluation part(s) {', '.join(failed)} failed.")
-
-    # In part order, which is the order one process would have flown them.
+    parts = ["open"] + (["dijkstra"] if run["include_dijkstra"] else [])
     flights = []
 
     for part in parts:
+        result = subprocess.run(
+            [sys.executable, str(Path(__file__).resolve())],
+            env={**os.environ, PART_VARIABLE: part},
+        )
+
+        if result.returncode != 0:
+            raise SystemExit(f"Evaluation part '{part}' failed.")
+
         flights += json.loads(
             (output_dir / f"flights_{part}.json").read_text(encoding="utf-8")
         )
@@ -140,7 +105,8 @@ def run_parts():
     (output_dir / "results.json").write_text(
         json.dumps(
             {
-                "settings": {**run, "model": str(common.model_path)},                "overall": overall,
+                "settings": {**run, "model": str(common.model_path)},
+                "overall": overall,
                 "summary": summary,
                 "flights": flights,
             },
@@ -178,22 +144,7 @@ def run_parts():
     print(f"\nSaved results in {output_dir}", flush=True)
 
 
-def open_scenarios(part):
-    """The EVAL_SCENARIOS this open part flies: all for "open"; for "open_i",
-    the i-th of NATE_EVAL_PART_COUNT consecutive slices."""
-    scenarios = list(path_sac_config.EVAL_SCENARIOS.items())
-
-    if part == "open":
-        return scenarios
-
-    index = int(part.split("_")[1])
-    count = int(os.environ["NATE_EVAL_PART_COUNT"])
-    size, extra = divmod(len(scenarios), count)
-    start = index * size + min(index, extra)
-    return scenarios[start:start + size + (index < extra)]
-
-
-def run_open_part(simulation_app, part):
+def run_open_part(simulation_app):
     import numpy as np
 
     env = common.make_env(simulation_app)
@@ -241,7 +192,7 @@ def run_open_part(simulation_app, part):
         policies = common.controllers()
         flights = []
 
-        for scenario, route_type in open_scenarios(part):
+        for scenario, route_type in path_sac_config.EVAL_SCENARIOS.items():
             for profile in path_sac_config.EVAL_WIND_PROFILES:
                 baseline = {}
 
@@ -332,9 +283,9 @@ simulation_app = SimulationApp({"headless": not run["gui"]})
 
 try:
     flights = (
-        run_dijkstra_part(simulation_app)
-        if part == "dijkstra"
-        else run_open_part(simulation_app, part)
+        run_open_part(simulation_app)
+        if part == "open"
+        else run_dijkstra_part(simulation_app)
     )
 
     (output_dir / f"flights_{part}.json").write_text(

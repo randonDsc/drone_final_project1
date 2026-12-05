@@ -78,80 +78,18 @@ def log(message):
         stream.write(line + "\n")
 
 
-LOCK_DIR = LOG_DIR / "locks"
-
-
-def pid_alive(pid):
-    """Whether a Windows process with this id is still running."""
-    import ctypes
-
-    handle = ctypes.windll.kernel32.OpenProcess(0x1000, False, int(pid))
-
-    if not handle:
-        return False
-
-    code = ctypes.c_ulong()
-    ctypes.windll.kernel32.GetExitCodeProcess(handle, ctypes.byref(code))
-    ctypes.windll.kernel32.CloseHandle(handle)
-    return code.value == 259  # STILL_ACTIVE
-
-
-def acquire(name, pid=None):
-    """Claim a job or the progress file for this process. Several runners can
-    share one queue: each skips what another one holds. A lock whose process
-    has died is taken over."""
-    LOCK_DIR.mkdir(parents=True, exist_ok=True)
-    path = LOCK_DIR / f"{name}.lock"
-
-    while True:
-        try:
-            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        except FileExistsError:
-            try:
-                holder = int(path.read_text().strip() or 0)
-            except (OSError, ValueError):
-                holder = 0
-
-            if holder and pid_alive(holder):
-                return False
-
-            path.unlink(missing_ok=True)
-            continue
-
-        with os.fdopen(fd, "w") as stream:
-            stream.write(str(pid or os.getpid()))
-
-        return True
-
-
-def release(name):
-    (LOCK_DIR / f"{name}.lock").unlink(missing_ok=True)
-
-
-def update_state(change=None):
-    """Read progress.json, apply change, write it back, under a lock, so
-    several runners never overwrite each other's progress."""
-    while not acquire("progress"):
-        time.sleep(0.2)
-
-    try:
-        state = (
-            json.loads(STATE_FILE.read_text(encoding="utf-8"))
-            if STATE_FILE.exists()
-            else {"started": [], "finished": {}, "analyzed": []}
-        )
-
-        if change is not None:
-            change(state)
-            STATE_FILE.write_text(json.dumps(state, indent=2), encoding="utf-8")
-
-        return state
-    finally:
-        release("progress")
-
-
 def load_state():
-    return update_state()
+    if STATE_FILE.exists():
+        return json.loads(STATE_FILE.read_text(encoding="utf-8"))
+
+    return {"started": [], "finished": {}, "analyzed": []}
+
+
+def update_state(change):
+    """Apply change to progress.json and save it."""
+    state = load_state()
+    change(state)
+    STATE_FILE.write_text(json.dumps(state, indent=2), encoding="utf-8")
 
 
 def folders(name, summary, per_flight):
@@ -221,16 +159,8 @@ def run_experiment(model, name, key, script, environment, summary, per_flight):
 
 
 def run_analysis(model, name):
-    if model in load_state()["analyzed"] or not acquire(f"{model}__analysis"):
+    if model in load_state()["analyzed"]:
         return
-
-    try:
-        analyze(model, name)
-    finally:
-        release(f"{model}__analysis")
-
-
-def analyze(model, name):
 
     for script in ANALYSIS:
         log_file = LOG_DIR / f"{name}_analysis_{Path(script).stem}.log"
@@ -296,21 +226,8 @@ def main():
             print(f"  would run {model}/{key}")
             continue
 
-        # Another runner may have done or claimed it since the list was made.
-        if is_done(name, summary):
-            continue
-
-        job = f"{model}__{key}"
-
-        if not acquire(job):
-            log(f"{model}/{key}: being run by another runner, skipped")
-            continue
-
-        try:
-            log(f"{model}:")
-            run_experiment(model, name, key, script, environment, summary, per_flight)
-        finally:
-            release(job)
+        log(f"{model}:")
+        run_experiment(model, name, key, script, environment, summary, per_flight)
 
     if dry_run:
         return
