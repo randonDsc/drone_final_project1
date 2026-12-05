@@ -15,7 +15,7 @@ import path_ppo_config as config
 import path_sac_config
 
 PROJECT = Path(__file__).resolve().parents[2]
-CLAIRE = PROJECT / "models/residual_ppo_newpid/ppo_newpid_s0_1p5m"
+CLAIRE = PROJECT / "models/new_pid/residual_ppo_newpid_s0_1p5m"
 RUN = "ppo_newpid_s0_1p5m"
 
 

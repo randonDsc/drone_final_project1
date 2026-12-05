@@ -72,15 +72,18 @@ described in [`Evaluation_Nate_New/README.md`](Evaluation_Nate_New/README.md).
 
 ---
 
-## 3. Setup
+## 3. Software dependencies
 
 | Item | Version used |
 | --- | --- |
 | OS | Windows 11 Pro |
 | GPU | NVIDIA RTX GPU supported by Isaac Sim |
-| Simulator | **NVIDIA Isaac Sim 6.1.0**, standalone install at `C:\isaacsim` |
-| Simulation Python | **3.12**, bundled with Isaac Sim (`C:\isaacsim\python.bat`), with stable-baselines3 2.9.0, gymnasium 1.4.0, torch 2.11.0 + CUDA 12.8, numpy 2.3.1 |
-| Analysis Python | any Python 3.12 with `numpy pandas scipy matplotlib` (Isaac Sim's Python has no pandas) |
+| Simulator | **NVIDIA Isaac Sim 6.1.0**, standalone install at `C:\isaacsim` ([download](https://docs.isaacsim.omniverse.nvidia.com/)) |
+| Simulation Python | **3.12**, bundled with Isaac Sim (`C:\isaacsim\python.bat`). Adds stable-baselines3 2.9.0, gymnasium 1.4.0 and tensorboard; torch 2.11.0 + CUDA 12.8 and numpy 2.3.1 come with Isaac Sim |
+| Analysis Python | a normal Python 3.12 with numpy 2.5.3, pandas 3.0.5, scipy 1.18.1, matplotlib 3.10.0 (Isaac Sim's Python has no pandas), and huggingface_hub for the `hf` download command |
+
+Isaac Sim brings its own Python, so there is no conda environment or Docker image: the RL packages are installed into
+Isaac Sim's Python, and the analysis packages into any other Python 3.12 (a venv or conda environment works too).
 
 ```powershell
 # 1. Get the code
@@ -90,8 +93,8 @@ cd drone_final_project1
 # 2. RL packages into Isaac Sim's Python
 & C:\isaacsim\python.bat -m pip install stable-baselines3==2.9.0 gymnasium==1.4.0 tensorboard
 
-# 3. Analysis packages into your normal Python
-python -m pip install numpy pandas scipy matplotlib
+# 3. Analysis and download packages into your normal Python
+python -m pip install numpy==2.5.3 pandas==3.0.5 scipy==1.18.1 matplotlib==3.10.0 huggingface_hub
 ```
 
 If Isaac Sim is installed somewhere else, replace `C:\isaacsim` in the commands, and in `ISAAC_PYTHON` at the top of
@@ -102,19 +105,27 @@ If Isaac Sim is installed somewhere else, replace `C:\isaacsim` in the commands,
 
 ---
 
-## 4. Download the trained models
+## 4. Data: access and storage
 
-`runs/` is not in git. The trained models are on the team's Hugging Face page, already in the folder layout the
-scripts expect:
+The project has no external dataset: every flight is generated in the simulator. What you need is the simulation
+assets, which are in git, and our trained models, which are on Hugging Face. Everything the scripts produce is written
+inside the project folder and is not in git.
 
-| Model | Hugging Face repository | Put it in |
+| Data | Where to get it | Where it is stored |
 | --- | --- | --- |
-| flight1, flight1_entfloor_dist_rp, tdmpc_plan (and the other SAC / TD-MPC2 runs) | [capstone2026d17A/Iris_drone_residual_correction_SAC](https://huggingface.co/capstone2026d17A/Iris_drone_residual_correction_SAC) | copy its `runs/` folder into the project root |
-| Claire's PPO | already in git: `models/residual_ppo_newpid/ppo_newpid_s0_1p5m/`. Also on [capstone2026d17A/claire-drone-residual-ppo](https://huggingface.co/capstone2026d17A/claire-drone-residual-ppo) | nothing to do |
+| Drone and scenes (Iris quadrotor, warehouse, forest) | in git | `sim_asset/`, `sim_scene/` |
+| NVIDIA assets referenced by the scenes (e.g. the LiDAR model) | downloaded by Isaac Sim from NVIDIA's asset server on first run (needs internet) | Isaac Sim's cache |
+| Pre-planned Dijkstra training routes | in git | `drone_code/route_bank.json` |
+| SAC and TD-MPC2 models (flight1, flight1_entfloor_dist_rp, tdmpc_plan) | Hugging Face: [capstone2026d17A/Iris_drone_residual_correction_SAC](https://huggingface.co/capstone2026d17A/Iris_drone_residual_correction_SAC) | `runs/` |
+| Claire's PPO model | Hugging Face: [capstone2026d17A/claire-drone-residual-ppo](https://huggingface.co/capstone2026d17A/claire-drone-residual-ppo) | `models/` |
+| Models you train | made by the training scripts (Section 6) | `runs/flight_sac/`, `runs/flight_tdmpc/`, `runs/flight_ppo/` |
+| Evaluation flights, statistics and figures | made by the evaluation (Section 5) | `Evaluation_Nate_New/data/`, `Evaluation_Nate_New/figures/` |
+
+Download the four models of the report (about 0.1 GB) with the normal Python's `hf` command:
 
 ```powershell
-python -m pip install huggingface_hub
-huggingface-cli download capstone2026d17A/Iris_drone_residual_correction_SAC --include "runs/flight_sac/flight1/*" "runs/flight_sac/flight1_entfloor_dist_rp/*" "runs/flight_tdmpc/tdmpc_plan/tdmpc_contract.json" "runs/flight_tdmpc/tdmpc_plan/checkpoints/tdmpc_1600000_steps.pt" --local-dir .
+hf download capstone2026d17A/Iris_drone_residual_correction_SAC --include "runs/flight_sac/flight1/*" "runs/flight_sac/flight1_entfloor_dist_rp/*" "runs/flight_tdmpc/tdmpc_plan/tdmpc_contract.json" "runs/flight_tdmpc/tdmpc_plan/checkpoints/tdmpc_1600000_steps.pt" --local-dir .
+hf download capstone2026d17A/claire-drone-residual-ppo --include "new_pid/residual_ppo_newpid_s0_1p5m/ppo_*" --local-dir models
 ```
 
 After the download you should have:
@@ -133,16 +144,16 @@ drone_final_project1/
 │       └── tdmpc_plan/
 │           ├── tdmpc_contract.json
 │           └── checkpoints/tdmpc_1600000_steps.pt
-└── models/residual_ppo_newpid/ppo_newpid_s0_1p5m/
-    ├── ppo_v2_newpid_s0_1p5m.zip
-    └── ppo_contract.json
+└── models/
+    └── new_pid/residual_ppo_newpid_s0_1p5m/
+        ├── ppo_v2_newpid_s0_1p5m.zip
+        └── ppo_contract.json
 ```
 
 Keep each contract `.json` next to its model. The scripts compare it with the current settings and refuse to load a
 model trained under different PID gains, residual limits, observation, reward, or wind.
 
 ---
-
 ## 5. Reproduce the results (evaluation only)
 
 This re-flies the evaluation with our trained models. No training is needed.
@@ -170,8 +181,10 @@ the analysis scripts and the paired statistics (07) for that model. The model na
 - **Time:** a few hours per model; TD-MPC2 is the slowest (about 6 h), because it plans at every decision.
 - **Stopping and resuming:** finished experiments are skipped, so just run the same command again. An experiment the
   script started but did not finish is deleted and flown again.
-- **Never overwrites:** if result folders already exist (for example from our own runs), they are kept and skipped.
-  Delete `Evaluation_Nate_New/data/<name>_*` and `figures/<name>_*` to fly a model again.
+- **Output:** flights, summaries and statistics go to `Evaluation_Nate_New/data/<name>_*/`, figures to
+  `Evaluation_Nate_New/figures/<name>_*/` (not in git).
+- **Never overwrites:** existing result folders are kept and skipped. Delete `Evaluation_Nate_New/data/<name>_*` and
+  `figures/<name>_*` to fly a model again.
 - `--dry-run` lists what it would run. Logs: `runs/evaluation_logs/`.
 
 To run one experiment by hand instead, pick the model with `NATE_EVAL_MODEL`:
@@ -310,9 +323,9 @@ drone_final_project1/
 │   ├── tests/                  unit tests
 │   └── CONTROL.md, PATH_SAC.md, TRAINING_RUNS.md, …   design notes
 ├── Evaluation_Nate_New/        ← the evaluation (experiments 01–07) and report figures
-├── models/                     ← Claire's PPO models (new PID and old PID)
+│   ├── data/, figures/         ← (not in git) evaluation results, made by Section 5
 ├── sim_asset/, sim_scene/      ← drone and scene USD files (warehouse, forest)
-├── DSC_Capstone_Report/        ← LaTeX report
+├── models/                     ← (not in git) Claire's PPO model, downloaded in Section 4
 └── runs/                       ← (not in git) downloaded or trained models, logs, evaluation logs
 ```
 
@@ -339,7 +352,7 @@ Human Contribution: Given the outline of the coding structure, I experimented wi
 ### Claire Tu
 I used AI in helping set up issac sim, giving me a overall quick implementaion methods for different theories. I used AI To assist me on coding which includes de-bugging, adding features to a section and explaining how they work. I also used AI to research about the topic and further understand the key ideas that will be useful in future research and deepen current understanding.
 ### Po-Chen Lin
-AI contribution: I use ChatGPT to learn to install Isaac Sim and Isaac lab, learn about reinforcemnet learning, learn the physics, explain the approach of the paper we want to copy, and explain the raw data of the sensors. I also used it to discuss the possible approach to actually implement things like wind and navigation algorithm. Then, from the method I discussed with ChatGPT, I used Claude to do the actual implementation. 
+AI contribution: I use ChatGPT to learn to install Isaac Sim and Isaac lab, learn about reinforcemnet learning, learn the physics, explain the approach of the paper we want to copy, and explain the raw data of the sensors. I also used it to discuss the possible approach to actually implement things like wind and navigation algorithm. Then, from the method I discussed with ChatGPT, I used Claude to do the actual implementation. I also used Claude to discuss the results and to help write the LaTeX for the report.
 
 Human Contribution: Giving the idea such as implementation of wind, alternate reward function, reduce the size of lidar data and other sensor data, construct the tested scene for Isaac sim, tested the result, debugged the code, and verify whether the approach is applicable with ChatGPT.
 

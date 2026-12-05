@@ -188,7 +188,7 @@ TRAIN_RUNS = {
     # Claire's PID + PPO residual, trained on her claire/drone-simulation
     # branch (new PID, curriculum base, seed 0, 1.5M decisions) with her own
     # residual limits and rotor budget (her A12 amendment). Its model and
-    # ppo_contract.json are in models/residual_ppo_newpid/; listed here so it
+    # ppo_contract.json go in models/new_pid/ (README); listed here so it
     # can be evaluated. Her budget fraction (0.04) is only recorded: these
     # limits also pass main's larger ROTOR_CORRECTION_FRACTION.
     "claire_ppo_newpid_s0_1p5m": {

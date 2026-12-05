@@ -31,3 +31,7 @@ prompts_out.md
 # Large files kept locally, not in git
 sim_scene/recordings/
 papers/
+
+# Downloaded models (Hugging Face, see README) and the report draft
+models/
+DSC_Capstone_Report/

@@ -1,3 +1,0 @@
-# Store every file in this folder byte for byte (no line-ending conversion), so SHA256SUMS.txt
-# matches on every platform. The contract JSONs were written on Windows with CRLF line endings.
-* -text

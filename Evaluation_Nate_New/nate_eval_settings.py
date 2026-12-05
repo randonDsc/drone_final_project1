@@ -137,7 +137,7 @@ MODELS = {
     "ppo_claire_newpid": _model(
         "ppo_claire_newpid", "PPO ppo_newpid_s0_1p5m (Claire)", "ppo",
         "claire_ppo_newpid_s0_1p5m",
-        "models/residual_ppo_newpid/ppo_newpid_s0_1p5m/ppo_v2_newpid_s0_1p5m.zip"),
+        "models/new_pid/residual_ppo_newpid_s0_1p5m/ppo_v2_newpid_s0_1p5m.zip"),
     # TD-MPC2: halted at 1.63M; its last checkpoint.
     "tdmpc_plan_1600k": _model(
         "tdmpc_plan_1600k", "TD-MPC2 tdmpc_plan (1.6M)", "tdmpc", "tdmpc_plan",

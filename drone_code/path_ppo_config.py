@@ -49,7 +49,7 @@ CONTRACT_FILE = path_sac_config.PPO_CONTRACT_FILE
 #       below). False uses the same code at replacement rate 0, which only logs
 #       dormant units and trains exactly as plain PPO.
 TRAIN_RUNS = {
-    # Claire's model in models/residual_ppo_newpid/ppo_newpid_s0_1p5m/, trained
+    # Claire's model (models/new_pid/residual_ppo_newpid_s0_1p5m/), trained
     # 2026-11-28 on her branch (commit 6e28ca1): new pole-placement PID, her
     # residual limits (setup claire_ppo_newpid_s0_1p5m: 2.0134 N, 0.0665 /
     # 0.065 / 0.0327 N m, half the training-wind p95 of |PID - hover|), 512x512
