@@ -19665,9 +19665,1006 @@ The student defined the research direction and comparison questions, ran or comm
 
 ---
 
-## Claire (please replace with official name you use in class)
+## Claire Tu
 
-<!-- Add AI-use prompts here. -->
+## Claire Tu
+
+**AI tools:** ChatGPT (project setup and residual PPO design, November 9–10, 2026); Claude (chats on training, evaluation, and model updates); Claude Code (running the development work in my repository, November 13 – December 4, 2026; section 11).
+
+Prompts only (no AI output). Prompts are lightly edited for spelling. Long pasted code, terminal output, or Claude Code output is replaced by a one-line note in brackets, and messages that were only a screenshot are omitted. Only prompts about developing, training, evaluating, and understanding the models are included.
+
+### 1. Project Setup and Repository Organization
+
+**Prompt 1 — Defining the two tasks** (November 9, 2026)
+
+[Attached 8 PDFs: the team's hover task, codebase guide, commands/configuration, and SAC path-following guides; and the papers raptor.pdf, pid_rl.pdf, Trajectory Tracking Controller.pdf, and SAC-Assisted Hybrid Control for Quadrotor Path Following under Wind Disturbances.]
+
+Current repo: https://github.com/randonDsc/drone_final_project1
+
+Help me with 2 tasks tonight:
+1. Train a residual PPO model that is comparable with this SAC model for our drone. (This should be implemented on my branch, claire/drone-simulation.)
+2. Train a continual PPO model that is comparable with the current SAC model and my Task 1 model. The implementation should be based on the papers.
+
+Let's start with Task 1 only. Let's start with understanding PPO fundamentally and how the current SAC implementation works for now. What is the current structure, and how much training have we done so far?
+
+**Prompt 2 — Separate branch folders, and PD vs. PID**
+
+[Attached zip files of my branch (claire/drone-simulation) and the main branch.]
+
+I see. However, I want to ask two things before we start implementing:
+1. I have my own GitHub branch on the same repo the whole team uses, and the team uses the main branch. Is it possible for me to create 2 different folders, each tracking/editing a different branch of the same repo?
+2. For the algorithm, I think my current approach trains it in combination with PD instead of PID. Verify that, and whether changing my approach to PID would be better for the current comparison. Compare that for me and verify my guesses.
+
+After that, we can discuss the exact structure we need to follow and then write the code from there. I also included a chat log with my teammate who developed the SAC framework. He said he trained it on 1.5 million steps, and he also mentioned something about 60k parameters.
+
+**Prompt 3 — Splitting main and my branch into two folders**
+
+Let's fix the GitHub problem first and then update the controller.
+
+For GitHub, here is my current file structure and the GitHub response. I'm thinking of creating a new folder that contains the main branch, since the current one is basically my branch already. We might need to update my branch so it only contains my work. I want to make a separate folder for the main branch and clean up my branch to what is only mine. Then we can start updating the controller, then implementing the learning process.
+
+**Prompt 4 — Fixing the clone error**
+
+Here is the error I encountered and our GitHub page. Make a new command so that I can successfully set up a new main-branch folder.
+
+**Prompt 5 — Scope of the branch cleanup**
+
+Can we ignore .gitignore? My main "clean up" is making sure things are labeled correctly and that my upcoming residual PPO training is separated from my current work, so it is not all mixed up.
+
+### 2. Integrating the PID Controller
+
+**Prompt 6 — Moving to the PID controller** (November 10, 2026)
+
+I have successfully set up the 2 branches in 2 different folders: drone_final_project1 tracks my branch, and drone_team_main tracks the main branch of the project. I want to put all our continued work in the residual_ppo folder so it is easier to track and organize.
+
+Now let's update our drone controller to PID, put that controller inside residual_ppo, and then discuss how to design and implement the residual PPO training.
+
+**Prompt 7 — PID integral test**
+
+[Pasted ~45 lines of PowerShell: a PID integral-accumulation test script and the error "Python was not found".]
+
+**Prompt 8 — PID import error**
+
+[Pasted ~15 lines of PowerShell: running the PID import from residual_ppo with the project's virtual environment; ModuleNotFoundError: No module named 'sim_config'.]
+
+### 3. Designing the Residual PPO Training
+
+**Prompt 9 — PPO fundamentals and design decisions**
+
+I think it worked. Since we have the PID controller now, let's move on to building the training model for residual PPO. First, explain to me how PPO works fundamentally. What are the things we can decide on about this model? Then, according to the current SAC training and implementation, how should the structure be? What are the stages of training, and how should we approach it?
+
+Don't write any code yet. After I make the decisions and fully understand our implementation, we can start developing the code. We are understanding and designing at this stage; after this, we will build a structure for how the code should be implemented, and then develop the code section by section.
+
+**Prompt 10 — Redesigning the training stages with the actual SAC curriculum**
+
+Here is some updated information from my teammate: "I am so sorry, that earlier pic was used for eval. Here are the winds that it was training on:" [attached image of the SAC training wind curriculum]
+
+Also, for neural network size, we should go with 256×256, similar to the SAC, as you suggested. For the PPO rollout length, let's go with 2048 rollout steps and one simulator instance. I would also keep the normalization the same as suggested.
+
+The proposed residual PPO training timeline is good and understandable. However, can you please reconsider it with the new information and redesign the stages and the work that should be done at each stage? Break down the work that needs to be done, and after we agree, we can start from there.
+
+### 4. Learning PPO and PID Fundamentals
+
+**Prompt 11 — PPO fundamentals and related papers**
+
+Look at our current approach combined with your understanding of our work right now.
+
+Explain PPO to me and how it works fundamentally, and recommend papers to read if there are any related to it. For each paper, rank how relevant it is to my work right now and order them from most relevant to least relevant.
+
+After we do so, I want to learn the big picture, then dive into detail starting with the most core and relevant ideas related to my work, and eventually become an expert on this topic, hopefully by next week.
+
+**Prompt 12 — Quizzing PPO concepts**
+
+Let's get back to what we were doing before. Give me small tests to quiz me on small concepts related to PPO.
+
+**Prompt 13 — Learning PID step by step**
+
+Teach me how PID works, step by step. By tonight, I want to understand it in every way, to the point where I can do the math by hand step by step.
+
+**Prompt 14 — Professor feedback: the math behind the models**
+
+I got feedback from the professor. He asked us to further understand the fundamental mathematics of how the models work, and he also mentioned that we should make our PID better, because he expects PID to perform very well. So we should look into that and maybe change it. I am looking to understand the math concepts for PID and PPO.
+
+**Prompt 15 — Full implementation review**
+
+Can you write a detailed report/review of all the implementation and work we have done, so that another chat can teach me all the details and how to answer questions about it?
+
+### 5. Evaluation Plan and Environment Setup (Milestone 2)
+
+**Prompt 16 — Reviewing the Milestone 2 plan**
+
+[Pasted ~30 lines of Claude Code output: Milestone 2 plan update with the pre-registered H1 hypothesis (wind share of tracking error), acceleration/tilt-cap diagnostics, and PPO-vs-SAC reporting rules.]
+
+**Prompt 17 — Reviewing the H1 definition**
+
+[Pasted ~12 lines of Claude Code output: H1 rewritten with an MSE-based wind share, seed-level bootstrap, and decision rule.]
+
+**Prompt 18 — ENV-1 versions and questions for teammate**
+
+[Pasted ~110 lines of Claude Code output, twice (copy-button version and full chat log): ENV-1 package-version notes, eval-protocol hash change, commit c58075f, and draft questions for the teammate who trained Path SAC.]
+
+The above message is all from Claude Code. The first section is from the copy button; the second is me copying the whole chat log it output. I'm giving you both since I just realized the copy button exists. Tell me which one you prefer, or should I include both next time?
+
+**Prompt 19 — Progress and next stage**
+
+Explain our progress so far, and yes, let's move on to the next stage of this project.
+
+**Prompt 20 — Progress report**
+
+Can you give me a quick progress report on where we are now, how we are doing, and our next steps?
+
+### 6. Training the PPO-Only and Residual PPO + PID Models
+
+**Prompt 21 — Training the PPO-only model**
+
+I want to train the PPO-only model tonight.
+
+**Prompt 22 — Matching training size**
+
+Is this one comparable to, or a similar size as, PPO + PID? If not, can we still aim for 2M steps, and I can present only the residual PPO + PID one?
+
+**Prompt 23 — Starting training**
+
+Great. I will work on it and add more detail tomorrow morning. Tonight I want to start the model training as soon as possible after basic confirmation and verification.
+
+**Prompt 24 — Improving the models**
+
+How can we improve our current model? Why does PID + PPO perform better than just PPO? Can we improve the PPO model so it outperforms PID + PPO? Also, since the failure rate is so high, is it possible to train it so that the failure rate is lower?
+
+### 7. Testing the Models in Isaac Sim
+
+**Prompt 25 — Visual comparison across environments and wind**
+
+Can I test the models in Isaac Sim? Let's give it a few test settings and a completely different environment, and see how they perform: PID, PID + PPO, and PPO.
+
+I want a visual comparison of the three in an indoor environment and an outdoor environment, each with a few levels of wind disturbance (the ones we trained on), and I want to see how it flies in these places. Maybe 3 tracks for each environment, each track with the wind levels we had, and we run a test on each.
+
+I want the simulated test data, and I also want a visual of how each flight went (a video, something to play in Isaac Sim).
+
+**Prompt 26 — Why PPO-only looks worse in the videos**
+
+Why does PPO actually seem to run worse than the other two in the videos? In the warehouse it bumped into an obstacle, and its starting point is quite different from the others. In the forest it also seems to deviate from the path the most.
+
+Can we make a few more videos? This time let's give them the same starting place, and also label the direction of the wind.
+
+**Prompt 27 — Adding PPO-only to the evaluation**
+
+Is there a reason this evaluation doesn't include the PPO-only model? If not, can we also include the stats for the PPO-only model to compare?
+
+### 8. Results Notebook
+
+**Prompt 28 — Converting the report to a Jupyter notebook**
+
+Can you make my report into a Jupyter notebook, one that can be uploaded to GitHub and where the graphs can be plotted? Can you also tell me where you saved the videos so I know where to pull them up?
+
+**Prompt 29 — Fixing the method section and model questions**
+
+Help me fix this section of my Jupyter notebook:
+
+[Pasted ~12 lines of notebook markdown: Section 1, "The idea: keep the PID, learn only the correction," with the residual control equation and policy bounds.]
+
+Also, can you answer a few questions?
+- Can you give me a detailed explanation of how PPO and PID work together? Is there a certain weight between them?
+- Are both models trained on 1.5M steps?
+- Wind in four stages: what are the four, and how do they differ?
+- What is eval-v1 about? Is it just comparing PID with the two models?
+- Can I say that, at our current stage, PPO + PID generally gives the best result compared to PPO only or PID only?
+- Which environments did I use, and where did I get them from?
+- What are some other details I must know about my models?
+
+**Prompt 30 — Videos in the notebook**
+
+Can you also have Claude Code add the videos correctly? I think I have two notebooks now; I want to delete one and keep the other in the notebook folder. I want to be able to play the videos in it, and I want the other videos to show in the notebook as well. They can be in other blocks, but they have to be there.
+
+**Prompt 31 — Notebook video task**
+
+[Pasted ~20-line task prompt for Claude Code: keep notebooks/residual_ppo_report.ipynb, compare and delete the duplicate in results/, and rebuild section 7 with a show_case() helper that plays linked MP4s for six 7 m/s cases with their summary rows.]
+
+**Prompt 32 — Notebook status from Claude Code**
+
+[Pasted ~50 lines of Claude Code output: check of the notebook's section 7 cells, duplicate notebook deleted, and a request to approve commit A before staging the notebook for commit B.]
+
+**Prompt 33 — Reordering the notebook**
+
+Can we move this section to the very bottom, after the limitations and future work section? Make a prompt so Claude Code can execute that.
+
+### 9. Updating to the New PID Baseline and Retraining
+
+**Prompt 34 — Next plans**
+
+Great, I think that will be our next step. My teammate has his main focus on it, but remind me to check in with him about how the PID is going. I think after getting a better baseline we can get different results. I also think our results can be better. In my spare time, I want to be able to "do the math": know all the algorithms' inputs and outputs in detail, and be able to calculate at least ONE step of the process by hand (maybe a smaller version). Let's list these as our next plans before we train more models and touch base with our teammate. Next time I start working, remind me to upload my model to the main branch and tell Alan that the model is there so he can try it in MuJoCo.
+
+**Prompt 35 — Retraining plan for the new PID**
+
+Last week our teammate fixed the PID baseline, so this week I need to update my models to fit the new PID baseline. I also want to deeply understand the math behind PPO and PID and learn how to do 2–3 steps of the PID and PPO calculations by hand. I need you and Claude Code to update the models, and on Tuesday night we can start the math learning process.
+
+Tonight I have a few tasks:
+- Push my residual PPO models (with the old PID) to the main branch.
+- Pull the new PID model from the main branch.
+- Test the new PID model and how it flies (it should be much better than any other).
+- Determine whether we need to train a new PPO + PID model because of the PID update.
+- If yes, train the PID + PPO model again.
+- Train the PPO-only model again, but this time it directly controls the drone, with no limitation, to see if it can take complete control of the drone.
+
+This week the training needs to happen at night, because I need my computer for other work during the day.
+
+**Prompt 36 — Teammate information**
+
+Here is some additional info I got from my teammate. Update our objective with the info provided.
+
+**Prompt 37 — Raising the limit on my own copy**
+
+I think let's try raising that, but don't touch his part of the code; change it on my own copy.
+
+**Prompt 38 — Combining instructions**
+
+Incorporate your last prompt into the response to this one.
+
+**Prompt 39 — Launching the overnight run**
+
+[Pasted ~20 lines of PowerShell output: launch_newpid_night1.ps1 passed all preflight gates and launched training run ppo_newpid_s0_1p5m, expected to finish in 8.8 h.]
+
+A new PowerShell window opened.
+
+**Prompt 40 — Confirming the training setup**
+
+Is it training on the new PID controller with the same PPO setup tonight?
+
+**Prompt 41 — Training time**
+
+How long would that take?
+
+**Prompt 42 — Increasing to 2M steps**
+
+Can we interrupt the training? I would like to increase the training to 2 million steps (teammate request).
+
+**Prompt 43 — Checking completion**
+
+[Pasted ~20 lines of PowerShell output: the same launch log for ppo_newpid_s0_1p5m.]
+
+Does this mean it's complete?
+
+**Prompt 44 — Renaming the model**
+
+Can we rename the model? I don't think this is "final"; maybe updated_ppo_version2, etc. Where can I find it?
+
+### 10. Reproducibility, Sharing, and Model Upload
+
+**Prompt 45 — Forest weave settings for teammates**
+
+Can you give me the settings for the weave through the forest with a wind setting? We were discussing why the drones went through the trees in that setting. Can you help me be more precise about which one, and help my teammate use what I have already uploaded to recreate my results?
+
+**Prompt 46 — Handout for teammate**
+
+Can you write a semi-formal handout I can give him that includes all the info you gave me?
+
+**Prompt 47 — Checking GitHub**
+
+Are you sure all of these are already pushed to GitHub?
+
+**Prompt 48 — Recreating results**
+
+Can we skip the notebook part and just investigate and help him recreate the results?
+
+**Prompt 49 — Checking my branch**
+
+Is everything they need on my branch now?
+
+**Prompt 50 — Uploading models and logs**
+
+Can we upload this to my branch and make sure it is well labeled? After this, I want to upload our models and training history/logs to Hugging Face.
+
+### 11. Claude Code Prompts (on my PC, working in the repository)
+
+These prompts were sent to Claude Code, which ran the work in my local repository (branch claire/drone-simulation). Many were longer task specs I drafted with Claude first; for prompts over about 16 lines, the opening is kept word for word and the rest is summarized in brackets. Claude Code's automatic notifications, its context summaries and a few exact re-sends are left out.
+
+#### 11.1 Milestone 1: Bringing the Team's Shared Code into My Branch (Nov 13)
+
+**CC Prompt 1 — Starting Milestone 1**
+
+Read CLAUDE.md and drone_final_project1\residual_ppo\docs\milestone1_plan.md. Summarize in a few lines what you understand the current state and next step to be. Then do step M1.0 only. These commands are read-only, so you can run them yourself. Report the results and stop before changing anything.
+
+**CC Prompt 2 — Environment facts and M1.1**
+
+Approved: run git -C drone_final_project1 pull --ff-only and show the resulting status.
+Approved: CPU torch. Don’t change Isaac’s packages. Record in CLAUDE.md (Environments + Confirmed facts): Isaac Python path C:\isaacsim\isaac-sim-standalone-6.2.0-windows-x86_64\python.bat (not kit\python.bat), Python 3.12.14, numpy 2.3.1, gymnasium 1.2.3, SB3 2.7.0, torch 2.14.1+cpu (CUDA unavailable), GPU RTX 5070 Ti. Add as decisions: PPO uses device="cpu"; every run saves package versions and device to its metadata; wall-clock time is reported per algorithm with hardware and is not a head-to-head comparison. Add to Open issues: if SAC must be retrained for M7, measure CPU SAC throughput first. Remove the “NOT CONFIRMED” note and update Current status.
+Then do M1.1 only: show me what’s inside residual_ppo/ (including whether README.md is current), create residual_ppo/.gitignore, stage explicit paths, show the staged diff and a proposed commit message, and stop before committing.
+
+**CC Prompt 3 — Shared-file identity by git blob ID**
+
+Approved, with two changes. (1) Also stage residual_ppo/docs/milestone1_plan.md, and add a line to the commit message: - docs/milestone1_plan.md: Milestone 1 integration plan. Then commit, show git log --oneline -3 and git status --short --branch. Don’t push.
+(2) Before starting M1.2, update CLAUDE.md and docs/milestone1_plan.md. Identity of shared files is the git blob ID at 61d2722, not on-disk SHA-256. Reason: core.autocrlf=true makes the working copy CRLF, so its SHA-256 (1FA0F757…) differs from the LF GitHub file (da20b7f6…) while the blob (e34bd61) is identical. Change the M1.2 spec: copy bytes from git show 61d2722:drone_code/<file>; the manifest stores {file: blob_id} plus the full source commit SHA; --check compares git hash-object residual_ppo/<file> against the manifest and exits 1 on mismatch. Apply the same rule to the M1.3 scene files. Replace the SHA-256 values in CLAUDE.md’s Confirmed facts with the blob IDs e34bd61 (controller.py) and 4d5d59c (sim_config.py). Commit these doc edits separately later, not in the M1.1 commit. Show me the updated M1.2 section and stop.
+
+**CC Prompt 4 — M1.2 sync check and negative test**
+
+Approved. Commit the plan edit alone (residual_ppo/docs/milestone1_plan.md, message: docs: M1 plan uses git blob IDs as shared-file identity). Keep the HEAD==61d2722 guard; don’t restore the dirty check.
+Then do M1.2. After --check passes 18/18, run this negative test and show the output of each step: (1) append one blank line to residual_ppo\wind.py; (2) --check must print FAIL for wind.py and exit 1; (3) running sync without --force must refuse; (4) sync with --force, then --check must be 18/18 OK again. Also add this test to the M1.2 pass criteria in the plan. Show git status --short --branch at the end and stop before committing.
+
+**CC Prompt 5 — Pushing my branch**
+
+Approved: commit M1.2 as proposed (one commit, explicit paths only). Then push my branch: git -C drone_final_project1 push origin claire/drone-simulation. Before pushing, show git -C drone_final_project1 log --oneline origin/claire/drone-simulation..HEAD so I can see exactly which commits go up. After pushing, show git status --short --branch (it should no longer say “ahead”). Add a rule to CLAUDE.md: push to claire/drone-simulation after each completed M-step commit, with my approval; never push to main. Then stop before M1.3.
+
+**CC Prompt 6 — Checking the scene's USD dependencies**
+
+Correction to M1.3: sim_scene/dij3d.usd loads ./drone1.usd, and my branch’s drone1.usd differs from the team’s (team blob 1ffb83e at 61d2722). Do two read-only checks first, with Isaac python.bat, writing any scratch files to a temp folder, not the repo:
+(1) Run pxr.UsdUtils.ComputeAllDependencies on drone_team_main\sim_scene\dij3d_boxes.usd and print all layers, assets and unresolved paths, including any http/https URLs. This is the definitive list of scene files. If pxr won’t import without SimulationApp, start a headless SimulationApp first.
+(2) Export both drone1.usd versions (mine at HEAD, team at 61d2722) to .usda text with Sdf.Layer.ExportToString(), then summarize the differences, especially mass, physics or rigid-body settings, prim paths and transforms.
+Stop and report. If I approve: extend sync_shared.py with an assets list (repo-relative paths copied via cat-file blob from 61d2722, recorded under "assets" in the manifest, covered by --check). drone1.usd will need --force because it replaces my version. Update CLAUDE.md and the plan to say drone1.usd is part of the scene, that the change affects my old motor_physics.py, and that the old version is recoverable from git history.
+
+**CC Prompt 7 — Revised M1.3 scene files**
+
+Go with the revised M1.3: write only sim_scene/dij3d_boxes.usd (8af9451) from 61d2722, and keep sim_asset/iris.usd (003d97f) as a check only. Don’t take dij3d.usd and don’t replace drone1.usd. Fix the “sublayers ./dij3d.usd” claim in CLAUDE.md and in the plan’s M1.3 “Why” line. Add the S3 dependencies (HESAI lidar, materials) to CLAUDE.md as an open issue. In M1.5, report the total mass and whether the HESAI prims add any rigid-body mass, and include that number in the config snapshot. Don’t touch the .pyc or stray files yet; list them for me separately.
+
+**CC Prompt 8 — M1.3 commit and housekeeping**
+
+Approved: make the M1.3 commit exactly as proposed (those 4 paths only) and push it.
+Then make a separate housekeeping commit:
+
+git rm --cached the three drone_code/__pycache__/*.pyc files and add __pycache__/ to .gitignore.
+Add a .gitattributes with *.usd binary.
+Move flight_log.txt to C:\Users\<me>\Desktop\DSC180A\logs\flight_log_2026-10-22.txt, then restore the tracked copy to empty and add flight_log.txt to .gitignore.
+Back up the stray drone simulation…" file to the scratchpad, then delete it.
+
+Show me git status and the diff of that commit before pushing it. After that, go on to M1.5 and report total_mass_kg and the HESAI mass contribution.
+
+**CC Prompt 9 — Amending the commit; M1.5 smoke test**
+
+Amend e1ba42d before pushing: git rm --cached flight_log.txt (it stays ignored), and shorten the .gitignore comment so it doesn’t include my local path. Show me the amended git show --stat, then push.
+Commit M1.5 as its own commit: tests/isaac_env_smoke.py, results/m1_env_config_snapshot.json, results/m1_env_smoke_summary.txt. Add residual_ppo/results/*.log to residual_ppo/.gitignore so the Isaac log is never committed. Push after showing me the staged list.
+In the summary, name the 2 of 18 shared modules that didn’t load and say why that’s expected.
+Then start M1.4 (the offline unit tests that were skipped). Don’t start training yet.
+
+**CC Prompt 10 — M1.4 tests and fresh-clone check**
+
+Approved: commit M1.4 with exactly those 5 paths and push.
+In M1.6, before updating the status to M2, add a fresh-clone check: clone origin/claire/drone-simulation into the scratchpad (a normal Windows clone, with my default autocrlf), then run sync_shared.py --check (pointed at drone_team_main as the source) and the offline unit tests in that clone, with both interpreters. Report whether the checked-out files have CRLF line endings and whether everything still passes. Delete the clone afterwards.
+Also, in the narration, call manifest results “checks” and unit-test results “tests”.
+
+**CC Prompt 11 — Splitting the manifest test**
+
+Approved with one change before committing: split test_full_manifest_check_passes into (a) local files vs. the manifest, which always runs with no external repo, and (b) manifest vs. the team source, which uses unittest.skipUnless and runs only when the team repo is found (default sibling path or SYNC_SHARED_TEAM_REPO), with a skip reason that names the variable. Keep the env-var override in sync_shared.py.
+Then commit (sync_shared.py, the test file, milestone1_plan.md) and push.
+Fresh-clone check 2, no patches: (1) unit tests with no env var set should give 22 run, 0 failures, 1 skipped, in both interpreters; (2) unit tests and --check with SYNC_SHARED_TEAM_REPO set should be 22/22 and 21/21, in both interpreters. Then update the README, including a line on the env var, and only then set the status to M2.
+
+**CC Prompt 12 — Drafting the Milestone 2 plan**
+
+Approved: commit and push the README and plan (those 2 paths only). In the README, note that a set-but-wrong SYNC_SHARED_TEAM_REPO fails rather than skips.
+Then draft milestone2_plan.md for my review. Don’t run any training. Include:
+
+A zero-residual-equals-PID check on identical seeds (trajectories equal to float tolerance).
+A PID baseline in still air (no_wind_probability=1) vs. each wind profile, to separate tracking lag from wind effect.
+The full PID-only baseline table (scenarios × wind profiles × fixed seeds; RMSE, cross-track, max deviation, completion, failure, saturation).
+A headless speed measurement (steps/sec), with an estimated wall-clock time for 2M decisions.
+A written, fixed evaluation protocol (seed list, profiles, metrics, how results are summarized) that later PPO and SAC runs must both use.
+
+#### 11.2 Milestone 2: PID Baseline and a Fixed Evaluation Protocol (Nov 13–14)
+
+**CC Prompt 13 — M2 plan decisions D1–D6**
+
+Decisions:
+
+D1 yes; record the still-air definition in the protocol and in every snapshot.
+D2 yes; note that comparisons with team results drop their Dijkstra rows.
+D3 provisional: 30 seeds, but confirm or reduce after M2.1, using the eval-time estimate.
+D4 defer until after M2.4.
+D5 yes; also estimate eval wall-clock per 720 flights.
+D6 pre-register: tolerance = the M2.2 noise floor, with bit-exact required if that floor is 0, decided before running the comparison.
+
+Add to Section E: (1) a primary endpoint, mean position RMSE across scenarios per wind profile, paired vs. PID with a bootstrap CI, with per-cell results as secondary; (2) a validation seed set (e.g. 400000–400009) for checkpoint selection, disjoint from the eval and training seeds; (3) a check of whether the teammate’s reported SAC numbers used all 10 eval seeds (look in drone_team_main/runs if present, otherwise list it as a question for them).
+Then commit the plan and start M2.1.
+
+**CC Prompt 14 — Pre-registering hypothesis H1**
+
+When M2.1 finishes, report the numbers and stop for me to decide D3. Don’t push yet.
+Add to the M2 plan, before any M2.3 runs:
+
+A pre-registered hypothesis H1: “On the team’s open-scene routes, PID-only RMSE in still air is close to its RMSE in training_range, i.e. most of PID’s error is reference-tracking lag, not wind.” Primary test: the paired still_air vs. training_range difference with a bootstrap CI. Note the team README numbers (0.502 vs 0.497 m) as the motivation.
+Diagnostics logged per flight in M2.3/M2.4 (instrumentation in our runner only, no shared-file edits): the fraction of physics steps where the PID acceleration cap (PID_ACCELERATION_CAP) or the tilt cap is binding, plus the mean along-track lag (reference position minus actual, projected on the reference velocity).
+In Section E: PPO-vs-SAC comparisons report both env decisions and wall-clock hours.
+
+**CC Prompt 15 — H1 decision rule on MSE**
+
+Decision rule approved, with one change: define the wind share on mean squared error, (MSE_training_range − MSE_still_air) / MSE_training_range, per seed averaged across scenarios, paired, with a seed bootstrap CI. The thresholds stay as you wrote them (supported if the upper bound < 0.5, rejected if the lower bound > 0.5, otherwise inconclusive). Report the RMSE-based share as secondary only. Note in the plan that RMSE shares understate wind’s contribution because errors add in squares, that headwind–lag interaction counts as wind, and that negative values are kept as they are.
+Commit the plan update after M2.1 reports, together with the D3 decision. Still no push.
+
+**CC Prompt 16 — H1 failures and hover sanity check**
+
+Ratio of sums is what I meant; keep it. Add two things to H1:
+(1) Failures: list any failed flights in still_air or training_range. The primary verdict uses all flights, plus a sensitivity analysis that excludes those seeds from both profiles.
+(2) Per-scenario wind shares as secondary results, with a pre-registered sanity check: the hover scenario’s still-air MSE should be near 0 and its share near 1. If hover’s share is below 0.8, flag the measurement as suspect before interpreting H1.
+Otherwise as planned: wait for M2.1, then commit together with D3.
+
+**CC Prompt 17 — D3 seeds and the torch environment issue**
+
+D3: keep 30 seeds (300000–300029). Note in the plan that D3 was deferred only for cost, and cost doesn’t justify a change.
+Commit everything you listed, then push both commits (a384d26 and the new one).
+Then, read-only, don’t modify the Isaac install: find out where torch 2.14.1+cpu in kit\python\Lib\site-packages came from (dist-info INSTALLER/REQUESTED files and timestamps, and whether it was installed alongside stable-baselines3). Report the GPU line from speed.json, and check whether the teammate’s setup used Isaac’s bundled 2.11+cu128. Write it up as an open environment issue with options: (a) keep CPU torch 2.14.1 with the import-order rule, (b) remove the extra torch so Isaac’s bundled one is used, matching the team. Don’t pick one; I’ll decide.
+After that, stop. M2.2 starts next session.
+
+**CC Prompt 18 — ENV-1 decision and teammate questions**
+
+ENV-1: keep option (a) for now; don’t modify the Isaac install. Add to ENV-1:
+
+Comparison rule: every number we compare (PID, the teammate’s SAC checkpoint re-evaluated, our PPO) is produced in our environment with protocol v1. Team README numbers are context only, never a comparison baseline. Every results file records the Isaac/SB3/gymnasium/torch versions.
+Decision test before M3: load and evaluate the teammate’s final_model.zip under SB3 2.7.0. If that fails or warns, we’ll do one planned change (uninstall the extra torch and upgrade SB3 to 2.9.0 and gymnasium to 1.4.0) with a pip freeze before and after, then re-run the M1 checks and tests.
+Option (b) caveat: pip still thinks SB3 needs torch, so any later pip install could reinstall the CPU build; use --dry-run first.
+
+Also put a short ENV-1 summary and a versions table in the README so the team sees it. Fix the “provisional” comment in eval_protocol_v1.py, and note in the plan that the M2.1 hash differs only by that comment. Commit and push those. Then stop.
+
+Questions for my teammate (draft them for me in plain text): can you share final_model.zip and flight_contract.json? Did training run on GPU (cuda) or CPU? Did you train exactly 1.5M steps or resume past it?
+
+**CC Prompt 19 — M2.2: zero residual equals PID**
+
+Start M2.2 (zero residual equals PID). Read CLAUDE.md and residual_ppo/docs/milestone2_plan.md (M2.2 and Section E) first and follow them. Rules as before: never edit shared files; no training; call manifest results “checks” and unit-test results “tests”; repo-relative paths in anything committed; record the protocol hash (18658b9c…) and package versions in every results file; import torch before SimulationApp if you need it.
+
+Before writing code, show me the runner design in a few lines:
+
+The env path: PathSacEnv reset and step with action = 0.
+The pure PID path: same reset, then a loop that replicates the env’s per-physics-step sequence (reference sample, PID, wind, sim step) but never calls observe() and never adds the correction.
+Exactly which quantities are compared at every physics step: position, velocity, orientation, angular velocity, PID integrator state, and the final rotor commands.
+
+Then run, in this order:
+
+Noise floor: the env path twice on the same seeds, within one process and in two separate processes. Report the maximum absolute difference per quantity.
+Comparison: env path vs. pure PID path on the seeds the plan specifies, using the pre-registered tolerance (the measured floor, or bit-exact if the floor is 0).
+Guard test: inject a tiny nonzero residual (e.g. 1e-6 normalized, one decision) and confirm the comparison fails.
+
+Write the results to residual_ppo/results/m2/ (JSON + summary; logs ignored). Report, then stop before committing.
+
+**CC Prompt 20 — M2.2 supplementary run; M2.3 runner design**
+
+M2.2 approved with three additions before committing:
+(1) Supplementary run, labelled “supplementary, added after the pre-registered run, same bit-exact tolerance”: A vs B on outside_range × 6 scenarios × seeds 300000–300002, to exercise the failure-termination branch. Report how many flights failed and whether end reason and step match. Also add guard tests for roll torque and yaw torque (action 1e-6 on one cell each). Write to results/m2/zero_residual_supplementary.json + summary. Do not modify zero_residual.json or the tolerance file.
+(2) In all committed JSONs, replace the Isaac install path in package_files with <ISAAC_ROOT>.
+(3) Do not compute RMSE or any tracking metric from the M2.2 traces; they overlap the H1 pilot seeds.
+Then add the M2.2 result (including the supplementary run and the process note about running all three steps) to milestone2_plan.md, show the staged file list, and commit by explicit paths after my approval. Push after commit (with approval). Update CLAUDE.md status.
+Then, for M2.3, show me the design of the general protocol runner before writing it: controller interface (only pid implemented now, but PPO/SAC must plug in later), how it computes PathTrace.metrics arguments (read drone_team_main/drone_code/eval_path_sac.py read-only and mirror its metric calls exactly), the matched-realization assertions, diagnostics instrumentation, and output files. Add a first check to M2.3: reproduce the team README §2 open-scene PID-only rows on seeds 300000–300009 (training_range 0.502 m, unseen_gusts 0.497 m, outside_range 1.653 m / 62% failures). Report the differences. Small differences may come from hardware or code version; large ones must be explained before M2.4. Stop after the design.
+
+**CC Prompt 21 — Team SAC checkpoint metadata; M2.3 reproduction**
+
+Approved: commit and push M2.2 as staged (show log origin..HEAD first, status after). Leave the M1.5 snapshot unredacted; note in the plan that <ISAAC_ROOT> applies from M2.2 on. Update CLAUDE.md.
+Next, SAC checkpoint metadata only (no Isaac, no evaluation; M7 does that). List the files and sizes in Hugging Face repo pcldsc/Iris_drone_residual_correction_SAC and record its revision hash. Download only runs/flight_sac/flight1/final_model.zip and flight_contract.json into residual_ppo/models/sac_team/flight1/, and add that folder to residual_ppo/.gitignore. Commit a small residual_ppo/models/sac_team/SOURCE.json with the HF repo, revision and sha256 of both files. In the venv, read the zip’s data with zipfile and report: num_timesteps, SB3 version, policy_kwargs/net_arch, gamma, learning_rate, batch_size, buffer_size, ent_coef, train_freq, gradient_steps, and seed if present. Also run path_sac_config.incompatibility(<model path>) and report the result. If num_timesteps is about 1.5M, propose recording “PPO budget = 1.5M decisions (matches SAC, README §2/§7 + checkpoint)” as a decision in CLAUDE.md, and wait for my approval.
+M2.3 design approved with additions. Before any flight, write into the plan: (a) the reproduction pass range: RMSE within ±5% relative per profile, completion and failures within ±3 of 60 flights, max deviation descriptive only (both aggregations); (b) if outside the range, investigate in this order: when README §2 last changed vs code commits (git log in drone_team_main, read-only), then Isaac version/GPU; never tune anything; (c) the diagnostics PID command = final − correction is exact only for zero correction (label it for PPO/SAC); (d) the canonical realizations.json comes from the M2.4 30-seed PID run. Then write the runner and protocol_stats.py with venv tests, run check 0 and the pilot flights, report the reproduction comparison, and STOP before the consistency check or any H1 statistics.
+
+**CC Prompt 22 — M2.3 commit, SAC load test and H1 pilot**
+
+Approved:
+(1) Commit M2.3 so far by explicit paths: the plan edit, the 4 evaluation modules, tests/test_protocol_stats.py, results/m2/pilot_pid/, results/m2/team_reproduction.{json,txt}. Then push both unpushed commits (f96b3bf and the new one): show log origin..HEAD first, status after.
+(2) Record in CLAUDE.md Decisions: “PPO budget = 1.5M decisions (matches SAC: README §2/§7, checkpoint num_timesteps 1,500,000, incompatibility() None for policy+training)”. Also record the SAC facts for the E7b comparison: SB3 2.9.0, GPU, resumed once at 50k, ~1.495M gradient updates, hyperparameters as read. Mark E9 Q2/Q3 resolved and Q4 resolved (inference: mean of per-scenario maxima, matches to 0.003 m).
+(3) Quick SAC load test, no SimulationApp: with Isaac python.bat, import torch first, then SAC.load("residual_ppo/models/sac_team/flight1/final_model.zip", device="cpu") and predict(np.zeros(128, np.float32), deterministic=True). Report success, or the full error. If it fails, retry once with custom_objects={"lr_schedule": lambda _: 0.0, "learning_rate": 0.0} and report. Do not install or upgrade any package; if the load can’t work with SB3 2.7.0, stop and lay out the options for me.
+(4) Then run the M2.3 consistency check, the still-vs-wind table and the H1 pilot statistics exactly as pre-registered (including the hover sanity check and the failure sensitivity analysis). Report and stop before M2.4.
+
+**CC Prompt 23 — M2.3 results; full PID baseline (M2.4)**
+
+Approved: add the M2.3 result section to the plan (pilot verdict H1 rejected, 0.900 [0.768, 0.948]; hover sanity OK; the cap-binding diagnostics; label the unseen_gusts explanation as inference). Commit by explicit paths, then push (log origin..HEAD first, status after).
+Also add to CLAUDE.md, under analysis notes for M7 (descriptive, not protocol changes): (a) in outside_range PID’s 1.5 m/s² acceleration cap binds 55–67% of steps (≈2.4 N horizontal authority; README drag ≈0.018·v² reaches that near 11.6 m/s, inference); (b) SAC’s README training_range RMSE (0.082 m) is below PID’s still-air RMSE (~0.17 m), so the residual also improves nominal tracking. Report still_air rows prominently for PPO/SAC.
+Then run M2.4: pid on all 30 seeds × 4 profiles × 6 scenarios (720 flights) into results/eval/eval-v1/pid/, producing the canonical realizations.json. Additional check: the flights on seeds 300000–300009 must equal the pilot’s bit-for-bit (all metrics and realization fields); report any difference. Then run the plan’s 1-cell re-run check, recompute the still-vs-wind table and the H1 statistics on all 30 seeds (the reported verdict), and report. Stop before M2.5 and before deciding D4.
+
+**CC Prompt 24 — Adding strong-wind evaluation profiles**
+
+Approved: commit M2.4 by explicit paths and push (log origin..HEAD first, status after). After committing, verify that meta.code_blobs in results/eval/eval-v1/pid/results.json matches git hash-object of the committed evaluation files, and report.
+D4 decided: add strong_range (mean 10–14 m/s) and beyond_strong (14–16 m/s) as OUR evaluation-only profiles, each an exact copy of outside_range with only mean_speed_range changed. They are SECONDARY: the primary endpoints stay the 3 team profiles (still_air remains reported, not primary). Register them in memory like still_air (no shared edits), and record the decision and definitions in the plan (D4) and in section E (E2, E5) before flying.
+Then re-fly the full PID baseline under the new protocol hash (6 scenarios × 6 profiles × 30 seeds = 1,080 flights) into results/eval/eval-v1/pid/ (keep the current run as results/m2/m2_4_pid_4profiles/ for reference). Check that the 720 flights of the original 4 profiles are bit-identical to the M2.4 run (compare mode), and run the consistency check across all 6 profiles. Report the per-profile table, including the new profiles’ failure counts and reasons. Then stop before M2.5.
+
+**CC Prompt 25 — Failure-test reporting rules; freezing protocol v1**
+
+Approved: commit M2.4b by explicit paths (including the staged rename) and push (log origin..HEAD first, status after). Then verify meta.code_blobs against HEAD as before.
+Then M2.5 close-out. Before freezing, add to E5 (reporting rules, decided before any learned controller is evaluated): (1) a paired failure comparison for every profile: McNemar exact test on per-seed-and-scenario paired failed flags (controller vs PID), plus each controller’s failure count with an exact binomial CI; (2) a rule: in any profile where either controller has failures, position RMSE is reported and interpreted only together with the paired failure comparison, never alone; (3) for strong_range and beyond_strong, the descriptive endpoints in order are failure count, paired McNemar, median decisions flown (IQR), then RMSE labelled “over flown portion only”. Implement (1) and median-decisions in protocol_stats.py with venv tests (exact McNemar via the binomial distribution, no new packages), and recompute the PID-only table for a dry run.
+Then freeze: write residual_ppo/docs/eval_protocol_v1.md (frozen copy of section E with the additions) recording the protocol hash and the git blob IDs of eval_protocol_v1.py, protocol_stats.py, run_protocol.py, run_common.py, controllers.py. Any later change to these = protocol v2. Run the full test suite in BOTH the venv and Isaac python.bat. Note in the README that reproducing M2.2 requires checking out 714f64f (old protocol hash). Update the README (what’s shared, from which commit, how to verify, how to run the protocol) and CLAUDE.md (M2 done → next M3). Show me the staged list and stop before committing.
+
+**CC Prompt 26 — PPO and SAC controller adapters**
+
+Option (a). Unstage, then implement before freezing:
+(1) PidPpoController: PPO.load(model, device="cpu"); refuse unless a ppo_contract.json next to the model has a “policy” group equal to path_sac_config.policy_contract(), and unless model observation/action spaces equal the env’s; act = predict(obs, deterministic=True)[0]; record() stores model path (repo-relative), sha256, SB3 version, num_timesteps, contract hash, device.
+(2) PidSacController: refuse unless path_sac_config.incompatibility(model, check_training=True) is None; act via the team’s load_path_policy (actor mean); record() as above.
+(3) fly: add --model; load the controller/model BEFORE SimulationApp (M2.1 torch._dynamo/ml_archive issue); for non-PID controllers, load the canonical results/eval/eval-v1/pid/realizations.json and refuse at the first reset whose realization (wind_seed, wind_speed, route_seconds, initial_obs_sha256) differs.
+(4) Venv tests for the adapters’ refusal paths. Isaac smoke tests on validation seed 400000 only (one cell each, output under results/m2/m2_5_adapter_smoke/, report only “flew, actions finite, realizations matched”, no tracking metrics): the team SAC checkpoint, and an untrained 256×256 SB3 PPO saved with a matching ppo_contract.json (written to a gitignored scratch folder).
+(5) Re-fly the full PID baseline (1,080 flights) with the final code into results/eval/eval-v1/pid/. Compare bit-for-bit against the M2.4b run (keep it as results/m2/m2_4b_pid/), and confirm the new run’s meta.code_blobs equal the frozen blob IDs.
+Then regenerate eval_protocol_v1.md with the final blob IDs, rerun tests and checks in both interpreters, update README/CLAUDE.md (note for M4: training must write ppo_contract.json), and show me the staged list. Stop before committing.
+
+**CC Prompt 27 — Run-success rule and M4 to-dos**
+
+Continue M2.5 as planned (bit-for-bit compare vs m2_4b_pid, code_blobs = frozen IDs, regenerate the frozen doc, tests in both interpreters, staged list, stop before commit). Do NOT change run_protocol.py for the exit-code issue. Instead, record in CLAUDE.md and the README: (1) a run succeeds only if its log has RESULT: DONE and its outputs exist, never by exit code (inference: SimulationApp.close() ends the process with 0); (2) M4 to-dos: the training script writes ppo_contract.json and an explicit status.json (running/done/failed + last step), and before validating checkpoints we fly PID once on validation seeds 400000–400009 as the validation reference.
+
+#### 11.3 Milestones 3–6: Building and Running the Residual PPO Training (Nov 14–15)
+
+**CC Prompt 28 — M3 design: PPO configuration**
+
+Approved, with one change: in tools/make_untrained_ppo.py replace the Directory comment with # Directory: <repo root> (leave frozen run_protocol.py as is). Commit M2.5 by explicit paths and push (log origin..HEAD first, status after). Add a rule to CLAUDE.md: committed code uses <repo root> in Directory comments, never a user path.
+Then start M3 with a design report only (no code): config/ppo_config.py (all SB3 PPO kwargs: n_steps 2048, batch 256, epochs 10, lr 3e-4, gamma 0.99 (must equal path_sac_config.SAC["gamma"], assert it), gae_lambda 0.95, clip 0.2, ent_coef 0.001, target_kl 0.02, device cpu, total 1,500,000, seed 0); policy_kwargs proposed as net_arch=dict(pi=[256,256], vf=[256,256]), activation_fn=ReLU (matches the team SAC actor), log_std_init=-1.0 (initial std ≈ 0.37 instead of 1.0, so early actions are not clipped about a third of the time). Show each as a decision for me to confirm, with the trade-off. Also config/experiment_config.py (run name, output dirs, checkpoint interval ~50k plus near 150k/400k/800k/1.5M, smoke-run id separate). The M3 verification plan: build env + Monitor + DummyVecEnv in Isaac (model created before or after SimulationApp: check against the M2.1 torch issue), assert spaces, print actual parameter counts (expected actor 99,848 / critic 99,073), check that the initial policy mean is ~0, measure the clip fraction of 2,048 sampled initial actions, and run one rollout without any gradient update. Stop after the design.
+
+**CC Prompt 29 — M3 approved: timing probe and checkpoint rule**
+
+M3 design approved: P1–P6 as proposed (ent_coef 0.001 and target_kl 0.02 stay provisional), the run layout, the checkpoint rule (every 50k mid-rollout, recording n_updates and decisions_trained_on), and V1–V8 as pass criteria. Two changes: (1) the 8,192-decision run is the “M3 timing probe” (separate id, model discarded, never evaluated), not the M5 smoke test; M5 stays the end-to-end test of the full M4 training script. (2) Write into docs/milestone3_plan.md, for M4/E6: “Primary PPO result = final model at 1,501,184 decisions (like the team SAC final model; no checkpoint selection). Checkpoints 150k/400k/800k are evaluated on validation seeds 400000–400009 as a secondary learning curve only.” Then write the plan, both configs and the verification script; run V1–V8 and the timing probe; report V1–V8, measured t_update, the full wall-clock estimate for 1.5M, and the probe’s clip fraction and value loss. Stop before committing.
+
+**CC Prompt 30 — M4 design: training script**
+
+M3 approved: commit by explicit paths and push (log origin..HEAD first, status after). E7b decision: compare training cost by gradient steps (PPO counted by the optimizer hook; SAC ≈ 1.495M), and list SB3 epochs alongside. Record both in the plan and CLAUDE.md.
+Then M4, design report only (no code): training/train_path_ppo.py built on ppo_setup.py. Include: (1) modes fresh/resume (fresh refuses a run dir that already has a model; resume loads a checkpoint, reset_num_timesteps=False, restores set_training_step, reseeds with seed + num_timesteps + 1 like the team SAC, and records every resume in run_meta); (2) atomic saves (write _partial then rename) for checkpoints and the final model, plus interrupted_model / crashed_model on Ctrl+C or an exception, with ppo_contract.json next to every model and status.json updated at start, every checkpoint and exit; (3) logging that mirrors the team PathCallback (cost/*, flight/position_error, residual_norm, saturation_rate, failure/completion rate, route_failure/<type>, stage) plus per-rollout std, approx_kl, early stops, gradient steps and the action clip fraction; CSV only; (4) a NaN guard: non-finite loss or parameter → save crashed, status failed, stop; (5) a smoke config override (e.g. 10,240 decisions, checkpoints every 4,096) used only by smoke_ppo_s0_<n> run ids; (6) the PID validation reference: fly pid on seeds 400000–400009, all 6 profiles, into results/eval/eval-v1/pid_validation/, and a new unfrozen evaluation/learning_curve.py that reuses protocol_stats functions (the frozen report mode stays eval-seed-only); (7) how the 9 h run is launched outside Claude Code (separate PowerShell window via Start-Process, log to file) and a pre-launch checklist (power/sleep settings, disk space, Windows Update). Also give the M5 smoke test plan: train, interrupt mid-run, resume, finish, check the files and counts, then fly the smoke model once through the pid_ppo adapter on a validation seed. Stop after the design.
+
+**CC Prompt 31 — M4 approved: implement and smoke-test**
+
+M4 design approved: D1–D11 as proposed (D5, D6, D10 recommended and accepted; D8 and D9 accepted as smoke-only hooks). D12 accepted with a fix: the clean-git check must refuse only modified tracked files and untracked .py files under residual_ppo/, ignoring residual_ppo/runs/ and residual_ppo/results/, so a resume of the main run is not blocked by its own status/meta/CSV files. Test both cases in S0. Addition: write training_summary.txt in the run folder at every checkpoint and at exit, with a per-stage table (decisions, episodes, failure rate, mean position error, std, early stops, action clip fraction, gradient steps). Record the decisions in docs/milestone4_plan.md, then implement train_path_ppo.py and learning_curve.py, fly the PID validation reference, and run M5 S0–S6. Report the results against the pass criteria and stop before committing. Do not launch the main run.
+
+**CC Prompt 32 — M5b: hardening before the main run**
+
+M5b: pre-commit hardening. Do NOT commit, do NOT launch the main run, do NOT touch the 5 frozen
+evaluation files or the shared modules. Label every claim Confirmed / Documented / Inference / Proposed.
+Success is judged by RESULT lines and output files, never exit codes.
+
+[Rest of a 67-line review list: test recovery from a hard kill (S7), record killed launches in the run lineage and audit, add a live-run lock, correct the Ctrl+C documentation, check where learning_curve.py should live, verify the torch library used during evaluation flights (S8), and document which checkpoints cannot be resumed; then run all tests in both Python environments and stop before committing.]
+
+**CC Prompt 33 — Committing the launcher and main-run preflight**
+
+M5b review passed. This message is my approval to commit and push to claire/drone-simulation
+(never main). Do NOT launch the main run in this step.
+
+[Rest of a 44-line spec: commit a PowerShell launcher for training runs and test it once, commit the M4/M5 work by explicit paths and push, run the main-run preflight, check sleep/Windows Update/disk/process settings read-only, and print the launch, watch and stop commands; stop before launching.]
+
+**CC Prompt 34 — M5c: smoke runs across curriculum stage boundaries**
+
+M5c: two stage-boundary smoke runs before the main launch. Do NOT launch the main run.
+Do NOT edit any .py, .ps1 or .md file in this step — a modified tracked file would make the main
+run refuse to start (D12). If something needs changing, stop and tell me.
+
+[Rest of a 38-line spec: run two short smoke trainings that cross the 400k and 800k curriculum boundaries, report stage names, per-stage tables, timing, approx_kl and audit results, re-run the main preflight, and estimate wall-clock time for the full run; no launch, no commit.]
+
+**CC Prompt 35 — M6: launching the 1.5M-step main run**
+
+M6: launch the main run. I have set sleep on AC to 0, paused Windows Update, and closed Spotify
+and the Epic launcher.
+
+[Rest of a 43-line spec: re-verify machine and git state and abort if anything is wrong, launch ppo_s0_1p5m through the launcher, verify the first two minutes, report training statistics at the 50k checkpoint with a projected finish time, and only stop the run for a non-finite value, failure or unexpected stage. An earlier, cut-off copy of this prompt was sent first.]
+
+**CC Prompt 36 — Preparing a relaunch after the run was killed**
+
+M6 relaunch prep only. Do NOT launch anything — I am launching the run myself from a Start-menu
+PowerShell window.
+
+[Rest of a 21-line spec: move the killed attempt's folder aside without deleting anything, re-verify the machine read-only, and record in CLAUDE.md that launch 1 was probably killed because it ran inside Claude Code's process tree; from now on every launch starts from a standalone PowerShell window.]
+
+**CC Prompt 37 — Watching the relaunched run**
+
+The main run is up — I launched it myself from a Start-menu PowerShell window. Watch it
+read-only: never start, stop or restart it, and change no file under residual_ppo/.
+
+[Rest of a 20-line spec: watch read-only, report training statistics at the 50k checkpoint, and if the run dies again, investigate logs, crash reports and GPU timeouts and rank the likely causes without relaunching.]
+
+**CC Prompt 38 — Watching the 150k curriculum transition**
+
+Watch the 150k curriculum transition read-only. Change nothing, start and stop nothing.
+
+Report once the run is about 10 rollouts into `turns` (roughly 160k decisions):
+- the rollouts either side of the boundary: collect s, gradient steps, early_stop, approx_kl,
+  std_mean, clip %, episodes, failures, value loss
+- the per-stage table from training_summary.txt, with short_slow and turns side by side
+- failures and invalid steps in turns, and the position error trend across the boundary
+- whether rollout time holds near 41.6 s
+- the updated projection for 400k, 800k and the end
+
+Tell me straight away if failures appear and persist for more than three rollouts, if any value
+goes non-finite, or if the process dies. Otherwise just the report.
+
+Then re-arm your death-and-anomaly watch, and tell me what time it expires so I know when I am
+on my own.
+
+**CC Prompt 39 — Building a watchdog script**
+
+Build me a watchdog I can launch myself, so monitoring survives your 30-minute watch limit.
+
+[Rest of a 40-line spec: a read-only PowerShell watchdog outside the repo that checks the run every 30 s (process alive, heartbeat, finite losses, stage name, rollout time, failures), prints a status line every minute, and on any alert shows a banner, beeps, and prints the correct resume command without resuming anything itself.]
+
+**CC Prompt 40 — Morning status check on the main run**
+
+Status check on the main run, read-only. Do not commit, do not relaunch anything without telling
+me first, and change no file under residual_ppo/.
+
+[Rest of a 24-line spec: report the run's state; if finished, run the audit and report final counters, the per-stage table, gradient steps, duration, and failures; if it died, give the resume command and the cause; update CLAUDE.md.]
+
+#### 11.4 Milestone 7: Evaluating PID + PPO (Nov 15–16)
+
+**CC Prompt 41 — M7 preparation: verify the run and plan the evaluation**
+
+M7 preparation. Read-only until step 3; nothing launched by you.
+
+[Rest of a 36-line spec: verify the finished run and its audit, explain how to back up the model, commit the M5c/M6 evidence, and produce (not run) the PowerShell block for the M7 evaluation flights (PID+PPO and PID+SAC on 30 eval seeds, plus learning-curve checkpoints).]
+
+**CC Prompt 42 — Changing the comparison to an ablation**
+
+Change of plan on the comparison, decided before any flights ran.
+
+[Rest of a 36-line spec: write and commit a pre-registered comparison of PID+PPO residual vs. PPO direct control before the direct model exists, including endpoints, statistical tests and my prediction; keep SAC as descriptive context only; reorder the flight block so my runs go first.]
+
+**CC Prompt 43 — Amending the prespec before the flights**
+
+Two things before I start the flights.
+
+[Rest of a 19-line spec: change prediction P1 so a 180/180 failure ceiling in beyond_strong makes it uninformative rather than false, push the M6 commit and amended prespec so they are publicly timestamped before any flight, and correct the SAC vs. PPO parameter counts.]
+
+**CC Prompt 44 — M7: blind amendment, verification and analysis**
+
+All six flight runs completed: 12:04:44 to 15:10:53, every one with RESULT: DONE. Model backup
+verified, hash matches.
+
+[Rest of a 37-line spec: first add a ceiling fallback to the prespec before opening any results, then verify all six evaluation runs, run the report and learning-curve analyses, and present PRIMARY (PID+PPO vs. PID), SECONDARY (learning curve) and DESCRIPTIVE (SAC vs. PID) results separately.]
+
+**CC Prompt 45 — M7: committing results and writing them up**
+
+M7 analysis received and reviewed. Next: commit, then the write-up.
+
+[Rest of a 29-line spec: commit the M7 results, then write milestone7_results.md covering the primary result, learning curve, survivorship effect, still-air finding, completion rates, gradient-update counts, a separate SAC section and limitations.]
+
+#### 11.5 Milestone 8: PPO Direct-Control Model (Nov 16–18)
+
+**CC Prompt 46 — M8 design: PPO direct control**
+
+M7 wrap-up, then start the design for the direct-control model. Design and investigation only —
+write no training or environment code in this step.
+
+[Rest of a 47-line spec: summarize the continual-RL paper, verify in the code how the controller's inner loops work, what the 128 observation features are and what each reward term penalizes, then write a design-only plan for a direct-control PPO (velocity/yaw commands into the inner loop) with three open decisions listed.]
+
+**CC Prompt 47 — Checking the acceleration cap; prespec amendment A4**
+
+Two amendments and one verification task. No env, policy or training code in this step.
+
+[Rest of a 60-line spec: compute how often the PID's 1.5 m/s² acceleration cap binds in each wind profile; if it binds in strong wind, replace prediction P1 with P1′ (direct control does worse in strong wind because it sits upstream of the cap), record my M8 design decisions, and work out whether the inner loop can be driven without modifying controller.py.]
+
+**CC Prompt 48 — A5 and building the direct-control environment**
+
+Decisions made; continue. Still gated — stop at any gate that fails.
+
+[Rest of a 47-line spec: fix P1′ and the undertraining check in amendment A5, resolve the integrator, yaw and realization-hash questions from the code, build the direct-control config and environment, gate it with a velocity-mapping test and a hold test, then run one smoke training; stop before committing.]
+
+**CC Prompt 49 — After Gate A and the smoke run**
+
+Gate A and the smoke run are done — results below. [paste the output]
+
+[Rest of a 23-line spec: if everything passed, record the observation-hash and integrator rationale in the prespec, commit the direct-control code by explicit paths, run the direct-arm preflight and print the launch command.]
+
+**CC Prompt 50 — Diagnosing the Gate A failure**
+
+Gate A ran and reported 7/10, RESULT: FAIL. My display command was broken by a stray backslash,
+so read the results from disk rather than from anything I paste:
+residual_ppo\results\m8\check_direct_env.log and check_direct_env.json.
+
+[Rest of a 29-line spec: Gate A reported 7/10; quote the failures, check whether the hash failure is the accepted deviation, give the full hold-test setup and per-seed results, compare with the residual arm, and explain the drift physically; change nothing.]
+
+**CC Prompt 51 — Fixing the gate and adding a hold diagnostic**
+
+I have another hour. Two things to build, then I run Isaac and we decide.
+
+[Rest of a 35-line spec: fix the check script's reference-row comparison, write tools/hold_diagnostic.py with a zero-command and a 1 m/s-command test on validation seeds, and record my decision rule in its docstring before it runs.]
+
+**CC Prompt 52 — Reading the gate and hold-diagnostic results**
+
+Gate and hold diagnostic have both run. The hold diagnostic completed in 116 s and wrote its
+files; my Select-String display broke again on the trailing-backslash paste artifact, so read
+everything from disk: results\m8\check_direct_env.log, results\m8\hold_diagnostic.log,
+hold_diagnostic_vx1.csv and any other files in results\m8 from the last few minutes.
+
+Gate came back 8/10 as you predicted: R1-R5 all PASS, H2 and H3 unchanged at 0.2118 m and
+0.1387 m/s, bit-identical to run 1.
+
+Rule clarification from me, fixed before you read the numbers: flat below 0.02 m/s counts as
+rule 1, and still-falling-but-above-0.02 also counts as rule 1, with the replacement threshold
+set from the measured decay time constant rather than my original guess.
+
+Report: the per-seed table for both tests, the steady-state velocity error in test (b) against
+your predicted -0.009 m/s, which rule each seed falls under, and your verdict on whether this
+is a threshold problem, a steady bias, or a defect. Change no threshold and commit nothing
+until I say.
+
+**CC Prompt 53 — Corrections and a decisive wind-off experiment**
+
+Good analysis, and your loop arithmetic checks out — I rederived 0.995 at -358 deg for the
+direct arm and 1.019 at -371 deg for the residual arm independently and got your numbers.
+Two corrections, then one experiment.
+
+[Rest of a 47-line spec: point out that the hold test seemed to have gusts on, distinguish a limit cycle from an excited linear mode, and run four tests (wind off/on, direct and residual arms) to find out, plus an offline centre-of-mass check.]
+
+**CC Prompt 54 — Interpreting the limit-cycle results**
+
+The m8b suite is done. I ran it in my own Start-menu window and it exited cleanly. Read
+everything from disk in results\m8\: hold_m8b.log, hold_m8b.json, and hold_m8b_T1.csv through
+T4.csv. The .log went through PowerShell's *> redirect so it is UTF-16 again — use iconv like
+last time. Nothing was displayed in my window, so the files are the only record.
+
+[Rest of a 44-line spec: concede the wind point, conclude the oscillation is a real limit cycle, ask for two offline checks (controller gain units and the centre-of-mass/mixer path), and fix the launch rule bands before reading the results.]
+
+**CC Prompt 55 — Launch authorized: new gates and amendments A6–A8**
+
+Rule 2 is met and the launch is authorized. T1 holds 10/10 inside the band with wind logged at
+exactly 0.000, and T3 shows the same mode in the residual arm at comparable tilt gain. Both
+pre-declared conditions are satisfied, so I'm honouring the rule rather than inventing a new
+blocker. Your units work settled item 4 — my kp/w^2 estimate gives 0.0345 at the better 2.61 s
+
+[Rest of a 49-line spec: replace the H2/H3 checks with limit-cycle regression gates derived from measured data, write amendments A6–A8 (specification error, limit-cycle finding, steady bias), commit by explicit paths, run the direct-arm preflight, and give me the launch block.]
+
+**CC Prompt 56 — Morning check on the direct-control run**
+
+Morning. The direct run ppo_direct_s0_1p5m launched at 03:43:09 and should have finished
+around 12:20. Read everything from disk and report before touching anything.
+
+[Rest of a 28-line spec: check whether the run finished, then report final state, per-stage training trajectory, checkpoints and the audit, without drawing direct-vs-residual conclusions from training numbers.]
+
+**CC Prompt 57 — Training plan for the night**
+
+We’re training the residual PPO tonight; I present at 1 PM tomorrow. Read CLAUDE.md and residual_ppo/docs/milestone2_plan.md (Section E, ENV-1). First, in one line: what was M2.2’s result (don’t re-run it)? If M2.2 found any A-vs-B difference, stop and tell me.
+
+[Rest of a 21-line spec: build the PPO training script (curriculum matched to SAC, reward normalization, 256×256 network, checkpoints at 150k/400k/800k/1.5M), run a smoke test, estimate total hours, launch as an independent process, and write an evaluation script for later.]
+
+**CC Prompt 58 — Preparing the M8 direct-control smoke and main runs**
+
+Tonight I want to train M8 (direct control) as soon as basic checks pass. Read CLAUDE.md, docs/milestone8_direct_control_plan.md and the prespec amendments (A5–A10) first, and follow all the standing rules: I launch from my own Start-menu PowerShell window, never through your tools; stop only with the STOP file; you monitor read-only.
+
+Confirm, read-only, and report briefly:
+
+The 5 running Python processes: their command lines and what each is. Don’t kill any.
+Why results/m8/check_direct_env.json shows as modified: did a gate run today, and did it pass?
+sync_shared.py --check (or --check-local) and the offline tests, in both interpreters.
+Whether anything in the M8 plan is still unchecked before the smoke run.
+
+Push bb6b563 after showing me what it contains. Don’t commit the untracked files yet.
+
+Then give me:
+
+The exact command for smoke_direct_s0_1, to paste into my own PowerShell window: the directory, the command, the expected duration, the pass criteria from the plan, how to stop it with the STOP file, and a read-only command I can use to check progress.
+After it finishes, audit it against the plan and give me the main-run command in the same format: the run id, the budget the M8 plan fixes (matched to ppo_s0_1p5m), the estimated finish time, and the morning progress-check command. If it would finish after 9 AM, say so before I launch.
+
+#### 11.6 Milestone 9: Visual Demo in Indoor and Forest Scenes (Nov 18–19)
+
+**CC Prompt 59 — M9 visual demo: design**
+
+New descriptive demo, “M9 visual demo”. It is not protocol eval-v1. Compare PID (zero action), PID + PPO (ppo_s0_1p5m final) and PPO direct (ppo_direct_s0_1p5m final) in an indoor and an outdoor scene. Rules: no shared-file or frozen-evaluation-file edits; new code only under residual_ppo/demo/; seeds from 600000 up (never 300000–300029 or 400000–400009); follow CLAUDE.md on which Isaac runs you may start yourself, and otherwise give me the command for my own window. Show me the design first and wait for my OK.
+
+[Rest of a 24-line spec: a descriptive demo comparing PID, PID+PPO and PPO direct in an indoor warehouse and an outdoor forest scene: check the scenes, design 3 tracks per scene, 3 wind levels, a direct-model adapter, 54 headless flights with metrics and 60 Hz traces, plots, then animated replays and MP4 videos.]
+
+**CC Prompt 60 — M9 decisions: tracks, wind and scenes**
+
+Approved, with these decisions:
+
+Forest tracks: (b). Two edge tracks at ≥ 2 m plus one weaving track at ≥ 1 m. Report collisions per flight, and note on the figures that no controller perceives obstacles.
+0 m/s = truly calm (gust scale 0, as in still_air).
+Indoor scene: plain dij3d_boxes.usd with /World/BoxWarehouse active (only /World/Cube deactivated), so it’s the same drone asset as training. Don’t sync iris_indoor.usda or dij3d_boxes_indoor.usda. Sync only forest.usd (checks 21 → 22). Show me that diff before committing. Label indoor wind “artificial uniform disturbance (no sheltering)”.
+60 Hz series: commit the .npz if the total is under 10 MB, with a SHA-256 for each file in the results JSON. Otherwise keep it untracked, with the hashes.
+
+Go ahead: asset sync → Step 1 checks (mass 1.618614 kg, dt/decimation, zero correction = PID bit-exact, decision rate) → the track plot over the clearance map. Stop before any flights and show me the plot.
+
+**CC Prompt 61 — M9: asset sync, adapters and flights**
+
+Approved:
+
+Commit the asset sync now (sync_shared.py, SHARED_MANIFEST.json, sim_scene/forest.usd) and push after showing me the staged list.
+Weave track: keep F3 at 11.8 m with 1.21 m clearance. Wind: keep “perpendicular, toward the nearer obstacle”, and label every figure “crosswind toward obstacles (worst side)”. geometry_indoor.json: commit it.
+Build Step 4: the direct adapter loads into the DirectEnv-based demo env, and PID and PID + PPO use the PathSacEnv-based one. Add a per-case paired-flight assertion (same route duration, start state and wind seed for all three; same initial observation where the env types match) that stops the run on any mismatch. Prove the contract checks both ways: the direct adapter refuses ppo_s0_1p5m, and pid_ppo refuses ppo_direct_s0_1p5m. Use deterministic=True. Then fly one direct-model sanity flight on I1 in calm air and report its RMSE and failure status.
+If that’s fine, run Step 5 yourself, headless, both scenes, and then make the Step 6 plots and table.
+Then add the Step 8 prespec note: a descriptive demo of the direct model ran before its protocol evaluation, with no change to P1′ or the evaluation rules.
+
+Stop after Step 6 and show me the table and plots. Don’t commit the M9 results until I’ve seen them.
+
+**CC Prompt 62 — M9 Step 7: replay files and MP4s**
+
+Approved: commit the proposed paths (demo/, tests/test_m9_demo.py, results/m9_demo/ without logs, and the A11 prespec edit), show me the staged list, then push.
+
+Then do Step 7:
+
+Replay files: one .usda per case (all 18). Each references its scene and adds three non-physical, tinted drone copies (PID orange, PID + PPO blue, PPO direct green) with time-sampled transforms from the 60 Hz series. Add the reference path as a thin white curve, and each controller’s full flown path as a faint curve in its color. Timeline at 60 fps, real time. Save them in results/m9_demo/replay/ and give me the exact steps to open one in the Isaac Sim GUI and press Play.
+MP4s, headless, for two cases: indoor_I1_aisle_w7 and forest_F3_weave_w7. 1920×1080, 30 fps, real time, from a fixed elevated overview camera that frames the whole track, plus a small legend (color → controller) if you can add it without editing frames by hand. If adding text needs ffmpeg and it’s missing, skip the overlay and tell me.
+Check one replay against its .npz (positions at 5 sample times match exactly). Report file sizes, and don’t commit the MP4s until I’ve seen them.
+
+**CC Prompt 63 — Reviewing the replay and video step**
+
+Reviewed Step 7: nice work on the exact replay check and the MP4 structure check. Before any commit:
+
+1. `git status` shows `residual_ppo/results/m8/check_direct_env.json` as modified. What rewrote it, and when? Show `git diff --stat` and a summary of the diff. Don't commit or revert it until I've seen that.
+2. Run `demo/check_replay.py --case forest_F3_weave_w7` (the other video case, different scene sublayer). Report PASS/FAIL.
+3. Colours and captions: print make_replay.CONTROLLERS' rgb after the visibility edit and confirm render_replay's LEGEND still matches. Preferably import the colours from make_replay instead of duplicating them. Confirm the CASE_TEXT captions (7 m/s mean, gust scale 0.75) match demo_config for both cases, or build them from demo_config. If anything changed, re-verify the MP4s with --verify-only. Re-render only if the overlay text or colours were wrong.
+4. Rebuild check: re-run make_replay.py and confirm every .usda sha256 equals replay_manifest.json (i.e. the replay files are deterministic).
+
+Then, with explicit paths, show me the staged list before committing:
+- COMMIT: demo/make_replay.py, demo/check_replay.py, demo/render_replay.py, results/m9_demo/replay/ (18 .usda + replay_manifest.json + check_*.json), results/m9_demo/video/*.json
+- DO NOT COMMIT: results/m9_demo/video/*.mp4, any *.log (replay_build.log, render_indoor.log, render_forest.log), notebooks/, runs/, results/m8/hold_*.csv, results/m8/check_direct_env.json
+- Don't edit the root .gitignore (shared file). If you think the MP4s should be ignored, propose a residual_ppo-local entry and show me first.
+I'll keep the MP4s outside git.
+
+**CC Prompt 64 — Committing the demo and the M8 gate record**
+
+Commit (staged list approved), plus the gitignore entry in residual_ppo/.gitignore. Show me the log, then push.
+
+Then a second, separate commit for the M8 gate record:
+1. Show sizes and LastWriteTime of results/m8/hold_m8b_T1..T4.csv and hold_diagnostic_vx1/zero.csv. Confirm they predate the 03:43:08 gate run and that the bands in check_direct_env.json (amplitude [0.0539, 0.0874], ratio [0.8265, 1.0977]) are derivable from hold_m8b_T1.csv. If small, stage them with results/m8/check_direct_env.json.
+2. Tell me which prespec amendment (A6–A10) records the replacement of H2/H3 by the limit-cycle checks, and cite it in the commit message. Message gist: "M8 gate record: commit the 10/10 PASS written 2026-11-16 03:43:08 at bb6b563 (the run that gated ppo_direct_s0_1p5m); replaces the stale 8/10 record from gate run 2; adds the hold diagnostic CSVs the bands cite." Show me the staged list before committing.
+
+3. Read-only, no staging: list residual_ppo/runs/ and residual_ppo/notebooks/ (relative paths, sizes; skip *.zip and *.log). Say whether any run_meta.json / status.json / contract for ppo_s0_1p5m and ppo_direct_s0_1p5m is committed anywhere else in the repo. We'll decide what to commit after my presentation.
+
+**CC Prompt 65 — Final commits for the night**
+
+commit. Make commit 2 with the staged 7 files and the saved message, show me the log, then push and confirm local == remote.
+
+After that, stop for tonight. Don't start anything new. After my presentation tomorrow we'll do:
+- results/m8/ppo_direct_s0_1p5m/ mirroring results/m6/ppo_s0_1p5m/ (status, run_meta, contract, final_model_state, training_summary, rollouts CSV) plus a model-hash file, blob-checked against runs/
+- then the direct-control evaluation runner under eval-v1 (P1')
+Leave notebooks/m7_explore.ipynb (empty) and runs/ untouched.
+
+**CC Prompt 66 — M9 Step 8: clearer demo videos (v2)**
+
+M9 Step 8: clearer demo videos (v2). Descriptive demo, not eval-v1. Use the committed 60 Hz .npz series and replay .usda files; no new flights. Don't change make_replay.py's committed outputs: write new files under results/m9_demo/video_v2/.
+
+[Rest of a 17-line spec: fix the camera framing and colours, and add a start hold, growing trails, name tags, wind arrows, a top-down inset map and live distance readouts to all six 7 m/s videos; check stills before rendering.]
+
+**CC Prompt 67 — Obstacle-clearance line and rendering all six videos**
+
+Approved, the stills look right. One small addition before rendering: in the top-left panel, add a static line per controller, "closest obstacle (whole flight): X.X m", from summary_table.csv min_clearance_m. It answers "did it hit the shelf?" since trails are drawn on top. Re-render only the mid still for I1 and F3 to check the panel fits. If nothing overlaps, go ahead without waiting for me.
+
+Then render indoor_I1_aisle_w7 and forest_F3_weave_w7 MP4s and verify each. Then I2, I3, F1, F2: stills + offset check + video for each. If any check fails, stop that case and continue with the next one. At the end, report every MP4 path, size and verify result.
+
+Don't commit anything (code, JSON or MP4). Leave residual_ppo/results/residual_ppo_report.ipynb untouched (stray copy).
+
+**CC Prompt 68 — Video offset checks and commit plan**
+
+Approved: hide the reference line only in the check renders (the final video keeps it). Then:
+1. Re-run the mid offset check for I2, and also for F3, F1 and F2, to confirm their 6–8 px came from the same line-crossing artefact. Report the new offsets.
+2. If I2 passes (≤ 10 px), render its video and verify it.
+3. Show me the staged list for commit A, then commit and push once I approve:
+   - demo/render_replay_v2.py, demo/video_v2_layout.py, tests/test_m9_video_v2.py
+   - results/m9_demo/video_v2/*.json and *.usda
+   - NOT: any .mp4, .log, stills/*.png, the web/ folder, results/residual_ppo_report.ipynb (stray copy), runs/
+4. Commit B, separate: residual_ppo/notebooks/residual_ppo_report.ipynb only. First check that its video cell has no saved outputs and that it contains no personal paths (grep for tucla, C:\Users).
+
+Note: video_v2/web/ (WebM + small MP4 copies) and the notebook were updated outside this session. Don't modify or delete them.
+
+**CC Prompt 69 — Notebook video task**
+
+Notebook task (can run while I2 renders):
+
+Context: in VS Code, Video(<relative path>) with an H.264 MP4 plays (the old cell in results/residual_ppo_report.ipynb works). The base64 WebM cell in notebooks/residual_ppo_report.ipynb shows a black 0:00 player. Switch to linked MP4s.
+
+1. Keep residual_ppo/notebooks/residual_ppo_report.ipynb (it has the math fix and the corrected section 6). Before deleting residual_ppo/results/residual_ppo_report.ipynb, compare the two cell by cell (sources only) and list any edits that exist only in the results/ copy. If there are none, delete it (untracked). If there are some, stop and show me.
+
+2. In the notebooks/ copy, replace section 7's video cell with:
+   - One helper cell, show_case(case). It displays Video(os.path.relpath(mp4, Path.cwd()), width=960) for results/m9_demo/video_v2/<case>.mp4 (fall back to video_v2/web/<case>_small.mp4, else print "not found locally"). Under the video it shows that case's three rows from summary_table.csv: RMSE, max deviation, closest obstacle, settled in time, rounded.
+   - One markdown cell + one code cell per 7 m/s case, in this order: I1 aisle, F3 weave, I2 U-turn, I3 climb, F1 north edge, F2 SW corner. Markdown: a short title and one sentence on what to watch, no hand-typed numbers.
+   - Update the section 7 intro markdown: the v2 features, a file table for all six, "videos are not in git". Remove the WebM / "clear output" sentences.
+   Keep every other cell and all saved chart outputs unchanged. Edit with the notebook tool, not a raw JSON rewrite (the file is open in VS Code).
+
+3. Run only the new section 7 cells. I'll check in VS Code that every player shows a frame and plays. If a player is black, try a path relative to the workspace root instead and tell me which worked. I2 will say "not found" until its render finishes; re-run that cell afterwards.
+
+4. Leave video_v2/web/ untouched (backup copies). Add the notebook to commit B (the video outputs are tiny HTML links, fine to keep). Show me the staged list before committing.
+
+**CC Prompt 70 — Notebook video task (re-sent)**
+
+Notebook task:
+
+Context: in VS Code, Video(<relative path>) with an H.264 MP4 plays (the old cell in results/residual_ppo_report.ipynb works). The base64 WebM cell in notebooks/residual_ppo_report.ipynb shows a black 0:00 player. Switch to linked MP4s.
+
+1. Keep residual_ppo/notebooks/residual_ppo_report.ipynb (it has the math fix and the corrected section 6). Before deleting residual_ppo/results/residual_ppo_report.ipynb, compare the two cell by cell (sources only) and list any edits that exist only in the results/ copy. If there are none, delete it (untracked). If there are some, stop and show me.
+
+2. In the notebooks/ copy, replace section 7's video cell with:
+   - One helper cell, show_case(case). It displays Video(os.path.relpath(mp4, Path.cwd()), width=960) for results/m9_demo/video_v2/<case>.mp4 (fall back to video_v2/web/<case>_small.mp4, else print "not found locally"). Under the video it shows that case's three rows from summary_table.csv: RMSE, max deviation, closest obstacle, settled in time, rounded.
+   - One markdown cell + one code cell per 7 m/s case, in this order: I1 aisle, F3 weave, I2 U-turn, I3 climb, F1 north edge, F2 SW corner. Markdown: a short title and one sentence on what to watch, no hand-typed numbers.
+   - Update the section 7 intro markdown: the v2 features, a file table for all six, "videos are not in git". Remove the WebM / "clear output" sentences.
+   Keep every other cell and all saved chart outputs unchanged. Edit with the notebook tool, not a raw JSON rewrite (the file is open in VS Code).
+
+3. Run only the new section 7 cells. All six MP4s exist now, including I2. I'll check in VS Code that every player shows a frame and plays. If a player is black, try a path relative to the workspace root instead and tell me which worked.
+
+4. Leave video_v2/web/ untouched (backup copies). Add the notebook to commit B (the video outputs are tiny HTML links, fine to keep). Show me the staged list before committing.
+
+**CC Prompt 71 — Approving commit A; notebook commit B**
+
+Approve commit A, with one check first: confirm the 33 staged files contain no .mp4, .log, .png, web/ files or personal paths. Put the final mid-offset results (I2 plus the F3/F1/F2 re-checks with the reference line hidden) in the commit message. Commit and push, show me the log.
+
+Then commit B: yes, fix cell 0's table to point section 7 at results/m9_demo/video_v2/*.mp4 (local only, not in git). I've run the notebook in VS Code and saved, so keep the saved player outputs. Stage only residual_ppo/notebooks/residual_ppo_report.ipynb, check it for personal paths (tucla, C:\Users), show me the staged list, then commit and push.
+
+**CC Prompt 72 — Committing the notebook**
+
+Commit B: stage only residual_ppo/notebooks/residual_ppo_report.ipynb. Check it for personal paths (grep for tucla, C:\Users, /Users/). Show me the staged list, then commit ("M9: report notebook with charts and per-case video players") and push. Confirm local == remote.
+
+**CC Prompt 73 — Reproduction check for my teammate**
+
+Skip the notebook: unstage residual_ppo/notebooks/residual_ppo_report.ipynb (git restore --staged), don't commit it.
+
+Then a reproduction check for my teammate:
+1. Run: & <isaac>\python.bat demo\run_demo.py --scene forest --only F3_weave:w7 --tag repro_F3 (from residual_ppo). Report whether it ends RESULT: DONE.
+2. Compare results/m9_demo/repro_F3/forest/*.npz with results/m9_demo/flights/forest/forest_F3_weave_w7__*.npz: sha256 equal? If not, the max absolute difference per column, and the RMSE / max deviation / min clearance of both runs.
+3. Don't commit the repro_F3 folder. Report the results in a short table I can pass on.
+
+**CC Prompt 74 — Packaging the models for my teammate**
+
+Package the two trained models for my teammate (don't commit anything):
+1. Create models_for_teammate.zip containing exactly:
+   residual_ppo/runs/ppo_path/ppo_s0_1p5m/final_model.zip and ppo_contract.json
+   residual_ppo/runs/ppo_direct/ppo_direct_s0_1p5m/final_model.zip and ppo_contract.json
+   keeping those paths, so unzipping at the repo root puts them where demo/run_demo.py expects.
+2. Add a SHA256SUMS.txt inside the zip, and check the model hashes against the records: 6b9e1993… (PID + PPO, results/m6/m6_model_hashes.json) and 94e5ea55… (PPO only, flights_forest.json).
+3. Report the zip's size and location. Then stop: I'll decide whether to send it directly or attach it to a GitHub Release.
+
+#### 11.7 Milestone 10: New Team PID, Retraining and Sharing Models (Nov 23 – Dec 4)
+
+**CC Prompt 75 — Plan for the new team PID**
+
+Tonight's plan. Stop and wait for my OK at each [STOP]. Training runs only at night.
+
+[Rest of a 48-line plan: (A) put the old-PID models on main for MuJoCo, (B) merge the new team PID into my branch and sync, (C) test the new PID on validation seeds, (D) design retraining of PID+PPO with new residual limits and curriculum, (E) design an end-to-end PPO with no PID; stop at each step.]
+
+**CC Prompt 76 — Pushing the old-PID models to main**
+
+OK: commit with "Add residual PPO models trained with the old PID (for MuJoCo port)", re-fetch, confirm main is still bc51a08, then fast-forward push claire/oldpid-models:main (no force) and confirm remote main == local. This is the explicit exception to the "never push to main" rule, for this push only. Then delete the local claire/oldpid-models branch and the drone_main_models worktree, and continue with part B. Stop at the next [STOP].
+
+**CC Prompt 77 — Tagging the old-PID state and merging main**
+
+Approved, with one step first.
+
+0. Before merging: create an annotated tag oldpid-m9 at 3bbb50f with message "Last commit with the old PID: eval-v1, M9 demo and the F3 weave re-fly reproduce here". Push only that tag (git push origin refs/tags/oldpid-m9) and confirm the remote tag points at 3bbb50f.
+1. Show me the 7 lines you added to C:\Users\<me>\Desktop\DSC180A\CLAUDE.md.
+2. Merge origin/main into claire/drone-simulation with --no-ff, resolving exactly:
+   - .gitignore: union of both versions, no duplicate lines.
+   - AI_USE.md: main's file, with my 276-line text replacing only the placeholder comment under "## Claire (please replace with official name you use in class)". Do not change the heading or anyone else's section.
+   - flight_log.txt: keep it deleted.
+   Commit locally, do not push. Show the diffstat for AI_USE.md and .gitignore in the merge commit.
+3. Leave the drone_team_main worktree (61d2722, old PID) in place; it is the old-PID reference for part C.
+Then continue with step 4 (what main changed for residual_ppo, sync_shared.py and the manifest, tests in both interpreters) and stop at [STOP 5].
+
+**CC Prompt 78 — Committing the sync; testing the new PID**
+
+Good work. Decisions:
+
+1. Commit the sync now as its own commit (sync_shared.py, test_import_paths.py, SHARED_MANIFEST.json, the synced and new module files, tests/test_path_sac.py). List the 13 known failures and their causes in the message. Do NOT push yet: I'll push once part D's adaptation commit makes the suite green.
+2. CLAUDE.md: reword the superseded rule. Taking main's versions of drone_code/ and sim_scene/ through a merge is allowed; we still never edit shared files ourselves, in drone_code/ or the synced copies in residual_ppo/.
+3. Part C approved as a separate new script (nothing frozen touched). PID only, validation seeds 400000-400009 only (eval seeds stay unseen until eval-v2 is pre-registered), 6 route types each. Profiles: training_range, unseen_gusts, outside_range, strong_range, beyond_strong, gusty_top, beyond_gusty. Per profile report mean RMSE, failures with reasons, and settled count. Compare with the old PID and old PID+PPO on the same validation seeds and old profiles wherever we have records (the M7 learning-curve files), and state clearly that physics, mixer and failure rules differ.
+4. In the same runs, log per axis the 50/95/99th percentiles of |PID thrust - hover| and |PID torques|, and how often each observation feature would hit the +-10 clip with the current OBSERVATION_SCALES. Part D sizes the residual limits and observation scales from these.
+5. Part C is an evaluation, not training, so run it tonight. Then stop with results at [STOP 6].
+6. For part D later: main already has drone_code/continual_backprop.py and path_sac_config.CONTINUAL_BACKPROP (team runs flight6_cbp / flight6_nocbp). Check whether our PPO can reuse that module (it may assume SAC's twin critics and target networks) and propose how, together with the larger-network and caps requests in my earlier message.
+
+**CC Prompt 79 — Larger residual limits and network**
+
+Commit part C: yes, your recommendation: the script plus the CSV, JSON and summary files. Leave out steps_*.npz and the logs. Keep the npz files on disk and put their sha256 hashes in summary.json, so part D's percentiles can be checked later.
+
+The two requests (Po, Nov 22–23):
+
+Larger caps (more authority), because the new wind is much stronger. Residual limits: a fixed share of the 95th-percentile PID command per axis, using the training-wind p95 you just measured. Propose 50% of p95 as the starting point (about 2.0 N thrust, 0.067 / 0.065 / 0.033 N·m roll / pitch / yaw). Check it with check_residual_budget and report the resulting rotor authority. The end-to-end PPO arm is limited only by the motors. Pre-register these limits in amendment A12 before training.
+Larger network, because the new wind is more random. Use the same size for every arm (residual, end-to-end, and residual + CBP), so the comparison isn't confounded like last time. Proposal: 512-512 for both actor and critic. Measure the update-time cost first and report it before training.
+
+Po's continual-backprop request is a separate on/off switch (same seed, with and without CBP). Always log the fraction of dormant units. An earlier message from him said to keep the algorithm unchanged, so I'm confirming with him which runs get the bigger network and CBP. Plan for both for now.
+
+For part D: most beyond_gusty failures happen while the horizontal thrust cap is binding (41% of steps). Report whether the residual is added after the envelope cap and so goes around it, since that decides how much the larger thrust limit can actually help.
+
+**CC Prompt 80 — Notes for the retraining design**
+
+Notes for part D. Fold these into the proposal at your next [STOP]:
+
+1. Budget: 50% of p95 is refused, so propose three options, each with check_residual_budget output and the worst-rotor bound:
+   (a) thrust kept at 0.8 N, torques at the largest common share of p95 that still passes;
+   (b) the largest uniform share of p95 on all four axes that passes, and say which axes would shrink below today's limits;
+   (c) 50% of p95 with the budget raised: which ROTOR_CORRECTION_FRACTION it needs. Do NOT edit path_sac_config or patch the check. If we pick (c), I'll ask Po Chen to change it on main and we sync.
+2. Confirm from the code that the residual is added after the PID (final = command + correction, before the mixer), so it bypasses the PID's thrust envelope and tilt cap and only the mixer limits it (torque kept first). Say whether anything else clips it.
+3. Network: 512-512 for all arms is approved in principle (update cost is under 1% of a ~40 s rollout). Put it in A12.
+4. CBP for PPO: write a small ContinualBackpropPPO in residual_ppo/ that imports the team module's hidden_layers, Layer and _zero_adam_state (add continual_backprop.py to the sync list; don't copy-edit it). Count the gradient steps actually taken (the KL early stop makes it fewer than 80). The rate is per update and PPO does ~0.7% of SAC's updates: at 1e-4 that is about 4 units per 512-unit layer per rollout, each unit roughly once over the run (vs ~15 times in the team's SAC). Propose a rate with that stated and pre-register it in A12.
+5. Dormant units: in every run (CBP or not), log per layer, every rollout, the team's silent share (mean activation == 0) plus a threshold-based share.
+6. Fix the 13 failing tests in a separate commit before any training.
+Then stop with the full part D proposal and the A12 draft.
+
+**CC Prompt 81 — Decisions for retraining on the new PID**
+
+Decisions on part D (plan section 8):
+
+[Rest of a 19-line spec: use 50% of the 95th-percentile PID command as residual limits (in my own config, not the team's), CBP rate 1e-3, the dormant-unit measure, the evaluation endpoint, and the expected effect size, all recorded in amendment A12 and pushed before training; then prepare tonight's launch with a pre-launch gate.]
+
+**CC Prompt 82 — Labeled copy of the new-PID model**
+
+Make a labeled COPY of the new-PID model for sharing (do not move or rename anything in runs/):
+models/residual_ppo_newpid_v2/ppo_v2_newpid_s0_1p5m.zip (copy of runs/ppo_newpid/ppo_newpid_s0_1p5m/final_model.zip), with ppo_contract.json next to it, SHA256SUMS.txt, and a short README (new PID f0ea730, limits 2.0134/0.0665/0.0650/0.0327 with our 0.04 budget, 512x512, CBP off, 1.5M decisions, seed 0; "not yet evaluated; eval-v2 pending"). Check that the copy's hash equals the original's. Keep it local; don't commit or push until I decide.
+
+**CC Prompt 83 — Publishing the new-PID models**
+
+Two-phase task. Stop at each [STOP].
+
+[Rest of a 20-line spec: audit the new-PID runs, add labeled copies with checksums and a README to my branch, then prepare (not upload) a Hugging Face staging folder with models, training history, a model card and redacted personal paths.]
+
+**CC Prompt 84 — Pushing and finishing the Hugging Face staging**
+
+OK, push 3fd51df to claire/drone-simulation (not main) and confirm remote == local.
+Delete the untracked duplicate models/residual_ppo_newpid_v2/ (originals stay in runs/). If deletion isn't permitted, move it to a _to_delete/ folder outside the repo and tell me.
+Then continue with PHASE 2 exactly as specified earlier (staging folder outside the repo, redaction + scan, model card with license TODO, check the HF CLI but do not log in or handle my token). [STOP] with the staging tree, sizes, model card and the upload commands.
 
 ## Haoshuo Bi
 
