@@ -768,12 +768,6 @@ Controlle
 what is controller here
 ```
 
-#### Message 12 — Date: 2026-10-16
-
-```text
-i feel so loss, can't find any tutorial video
-```
-
 #### Message 13 — Date: 2026-10-16
 
 ```text
@@ -3392,7 +3386,7 @@ how? or maybe instead of doing this coding part, i can enter the isaac sim and d
 
 ```text
 [Attachment: image(20261018-020815).png]
-lol, it is stable now. i think i find the issue, that little  stickCodex could not read the local image at `/workspace/scratch/b76f8a4f73ac/upload/image(20261018-020815).png`: No such file or directory (os error 2)
+it is stable now. i think i find the issue, that little  stickCodex could not read the local image at `/workspace/scratch/b76f8a4f73ac/upload/image(20261018-020815).png`: No such file or directory (os error 2)
 ```
 
 #### Message 58 — Date: 2026-10-17T19:08:53-07:00
@@ -3766,7 +3760,7 @@ The wind is a force on the drone, not noise added to its position. On every phys
     with a new seed, a new mean wind, and gusts scaled from the base values. The scaling always starts from
     base_gust_std, so it never compounds.
   - Simplifications (also stated in the file's docstring): the local gust pattern moves with the drone instead of
-    blowing past it, the three axes are independent, and it is not a fluid simulation.. no need to produce pdf, just reorganize it lol. your interface is better
+    blowing past it, the three axes are independent, and it is not a fluid simulation.. no need to produce pdf, just reorganize it.
 ```
 
 #### Message 17
@@ -4205,7 +4199,7 @@ how about slicing disk
 #### Message 16 — [2026-10-10 12:57:37 America/Los_Angeles]
 
 ```text
-forum developer said isaac sim can't support wsl2. why don't u tell me
+forum developer said isaac sim can't support wsl2.
 ```
 
 #### Message 17 — [2026-10-10 12:58:49 America/Los_Angeles]
@@ -5525,7 +5519,7 @@ i remember u created an environment last time. btw, for each env, do i need to r
 pip install gymnasium[classic-control] stable-baselines3
 
 ## My request:
-ewww, wasste of space
+wasste of space
 ```
 
 #### Message 5
@@ -5821,7 +5815,7 @@ env.close()
 from stable_baselines3 import PPO
 
 ## My request:
-wanna play around, so keep it, lazy to modify
+wanna play around, so keep it
 ```
 
 #### Message 19
@@ -9479,7 +9473,7 @@ set gui = false first. i'm going to do the eval first
 
 ##### 92. [2026-11-03 15:51]
 
-[Pasted text #14 +13 lines]how many left lol
+[Pasted text #14 +13 lines]how many left
 
 **Pasted text #14:**
 
@@ -9579,11 +9573,11 @@ explain the codebase in very detail and give me a pdf file. in the file, explain
 
 ##### 112. [2026-11-05 00:58]
 
-very bad, i want detail explanation of the codebase, like Drone_Codebase_Physics_to_RL_Guide. But you explain the concept well, take a loop at Drone_Codebase_Physics_to_RL_Guide, i want u to explain the codebase like this, but u got good concept detail. also, no need to mention test_visits.py
+i want detail explanation of the codebase, like Drone_Codebase_Physics_to_RL_Guide. But you explain the concept well, take a loop at Drone_Codebase_Physics_to_RL_Guide, i want u to explain the codebase like this, but u got good concept detail. also, no need to mention test_visits.py
 
 ##### 113. [2026-11-05 01:04]
 
-very bad, i want detail explanation of the codebase, like Drone_Codebase_Physics_to_RL_Guide. But you explain the
+i want detail explanation of the codebase, like Drone_Codebase_Physics_to_RL_Guide. But you explain the
   concept well, take a loop at Drone_Codebase_Physics_to_RL_Guide, 04_Codebase_Detailed_Guide i want u to explain the codebase like this, but u
   got good concept detail. also, no need to mention test_visits.py. in addition, i hope the order is explain the motor_physics first, like how to get the drone to really fly, navigation, etc, and explain the RL part later
 
@@ -9813,7 +9807,7 @@ check my repo, did i include everything i should not upload in gitignore?
 
 ##### 146. [2026-11-06 15:19]
 
-test_visits.py add this one to ignore and untrack it for me pleaseTT.
+test_visits.py add this one to ignore and untrack it for me please.
 
 ##### 147. [2026-11-06 15:22]
 
@@ -9844,10 +9838,6 @@ cd /c/drone_final_project1
 ~~~~
 
 i add this and delete some, tell them where to put the model in the dir in a simple way below ti
-
-##### 149. [2026-11-06 15:32]
-
-i hate vs code, so confusing. especially when comes to git. unlike sublime, quite, simple, nice boy
 
 ##### 150. [2026-11-06 16:10]
 
@@ -9992,7 +9982,7 @@ u gave me the wrong answer
 
 ##### 180. [2026-11-11 01:06]
 
-u gave me the wrong answer earlier. i was like, nahhhh, this can't be it and that is what i send to my teamate, u
+u gave me the wrong answer earlier.
 
 ##### 181. [2026-11-11 01:09]
 
@@ -10038,7 +10028,7 @@ record the config of flight 1 and flight 2 to a MD. and now do the implementatio
 
 ##### 188. [2026-11-11 01:41]
 
-shoot, now on po-chen_training now. almost make big mistake. now do what i said above
+now on po-chen_training now. now do what i said above
 
 ##### 189. [2026-11-11 01:56]
 
@@ -10064,7 +10054,7 @@ The README's flight2 instructions assume a copy of flight1's model. flight2 fine
 
 ##### 192. [2026-11-11 02:07]
 
-btw, add pyc to git ignore just for this branch now. too lazy to further organize
+btw, add pyc to git ignore just for this branch now.
 
 ##### 193. [2026-11-11 02:08]
 
@@ -10084,11 +10074,7 @@ fantastic. Do u think it is worth it to encorporate isaaclab for paralel in mult
 
 ##### 197. [2026-11-11 02:21]
 
-alright, especially i distribute other training and eval to teamates, i won't run both cbp and no cbp though. i only have 32 gb and i am going to play game while training lol
-
-##### 198. [2026-11-11 02:22]
-
-shut up, i've been working all day. time to rest
+alright, especially i distribute other training and eval to teamates, i won't run both cbp and no cbp though. i only have 32 gb
 
 ##### 199. [2026-11-11 02:23]
 
@@ -10096,7 +10082,7 @@ shut up, i've been working all day. time to rest
 
 ##### 200. [2026-11-11 02:24]
 
-u rename it? or i told u to rename it lol, or another file
+u rename it? or i told u to rename it, or another file
 
 ##### 201. [2026-11-11 02:25]
 
@@ -10116,7 +10102,7 @@ why start with strong???
 
 ##### 205. [2026-11-11 03:51]
 
-ohhh, i am blind, change config to resume
+ohhh, change config to resume
 
 ##### 206. [2026-11-11 03:53]
 
@@ -10310,7 +10296,7 @@ Log std head but mine has one right?
 
 ##### 235. [2026-11-15 18:23]
 
-that's valid, i was thinking copying the structure of SAC cause our inputs are different lol
+that's valid, i was thinking copying the structure of SAC cause our inputs are different
 
 ##### 236. [2026-11-15 18:23]
 
@@ -10336,7 +10322,7 @@ do u think we should try to stick it similar with SAC and only change std head? 
 
 I'd stick with the same structure as your SAC (the paper's shapes) and change only the std. i don't think it is the paper's shape, i remember mind is 128 -> 128 -> 256 -> 256 -> 128 -> 1 and 128 -> 64 -> 128 -> 256 -> 64 -> 4(mean head)
  -> 4(log std head)
- lol. so still need to explain what is change
+ so still need to explain what is change
 
 ##### 242. [2026-11-15 20:45]
 
@@ -10440,7 +10426,7 @@ how did u tune?
 
 ##### 267. [2026-11-19 10:37]
 
-Your GPU is busy with Battlefield 6 right now do not include somehting like this when i export the prompt. anyways, run step tests and a PID-only evaluation in Isaac Sim. no need to report old vs new for me. just let me see if it can fly stably at least wind 6m/s
+run step tests and a PID-only evaluation in Isaac Sim. no need to report old vs new for me. just let me see if it can fly stably at least wind 6m/s
 
 ##### 268. [2026-11-19 10:56]
 
@@ -10548,7 +10534,7 @@ hey, how fast is the wind changing direction
 
 ##### 294. [2026-11-19 17:47]
 
-now with the correct PID, I think we should adjust the training wind input. cause even outside range PID alone is doing very good lol
+now with the correct PID, I think we should adjust the training wind input. cause even outside range PID alone is doing very good
 
 ##### 295. [2026-11-19 17:51]
 
@@ -10691,14 +10677,6 @@ now cbp
 
 do u tgubj u can train three at the same time?
 
-##### 324. [2026-11-19 22:47]
-
-i got this three years ago, when dram still cheap. i should've go for 64 or 128. myself
-
-##### 325. [2026-11-19 22:48]
-
-i was thinking i have a budget, spent most on gpu, and upgrade later as needed.
-
 ##### 326. [2026-11-19 22:49]
 
 i cannot run this on school dsmlp cause i don't think u can install isaacsim like other packages
@@ -10756,10 +10734,6 @@ rtx3050?
 ##### 330. [2026-11-19 22:57]
 
 that one i only know is a i7
-
-##### 331. [2026-11-19 22:57]
-
-too lazy to turn on that machine
 
 ##### 332. [2026-11-19 23:54]
 
@@ -17357,7 +17331,7 @@ watch_path_sac.py vs navigate
 
 ##### 357. [2026-11-21 12:50]
 
-noooooooooooo, i want u to do it iin navigate_path_sac too. do it. no need to remove watch_path_sacv's changes though
+i want u to do it iin navigate_path_sac too. do it. no need to remove watch_path_sacv's changes though
 
 ##### 358. [2026-11-21 13:28]
 
@@ -17462,7 +17436,7 @@ nononon. nvm, change it back
 
 ##### 372. [2026-11-21 15:59]
 
-no, but the newest one. sigh. myself
+no, but the newest one.
 
 ##### 373. [2026-11-22 00:06]
 
@@ -17530,7 +17504,7 @@ so as long as the waypoint speed is at 2, not 29, even though model never sees i
 
 ##### 389. [2026-11-22 11:01]
 
-nvm. do not mentioned it hahahah.
+nvm. do not mentioned it.
 
 ##### 390. [2026-11-22 11:01]
 
@@ -17600,7 +17574,7 @@ A same-network control: the archived old-setup runs include flight6_nocbp_oldpid
 
 ##### 403. [2026-11-22 12:39]
 
-actually, add it back, sorry haha
+actually, add it back, sorry
 
 ##### 404. [2026-11-22 12:40]
 
@@ -17618,10 +17592,6 @@ config set?
 
 by the way, u did add the code to create route in the codebase right?
 
-##### 408. [2026-11-22 15:09]
-
-let's gooooooooooooo
-
 ##### 409. [2026-11-22 21:27]
 
 does PPO also has entropy
@@ -17632,7 +17602,7 @@ update the md to show the newest alalysis of flight1_entfloor_dist_rp
 
 ##### 411. [2026-11-23 00:01]
 
-come on, u can also add another line for the new one with entropy floor in the first training curce
+u can also add another line for the new one with entropy floor in the first training curce
 
 ##### 412. [2026-11-23 02:24]
 
@@ -18099,7 +18069,7 @@ so every model i've trained has been document down?
 
 ##### 461. [2026-11-26 15:41]
 
-ignore that DORA . i deportted her. She is now in mexico
+ignore that DORA .
 
 ##### 462. [2026-11-28 16:58]
 
@@ -18119,7 +18089,7 @@ no need new one, just edit the older graph.
 
 ##### 466. [2026-11-28 17:50]
 
-sigh, how about training: position error.... the first visualizatoin. please be smarter
+how about training: position error.... the first visualizatoin.
 
 ##### 467. [2026-11-28 23:21]
 
@@ -18330,15 +18300,11 @@ what u do is just edit the config to start a second one right?
 
 ##### 511. [2026-12-03 10:32]
 
-when i am going to clean the codebase, remind me to change it back to no parallel, easier for write ups lol
+when i am going to clean the codebase, remind me to change it back to no parallel, easier for write ups
 
 ##### 512. [2026-12-03 10:33]
 
 so by running parallelly, how much time i save
-
-##### 513. [2026-12-03 10:34]
-
-parallelism banzai
 
 ##### 514. [2026-12-03 10:38]
 
@@ -18380,21 +18346,9 @@ what do u mean by dijkstra part?
 
 how's the progress
 
-##### 524. [2026-12-03 13:03]
-
-oh, so faster than espected, nice ihkoujasdfikuhjlafsdikuhj;p
-
 ##### 525. [2026-12-03 13:04]
 
 i actually got a bit more capacity in my computer
-
-##### 526. [2026-12-03 13:08]
-
-how come my chrome have 27
-
-##### 527. [2026-12-03 13:09]
-
-i am only viewing a pdf and still 19
 
 ##### 528. [2026-12-03 13:13]
 
@@ -18432,21 +18386,9 @@ I think Colin's model are also uploaded to huggingface, evaluate them, try to pa
 
 all of his model has smaller caps????
 
-##### 537. [2026-12-03 16:48]
-
-please tell me he at least trained with correct wind.
-
 ##### 538. [2026-12-03 16:51]
 
-continue, btu i don't even know if it is worth it to evaluate it.
-
-##### 539. [2026-12-03 16:52]
-
-him
-
-##### 540. [2026-12-03 16:53]
-
-i did text everyone about new limit and wind and new PID
+continue
 
 ##### 541. [2026-12-03 16:54]
 
