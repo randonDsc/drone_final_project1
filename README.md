@@ -124,7 +124,7 @@ inside the project folder and is not in git.
 Download the four models of the report (about 0.1 GB) with the normal Python's `hf` command:
 
 ```powershell
-hf download capstone2026d17A/Iris_drone_residual_correction_SAC --include "runs/flight_sac/flight1/*" "runs/flight_sac/flight1_entfloor_dist_rp/*" "runs/flight_tdmpc/tdmpc_plan/tdmpc_contract.json" "runs/flight_tdmpc/tdmpc_plan/checkpoints/tdmpc_1600000_steps.pt" --local-dir .
+hf download capstone2026d17A/Iris_drone_residual_correction_SAC --include "runs/flight_sac/flight1/*" --include "runs/flight_sac/flight1_entfloor_dist_rp/*" --include "runs/flight_tdmpc/tdmpc_plan/tdmpc_contract.json" --include "runs/flight_tdmpc/tdmpc_plan/checkpoints/tdmpc_1600000_steps.pt" --local-dir .
 hf download capstone2026d17A/claire-drone-residual-ppo --include "new_pid/residual_ppo_newpid_s0_1p5m/ppo_*" --local-dir models
 ```
 
