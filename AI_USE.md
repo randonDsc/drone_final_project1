@@ -18740,6 +18740,113 @@ Read the Pegasus Simulator paper and explain its architecture, NVIDIA Isaac Sim 
 
 Discuss how its simulation framework could support drone flight experiments, environmental disturbances, and sensor-data collection.
 
+### 6. Evaluation Pipeline
+
+**Prompt 22 — Evaluation**
+
+Read the uploaded model results and run seed by seed statistical comparisons using confidence intervals and wilcoxon's test.
+
+**Prompt 23 — Creating MuJoCo Evaluation**
+
+I want to create a new branch in my teammate's GitHub repository and convert his Isaac Sim implementation into MuJoCo so we can test whether the same simulations produce comparable results under different environmental conditions.
+
+Explain whether this is possible and how we should approach the conversion.
+
+**Prompt 24 — MuJoCo Evaluation Videos**
+
+How do you transform the simulations into video formats?
+
+
+**Prompt 25 — MuJoCo Evaluation Videos 2**
+
+The current video shows a flat 2D view of the drones, I want it to be in 3D so that we can better visualize the drones actions.
+
+**Prompt 25 — MuJoCo Evaluation Videos 3**
+
+How do you make it so that the videos have different viewable modes to choose from? Such as bird eye view or drone following view?
+
+
+### 7. Quarter 2 Proposal Planning
+
+**Prompt 26 — Understanding BibTeX References**
+
+Explain the difference between @article, @inproceedings, and @misc in a LaTeX bibliography.
+
+Explain how these reference types apply to the research papers used in our Quarter 1 capstone report.
+
+**Prompt 27 — Creating Quarter 1 BibTeX References**
+
+Follow the provided reference.bib template and generate appropriate BibTeX entries for the research papers.
+
+**Prompt 28 — Understanding Bibliographic Fields**
+
+Explain the differences between the title and booktitle fields in BibTeX.
+
+**Prompt 29 — Narrowing the Project to Adaptive Waypoint Planning**
+
+Our group discussed that the LLM should initially focus on changing the navigation waypoints of the drone.
+
+Explain what waypoint modification means, how an LLM could perform this task, and whether this direction differs from the scope of our original proposal.
+
+Determine how adaptive waypoint planning can serve as a manageable starting point before progressing toward more complex mission-level decision-making.
+
+**Prompt 30 — Revising the Proposal Based on the Existing Navigation Architecture**
+
+Review the provided diagram of our Quarter 1 drone navigation architecture, including occupancy mapping, Dijkstra path planning, corner rounding, timed-reference generation, cascaded PID control, SAC residual corrections, motor mixing, and wind disturbances.
+
+Rewrite the Quarter 2 proposal to reflect how an LLM-assisted waypoint planner can be integrated into this existing architecture.
+
+Emphasize the transition from generating navigation paths once before flight to dynamically modifying waypoints during flight while preserving the existing low-level control infrastructure.
+
+**Prompt 31 — Expanding the Technical Literature Review**
+
+Rewrite the prior work and research gap section using the three selected papers:
+
+LEVIOSA: Natural Language-Based Uncrewed Aerial Vehicle Trajectory Generation.
+
+FM-Planner: Foundation Model Guided Path Planning for Autonomous Drone Navigation.
+
+LAPF: LLM-Agent-Based Path Finder Using the UAVScenes Dataset.
+
+Include specific technical details regarding the language models used, model development, training methods, environmental inputs, waypoint-generation mechanisms, and experimental evaluation.
+
+Avoid generic descriptions of LLM integration and explain how each framework actually operates.
+
+**Prompt 32 — Understanding FM-Planner and Its Supporting Technologies**
+
+Explain the FM-Planner research framework in more accessible language.
+
+Describe what FM-Planner, YOLOv8, Llama-3.1-8B-Instruct, Low-Rank Adaptation (LoRA), and Rapidly-exploring Random Tree (RRT) are, and explain how these components work together to generate obstacle-avoiding drone navigation waypoints.
+
+Rewrite the literature review paragraph so that its technical details are understandable without sacrificing academic professionalism.
+
+**Prompt 33 — Understanding the Limitations of LAPF**
+
+Explain what it means when the LAPF paper's navigation decisions do not influence subsequent environmental observations during evaluation.
+
+Discuss the difference between evaluating an LLM using prerecorded sensor observations and evaluating it through an interactive physics-based simulation.
+
+Explain how this limitation motivates our proposed closed-loop simulation framework and rewrite the corresponding literature review discussion more clearly.
+
+**Prompt 34 — Mathematical Formulation of Adaptive Waypoint Planning**
+
+Formalize the mathematical equations used in our Quarter 2 proposal, including the initial waypoint sequence, environmental observations, LLM-assisted planning strategy, waypoint feasibility constraints, timed-reference trajectory, and primary optimization objective.
+
+**Prompt 35 — Reviewing Proposal Length Requirements**
+
+Review the provided capstone proposal guidelines and determine whether a maximum page count or word limit is specified.
+
+**Prompt 36 — Developing a Quarter 2 Elevator Pitch**
+
+Construct a two-to-three-minute elevator pitch for our Quarter 2 capstone proposal using the team's provided presentation outline.
+
+Begin with an emergency medical delivery scenario in which unexpected wind disturbances and blocked routes require the drone to reconsider its navigation strategy.
+
+Explain the research problem, connection to Quarter 1, proposed LLM-assisted navigation system, conventional rule-based Dijkstra baseline, experimental evaluation, and anticipated research contribution.
+
+Ensure that the pitch is accessible to a general audience while accurately representing the technical scope of the project.
+
+
 ## Colin Tran
 # AI Use Development Log — Isaac Lab Drone Simulation
 
